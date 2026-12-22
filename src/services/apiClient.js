@@ -1,6 +1,10 @@
 import axios from 'axios'
 
+<<<<<<< HEAD
 export const role = 'ADMIN'
+=======
+export const role = 'SELLER'
+>>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
 const authContext = { role, client: 'web' }
 const options = {
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',

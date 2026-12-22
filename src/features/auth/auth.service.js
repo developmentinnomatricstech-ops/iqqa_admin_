@@ -15,6 +15,16 @@ export async function login(identifier, password) {
   } catch (error) { throw new Error(apiMessage(error)) }
 }
 
+<<<<<<< HEAD
+=======
+export async function registerSeller(fields) {
+  try {
+    const { data } = await authClient.post('/auth/register-seller', { ...fields, client: 'web' })
+    return data.data
+  } catch (error) { throw new Error(apiMessage(error)) }
+}
+
+>>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
 export async function logout() {
   try {
     await authClient.post('/auth/logout', { role, client: 'web' })
@@ -31,8 +41,11 @@ export async function saveProfile(values) {
   const { data } = await apiClient.patch('/auth/me', values)
   return data.data
 }
+<<<<<<< HEAD
 
 export async function createAccount(values) {
   const { data } = await apiClient.post('/auth/accounts', values)
   return data.data
 }
+=======
+>>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3

@@ -3,13 +3,24 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Button } from '../../components/ui'
 import { setAccessToken } from '../../services/apiClient'
+<<<<<<< HEAD
 import { getProfile, login, logout, readSession, saveProfile } from './auth.service'
+=======
+import { demoSellerId } from '../../data/mock'
+import { setDemoWorkspace } from '../../services/localData'
+import { getProfile, login, logout, readSession, registerSeller, saveProfile } from './auth.service'
+>>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
 
 const AuthContext = createContext(null)
 
 function applySession(value) {
   setAccessToken(value?.accessToken)
+<<<<<<< HEAD
   return value ? { user: value.user } : null
+=======
+  setDemoWorkspace(value?.user.id)
+  return value ? { user: { ...value.user, sellerId: demoSellerId } } : null
+>>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
 }
 
 export function AuthProvider({ children }) {
@@ -46,11 +57,19 @@ export function AuthProvider({ children }) {
     session, loading, error,
     retry: () => { setError(''); setLoading(true); setRetry((attempt) => attempt + 1) },
     signIn: async (identifier, password) => setSession(applySession(await login(identifier, password))),
+<<<<<<< HEAD
+=======
+    registerSeller: async (fields) => setSession(applySession(await registerSeller(fields))),
+>>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
     signOut,
     loadProfile: getProfile,
     updateProfile: async (values) => {
       const user = await saveProfile(values)
+<<<<<<< HEAD
       setSession((current) => current?.user.id === user.id ? { user } : current)
+=======
+      setSession((current) => current?.user.id === user.id ? { user: { ...current.user, ...user } } : current)
+>>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
       return user
     },
   }}>{children}</AuthContext.Provider>
