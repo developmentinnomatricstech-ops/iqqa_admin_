@@ -38,11 +38,7 @@ export function CrudPage({
     </section>
     {editing && <Dialog title={`${editing.id ? 'Edit' : 'Add'} ${noun}`} onClose={close} wide={wide}>{renderForm(editing, close)}</Dialog>}
     {viewing && <Dialog title={viewing.name || viewing.id} onClose={() => setViewing(null)} wide={wide}>{renderDetail(viewing)}</Dialog>}
-<<<<<<< HEAD
     {deleting && <ConfirmDialog title={`Delete ${noun}?`} message={`Remove “${deleting.name || deleting.id}” from IQQA Admin?`}
-=======
-    {deleting && <ConfirmDialog title={`Delete ${noun}?`} message={`Remove “${deleting.name || deleting.id}” from IQQA Seller?`}
->>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
       onClose={() => setDeleting(null)} onConfirm={() => { onDelete(deleting.id); toast.success('Record deleted') }} />}
   </>
 }

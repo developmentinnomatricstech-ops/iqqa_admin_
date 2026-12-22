@@ -33,13 +33,8 @@ export function PanelHeader({ title, subtitle, action }) {
   </div>
 }
 
-<<<<<<< HEAD
 const success = ['Approved', 'Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock']
 const warning = ['Low stock', 'Preparing', 'Pending', 'Confirmed', 'Assigned']
-=======
-const success = ['Approved', 'Open', 'Completed', 'Verified', 'Ready for pickup', 'Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock']
-const warning = ['New', 'Awaiting verification', 'Low stock', 'Preparing', 'Pending', 'Confirmed', 'Assigned']
->>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
 const attention = ['Out for delivery', 'Picked up', 'Refunded']
 const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended']
 
@@ -78,17 +73,9 @@ export function Toolbar({ children }) {
 export function Table({ rows, columns, pageSize = 8, empty = 'No matching records.', resetKey }) {
   const [page, setPage] = useState(1)
   useEffect(() => { setPage(1) }, [resetKey])
-<<<<<<< HEAD
   const pages = Math.max(1, Math.ceil(rows.length / pageSize))
   const current = Math.min(page, pages)
   const start = Number.isFinite(pageSize) ? (current - 1) * pageSize : 0
-=======
-  const paginate = Number.isFinite(pageSize)
-  const pages = paginate ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1
-  const current = Math.min(page, pages)
-  const start = paginate ? (current - 1) * pageSize : 0
-  const visibleRows = paginate ? rows.slice(start, start + pageSize) : rows
->>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
 
   if (!rows.length) return <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-sm text-muted"><Inbox size={24} />{empty}</div>
 
@@ -98,11 +85,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
         <thead className="table-head"><tr>{columns.map((column) =>
           <th key={column.key} scope="col" className={`px-4 py-3 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
         )}</tr></thead>
-<<<<<<< HEAD
         <tbody className="divide-y divide-line">{rows.slice(start, start + pageSize).map((row) =>
-=======
-        <tbody className="divide-y divide-line">{visibleRows.map((row) =>
->>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
           <tr key={row.id} className="transition-colors hover:bg-canvas/70">
             {columns.map((column) => <td key={column.key} className={`table-cell ${column.align === 'right' ? 'text-right' : ''}`}>
               {column.render ? column.render(row) : row[column.key]}
@@ -111,11 +94,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
         )}</tbody>
       </table>
     </div>
-<<<<<<< HEAD
     {Number.isFinite(pageSize) && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted">
-=======
-    {paginate && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted">
->>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
       <span>{start + 1}–{Math.min(start + pageSize, rows.length)} of {rows.length}</span>
       <div className="flex items-center gap-2">
         <Button aria-label="Previous page" className="p-1.5" disabled={current === 1} onClick={() => setPage(current - 1)}><ChevronLeft size={15} /></Button>
@@ -168,11 +147,7 @@ export function Form({ onSave, onClose, children, label = 'Save changes', succes
     setError('')
     try {
       await onSave(new FormData(event.currentTarget))
-<<<<<<< HEAD
       toast.success(success)
-=======
-      if (success) toast.success(success)
->>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
     } catch (failure) { setError(failure.message) } finally { setSaving(false) }
   }}>
     <div className="grid gap-4 sm:grid-cols-2">{children}</div>

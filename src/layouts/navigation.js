@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import {
   Banknote, Boxes, ChartNoAxesColumnIncreasing, House, LayoutGrid, MapPinned, Store, ClipboardCheck,
   Package, Settings, ShoppingBag, Tag, Truck, Users,
@@ -24,20 +23,6 @@ export const navigation = [
   ] },
   { title: 'Administration', items: [
     { path: '/payments', name: 'Payments', icon: Banknote },
-=======
-import { ChartNoAxesColumnIncreasing, ClipboardCheck, MapPinned, Package, Settings, ShoppingBag, Store } from 'lucide-react'
-
-export const navigation = [
-  { title: 'Overview', items: [{ path: '/', name: 'Dashboard', icon: ChartNoAxesColumnIncreasing }] },
-  { title: 'Operations', items: [
-    { path: '/products', name: 'Products', icon: Package },
-    { path: '/orders', name: 'Orders', icon: ShoppingBag },
-    { path: '/pickups', name: 'Pickup Verification', icon: ClipboardCheck },
-    { path: '/coverage', name: 'Delivery Coverage', icon: MapPinned },
-  ] },
-  { title: 'Account', items: [
-    { path: '/business', name: 'Business Profile', icon: Store },
->>>>>>> c96f28d4877e0a4945221aa565636008b9bbc2b3
     { path: '/settings', name: 'Settings', icon: Settings },
   ] },
 ]
