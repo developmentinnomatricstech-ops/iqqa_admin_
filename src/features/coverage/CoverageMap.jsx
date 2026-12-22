@@ -18,7 +18,7 @@ function fitCoverage(map, center, radiusKm) {
   map.fitBounds(bounds, { padding: [32, 32], maxZoom: 16 })
 }
 
-export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint }) {
+export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint, onCenterChange }) {
   const element = useRef(null)
   const map = useRef(null)
   const [tileError, setTileError] = useState(false)
@@ -58,7 +58,14 @@ export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint }
         color: '#a9362e', weight: 2, fillColor: '#e56d67', fillOpacity: 0.64, interactive: false,
       }).addTo(layers)
     }
-    L.circleMarker(position(center), {
+    if (onCenterChange && !draft) {
+      const pin = L.marker(position(center), {
+        draggable: true, title: 'Shop location', bubblingMouseEvents: false,
+        icon: L.divIcon({ className: 'coverage-map-vertex shop-map-pin', html: '<span></span>', iconSize: [24, 24], iconAnchor: [12, 12] }),
+      })
+      pin.on('dragend', () => onCenterChange(coordinate(pin.getLatLng().wrap())))
+      pin.addTo(layers)
+    } else L.circleMarker(position(center), {
       radius: 7, color: '#fff', weight: 2, fillColor: '#191918', fillOpacity: 1, interactive: false,
     }).addTo(layers)
     if (draft) {
@@ -80,8 +87,13 @@ export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint }
         layers.remove()
       }
     }
+    if (onCenterChange) {
+      const moveCenter = (event) => onCenterChange(coordinate(event.latlng.wrap()))
+      instance.on('click', moveCenter)
+      return () => { instance.off('click', moveCenter); layers.remove() }
+    }
     return () => layers.remove()
-  }, [center, radiusKm, exclusions, draft, onAddPoint, onMovePoint])
+  }, [center, radiusKm, exclusions, draft, onAddPoint, onMovePoint, onCenterChange])
 
   return <div className="relative isolate">
     <div ref={element} className={`coverage-map h-[390px] w-full sm:h-[480px] ${draft ? 'coverage-map-drawing' : ''}`}

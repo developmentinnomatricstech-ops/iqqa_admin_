@@ -5,6 +5,10 @@ import { AuthProvider, ProtectedRoute } from './features/auth/AuthContext'
 import LoginPage from './features/auth/LoginPage'
 import BusinessPage from './features/business/BusinessPage'
 import CoveragePage from './features/coverage/CoveragePage'
+import SellerAccess from './features/sellers/SellerAccess'
+import RegistrationPage from './features/sellers/RegistrationPage'
+import OnboardingPage from './features/sellers/OnboardingPage'
+
 import DashboardPage from './features/dashboard/DashboardPage'
 import OrdersPage from './features/orders/OrdersPage'
 import PickupsPage from './features/pickups/PickupsPage'
@@ -21,15 +25,19 @@ createRoot(document.getElementById('root')).render(
         <Toaster position="top-right" toastOptions={{ duration: 2800 }} />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegistrationPage />} />
           <Route element={<ProtectedRoute />}>
-            <Route element={<SellerLayout />}>
-              <Route index element={<DashboardPage />} />
-              <Route path="products" element={<ProductsPage />} />
-              <Route path="orders" element={<OrdersPage />} />
-              <Route path="pickups" element={<PickupsPage />} />
-              <Route path="coverage" element={<CoveragePage />} />
-              <Route path="business" element={<BusinessPage />} />
+            <Route path="onboarding" element={<OnboardingPage />} />
+            <Route element={<SellerAccess />}>
+              <Route element={<SellerLayout />}>
+                <Route index element={<DashboardPage />} />
+                <Route path="products" element={<ProductsPage />} />
+                <Route path="orders" element={<OrdersPage />} />
+                <Route path="pickups" element={<PickupsPage />} />
+                <Route path="coverage" element={<CoveragePage />} />
+                <Route path="business" element={<BusinessPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              </Route>
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

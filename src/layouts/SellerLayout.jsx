@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import { Button } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
 import { navigation } from './navigation'
@@ -25,6 +25,7 @@ function Sidebar({ collapsed = false, onNavigate }) {
 }
 
 export default function SellerLayout() {
+  const sellerAccess = useOutletContext()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const { session, signOut } = useAuth()
@@ -57,7 +58,7 @@ export default function SellerLayout() {
           <Button variant="ghost" aria-label="Log out" title="Log out" className="p-2" onClick={signOut}><LogOut size={17} /></Button>
         </div>
       </header>
-      <main key={pathname} className="enter mx-auto max-w-[1550px] px-4 py-6 sm:px-7 sm:py-7"><Outlet /></main>
+      <main key={pathname} className="enter mx-auto max-w-[1550px] px-4 py-6 sm:px-7 sm:py-7"><Outlet context={sellerAccess} /></main>
     </div>
   </div>
 }

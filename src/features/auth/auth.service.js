@@ -15,6 +15,13 @@ export async function login(identifier, password) {
   } catch (error) { throw new Error(apiMessage(error)) }
 }
 
+export async function registerSeller(fields) {
+  try {
+    const { data } = await authClient.post('/auth/register-seller', { ...fields, client: 'web' })
+    return data.data
+  } catch (error) { throw new Error(apiMessage(error)) }
+}
+
 export async function logout() {
   try {
     await authClient.post('/auth/logout', { role, client: 'web' })

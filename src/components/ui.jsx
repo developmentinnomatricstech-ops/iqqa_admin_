@@ -33,10 +33,10 @@ export function PanelHeader({ title, subtitle, action }) {
   </div>
 }
 
-const success = ['Open', 'Completed', 'Verified', 'Ready for pickup', 'Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock']
+const success = ['Approved', 'Open', 'Completed', 'Verified', 'Ready for pickup', 'Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock']
 const warning = ['New', 'Awaiting verification', 'Low stock', 'Preparing', 'Pending', 'Confirmed', 'Assigned']
 const attention = ['Out for delivery', 'Picked up', 'Refunded']
-const danger = ['Out of stock', 'Failed', 'Cancelled', 'Suspended']
+const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended']
 
 export function Badge({ children, dot = true }) {
   const tone = success.includes(children) ? 'bg-[#eaf5ed] text-[#28603b]'
@@ -149,7 +149,7 @@ export function Form({ onSave, onClose, children, label = 'Save changes', succes
     setError('')
     try {
       await onSave(new FormData(event.currentTarget))
-      toast.success(success)
+      if (success) toast.success(success)
     } catch (failure) { setError(failure.message) } finally { setSaving(false) }
   }}>
     <div className="grid gap-4 sm:grid-cols-2">{children}</div>

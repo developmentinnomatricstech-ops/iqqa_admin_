@@ -1,5 +1,5 @@
 import { ArrowRight, Banknote, CircleCheck, Clock3, ShoppingBag } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { Badge, PageHeader, PanelHeader } from '../../components/ui'
 import { useData } from '../../services/DataContext'
 import { money } from '../../services/format'
@@ -23,7 +23,7 @@ export default function DashboardPage() {
   const completed = orders.filter((order) => order.status === 'Completed')
   const pending = orders.filter((order) => !['Completed', 'Cancelled'].includes(order.status))
   const pickups = sellerPickups(data, sellerId).filter((order) => !order.pickupVerifiedAt)
-  const business = data.businesses.find((item) => item.sellerId === sellerId)
+  const business = useOutletContext().seller.store
   return <>
     <PageHeader title="Dashboard" description={business.name} action={<Link className="subtle-link" to="/business"><Badge>{business.isOpen ? 'Open' : 'Closed'}</Badge></Link>} />
     <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">

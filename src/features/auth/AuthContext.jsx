@@ -5,7 +5,7 @@ import { Button } from '../../components/ui'
 import { setAccessToken } from '../../services/apiClient'
 import { demoSellerId } from '../../data/mock'
 import { setDemoWorkspace } from '../../services/localData'
-import { getProfile, login, logout, readSession, saveProfile } from './auth.service'
+import { getProfile, login, logout, readSession, registerSeller, saveProfile } from './auth.service'
 
 const AuthContext = createContext(null)
 
@@ -49,6 +49,7 @@ export function AuthProvider({ children }) {
     session, loading, error,
     retry: () => { setError(''); setLoading(true); setRetry((attempt) => attempt + 1) },
     signIn: async (identifier, password) => setSession(applySession(await login(identifier, password))),
+    registerSeller: async (fields) => setSession(applySession(await registerSeller(fields))),
     signOut,
     loadProfile: getProfile,
     updateProfile: async (values) => {

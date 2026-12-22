@@ -1,5 +1,5 @@
 import { ArrowRight, LockKeyhole } from 'lucide-react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Field, Form } from '../../components/ui'
 import { SessionStatus, useAuth } from './AuthContext'
 
@@ -24,6 +24,7 @@ export default function LoginPage() {
         <Field full label="Email address" name="email" type="email" autoComplete="username" required />
         <Field full label="Password" name="password" type="password" autoComplete="current-password" maxLength={72} required />
       </Form>
+      <Link className="subtle-link mt-4" to="/register">Create a seller account</Link>
     </div>
   </main>
 }
