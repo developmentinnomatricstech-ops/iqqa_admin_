@@ -1,11 +1,13 @@
 import {
-  Banknote, Boxes, ChartNoAxesColumnIncreasing, House, LayoutGrid, MapPinned, Store,
+  Banknote, Boxes, ChartNoAxesColumnIncreasing, House, LayoutGrid, MapPinned, Store, ClipboardCheck,
   Package, Settings, ShoppingBag, Tag, Truck, Users,
 } from 'lucide-react'
 
 export const navigation = [
   { title: 'Overview', items: [{ path: '/', name: 'Dashboard', icon: ChartNoAxesColumnIncreasing }] },
   { title: 'Commerce', items: [
+    { path: '/sellers', name: 'Seller Management', icon: Store },
+    { path: '/seller-applications', name: 'Seller Applications', icon: ClipboardCheck },
     { path: '/products', name: 'Products', icon: Package },
     { path: '/categories', name: 'Categories', icon: LayoutGrid },
     { path: '/inventory', name: 'Inventory', icon: Boxes },

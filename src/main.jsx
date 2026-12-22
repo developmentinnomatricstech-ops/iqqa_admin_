@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast'
 import { AuthProvider, ProtectedRoute } from './features/auth/AuthContext'
 import LoginPage from './features/auth/LoginPage'
 import DashboardPage from './features/dashboard/DashboardPage'
+import SellersPage from './features/sellers/SellersPage'
 import ProductsPage from './features/products/ProductsPage'
 import CategoriesPage from './features/categories/CategoriesPage'
 import InventoryPage from './features/inventory/InventoryPage'
@@ -30,6 +31,8 @@ createRoot(document.getElementById('root')).render(
           <Route element={<ProtectedRoute />}>
             <Route element={<AdminLayout />}>
               <Route index element={<DashboardPage />} />
+              <Route path="sellers" element={<SellersPage key="sellers" />} />
+              <Route path="seller-applications" element={<SellersPage key="applications" applications />} />
               <Route path="products" element={<ProductsPage />} />
               <Route path="categories" element={<CategoriesPage />} />
               <Route path="inventory" element={<InventoryPage />} />

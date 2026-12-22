@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react'
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { Badge, Button, Filter, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
+import SellerDetail from './SellerDetail'
+import { listSellers } from './sellers.service'
+
+const statuses = ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED']
+export const statusName = (status) => status.slice(0, 1) + status.slice(1).toLowerCase()
+
+export default function SellersPage({ applications = false }) {
+  const [text, setText] = useState('')
+  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState(applications ? 'PENDING' : '')
+  const [page, setPage] = useState(1)
+  const [selected, setSelected] = useState('')
+  const [version, setVersion] = useState(0)
+  const [result, setResult] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setError('')
+    listSellers({ query, status: status || undefined, page, applications: String(applications) }, controller.signal)
+      .then((response) => { if (!controller.signal.aborted) setResult(response) })
+      .catch((failure) => { if (!controller.signal.aborted) setError(failure.message) })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [applications, page, query, status, version])
+
+  const reload = () => setVersion((value) => value + 1)
+  const meta = result?.meta
+  const pages = Math.max(1, Math.ceil((meta?.total ?? 0) / (meta?.pageSize ?? 20)))
+
+  return <>
+    <PageHeader title={applications ? 'Seller Applications' : 'Seller Management'}
+      description={applications ? 'Review submitted applications and verification files.' : 'Find registered sellers and manage their accounts and coverage.'} />
+    <section className="panel overflow-hidden">
+      <Toolbar>
+        <form className="flex flex-wrap gap-2" onSubmit={(event) => {
+          event.preventDefault()
+          setPage(1)
+          setQuery(text.trim())
+        }}>
+          <SearchBox value={text} onChange={(value) => setText(value.slice(0, 100))} placeholder="Name, store, phone or email" />
+          <Button type="submit"><Search size={15} /> Search</Button>
+        </form>
+        <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }}
+          options={statuses.map((value) => ({ id: value, name: statusName(value) }))} />
+      </Toolbar>
+      {loading ? <p role="status" className="p-5 text-sm text-muted">Loading sellers...</p> :
+        error ? <div className="p-5"><p role="alert" className="mb-3 text-sm text-red-700">{error}</p><Button onClick={reload}>Try again</Button></div> :
+        <>
+          <Table rows={result?.data || []} pageSize={Infinity} empty="No sellers match this search." columns={[
+            { key: 'name', label: 'Seller', render: (item) => <strong>{item.name}</strong> },
+            { key: 'storeName', label: 'Store', render: (item) => item.storeName || 'Not submitted' },
+            { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' },
+            { key: 'status', label: 'Status', render: (item) => <Badge>{item.submittedAt ? statusName(item.status) : 'Pending submission'}</Badge> },
+            { key: 'actions', label: 'Actions', align: 'right', render: (item) => <Button onClick={() => setSelected(item.id)}>View seller</Button> },
+          ]} />
+          {meta && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted">
+            <span>{meta.total} sellers · Page {page} of {pages}</span>
+            <div className="flex gap-2">
+              <Button aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft size={15} /></Button>
+              <Button aria-label="Next page" disabled={page >= pages} onClick={() => setPage(page + 1)}><ChevronRight size={15} /></Button>
+            </div>
+          </div>}
+        </>}
+    </section>
+    {selected && <SellerDetail key={selected} id={selected} onClose={() => setSelected('')} onChange={reload} />}
+  </>
+}

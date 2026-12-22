@@ -1,0 +1,18 @@
+.coverage-map.leaflet-container {
+  background-color: #f2f2ee;
+  background-image: linear-gradient(#e3e6dd 1px, transparent 1px), linear-gradient(90deg, #e3e6dd 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.coverage-map-drawing.leaflet-container { cursor: crosshair; }
+.coverage-map-vertex { display: grid; place-items: center; }
+.coverage-map-vertex span {
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #a9362e;
+  box-shadow: 0 1px 4px #0005;
+}
+
+.shop-map-pin span { background: #191918; width: 19px; height: 19px; }

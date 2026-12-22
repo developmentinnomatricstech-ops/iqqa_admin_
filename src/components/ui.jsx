@@ -33,10 +33,10 @@ export function PanelHeader({ title, subtitle, action }) {
   </div>
 }
 
-const success = ['Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock']
+const success = ['Approved', 'Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock']
 const warning = ['Low stock', 'Preparing', 'Pending', 'Confirmed', 'Assigned']
 const attention = ['Out for delivery', 'Picked up', 'Refunded']
-const danger = ['Out of stock', 'Failed', 'Cancelled', 'Suspended']
+const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended']
 
 export function Badge({ children, dot = true }) {
   const tone = success.includes(children) ? 'bg-[#eaf5ed] text-[#28603b]'
@@ -75,7 +75,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
   useEffect(() => { setPage(1) }, [resetKey])
   const pages = Math.max(1, Math.ceil(rows.length / pageSize))
   const current = Math.min(page, pages)
-  const start = (current - 1) * pageSize
+  const start = Number.isFinite(pageSize) ? (current - 1) * pageSize : 0
 
   if (!rows.length) return <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-sm text-muted"><Inbox size={24} />{empty}</div>
 
