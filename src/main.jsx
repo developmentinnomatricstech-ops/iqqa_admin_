@@ -1,0 +1,40 @@
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Toaster } from 'react-hot-toast'
+import { AuthProvider, ProtectedRoute } from './features/auth/AuthContext'
+import LoginPage from './features/auth/LoginPage'
+import BusinessPage from './features/business/BusinessPage'
+import CoveragePage from './features/coverage/CoveragePage'
+import DashboardPage from './features/dashboard/DashboardPage'
+import OrdersPage from './features/orders/OrdersPage'
+import PickupsPage from './features/pickups/PickupsPage'
+import ProductsPage from './features/products/ProductsPage'
+import SettingsPage from './features/settings/SettingsPage'
+import SellerLayout from './layouts/SellerLayout'
+import { DataProvider } from './services/DataContext'
+import './index.css'
+
+createRoot(document.getElementById('root')).render(
+  <BrowserRouter>
+    <AuthProvider>
+      <DataProvider>
+        <Toaster position="top-right" toastOptions={{ duration: 2800 }} />
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<SellerLayout />}>
+              <Route index element={<DashboardPage />} />
+              <Route path="products" element={<ProductsPage />} />
+              <Route path="orders" element={<OrdersPage />} />
+              <Route path="pickups" element={<PickupsPage />} />
+              <Route path="coverage" element={<CoveragePage />} />
+              <Route path="business" element={<BusinessPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </DataProvider>
+    </AuthProvider>
+  </BrowserRouter>,
+)
