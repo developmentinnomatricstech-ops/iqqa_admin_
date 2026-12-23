@@ -1,73 +1,135 @@
 import { useEffect, useState } from 'react'
-import { Badge, Button, Checkbox, Dialog, Field, Form, PageHeader, SearchBox, SelectField, Table, Toolbar } from '../../components/ui'
-import { create, image, read, remove, update } from '../catalog/api'
+import { Plus } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { Button, Checkbox, Dialog, Field, Form, PageHeader, SearchBox, Toolbar } from '../../components/ui'
+import { change, create, image, read, remove, update } from '../catalog/api'
 import ImageUpload from '../catalog/ImageUpload'
+import CategoryTree, { childLevel, levels, makeTree, searchTree } from './CategoryTree'
 
-const labels = { groups: 'Category groups', categories: 'Categories', subcategories: 'Subcategories' }
+const pathFor = ({ kind, id }) => `taxonomy/${kind}${id ? '/' + id : ''}`
+const branches = (data) => [...data.groups, ...data.categories].map(({ id }) => id)
+const formValues = ({ name, sortOrder, parentId, active }) => ({ name, sortOrder, parentId: parentId ?? null, active })
 
 export default function CategoriesPage() {
-  const [kind, setKind] = useState('groups')
-  const [query, setQuery] = useState('')
   const [data, setData] = useState(null)
+  const [query, setQuery] = useState('')
+  const [expanded, setExpanded] = useState(() => new Set())
   const [error, setError] = useState('')
-  const [version, setVersion] = useState(0)
+  const [busy, setBusy] = useState(false)
   const [editor, setEditor] = useState(null)
   const [media, setMedia] = useState(null)
-  const reload = () => setVersion((value) => value + 1)
+  const [deleting, setDeleting] = useState(null)
+
+  function load() {
+    setError('')
+    return read('taxonomy').then(setData).catch((failure) => setError(failure.message))
+  }
+
   useEffect(() => {
     let active = true
-    setError('')
-    read('taxonomy').then((result) => { if (active) setData(result) })
-      .catch((failure) => { if (active) setError(failure.message) })
+    read('taxonomy').then((result) => {
+      if (!active) return
+      setData(result)
+      setExpanded(new Set(result.groups.map(({ id }) => id)))
+    }).catch((failure) => { if (active) setError(failure.message) })
     return () => { active = false }
-  }, [version])
-  const parents = kind === 'categories' ? data?.groups : kind === 'subcategories' ? data?.categories : null
-  const records = data?.[kind].filter(({ name }) => name.toLowerCase().includes(query.toLowerCase()))
-  const path = 'taxonomy/' + kind
+  }, [])
+
+  const searching = query.trim().toLowerCase()
+  const rows = data ? searchTree(makeTree(data), searching) : []
+
+  function toggleBranch(id) {
+    setExpanded((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function add(parent) {
+    const kind = parent ? childLevel[parent.kind] : 'groups'
+    const parentId = parent?.id
+    const last = data[kind].reduce((max, row) => row.parentId === parentId ? Math.max(max, row.sortOrder) : max, 0)
+    setEditor({ kind, parentId, parentName: parent?.name, sortOrder: Math.min(last + 10, 99999) })
+  }
+
+  async function run(action, message) {
+    setBusy(true)
+    setError('')
+    try {
+      await action()
+      toast.success(message)
+      await load()
+    } catch (failure) { setError(failure.message) }
+    finally { setBusy(false) }
+  }
+
+  function move(siblings, id, destination) {
+    const ids = siblings.map((row) => row.id)
+    const index = ids.indexOf(id)
+    if (busy || searching || index === destination || index < 0 || destination < 0 || destination >= ids.length) return
+    ids.splice(index, 1)
+    ids.splice(destination, 0, id)
+    const { kind, parentId } = siblings[0]
+    return run(() => change(`taxonomy/${kind}/order`, { ids, parentId: parentId ?? null }), 'Display order saved')
+  }
 
   return <>
     <PageHeader title="Categories" description="Manage catalog groups, categories and subcategories."
-      action={<Button variant="primary" disabled={!data} onClick={() => setEditor({})}>Add entry</Button>} />
+      action={<Button variant="primary" disabled={!data || busy} onClick={() => add()}><Plus size={16} /> Add group</Button>} />
     <section className="panel overflow-hidden">
       <Toolbar>
-        <SearchBox placeholder="Search category name" value={query} onChange={setQuery} />
-        <select className="control w-auto" aria-label="Category level" value={kind} onChange={(event) => setKind(event.target.value)}>
-          {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
+        <SearchBox placeholder="Search categories" value={query} onChange={(value) => {
+          setQuery(value)
+          if (value.trim() && data) setExpanded(new Set(branches(data)))
+        }} />
+        <Button disabled={!data?.groups.length} onClick={() => setExpanded(new Set(branches(data)))}>Expand all</Button>
+        <Button disabled={!expanded.size} onClick={() => setExpanded(new Set())}>Collapse all</Button>
       </Toolbar>
-      {error ? <div className="p-4"><p role="alert">{error}</p><Button onClick={reload}>Retry</Button></div> :
-        !data ? <p role="status" className="p-4">Loading categories...</p> :
-        <Table rows={records} columns={[
-          { key: 'name', label: 'Name', render: (row) => <div className="flex items-center gap-2">
-            {row.imageUrl && <img className="size-9 rounded object-cover" src={row.imageUrl} alt="" />}{row.name}
-          </div> },
-          ...(parents ? [{ key: 'parentId', label: 'Parent', render: (row) => parents.find((item) => item.id === row.parentId)?.name }] : []),
-          { key: 'sortOrder', label: 'Display order' }, { key: 'active', label: 'Status', render: (row) => <Badge>{row.active ? 'Active' : 'Inactive'}</Badge> },
-          { key: 'action', label: 'Actions', render: (row) => <div className="flex gap-2">
-            <Button onClick={() => setEditor(row)}>Edit</Button><Button onClick={() => setMedia(row)}>Image</Button>
-          </div> },
-        ]} resetKey={kind + query} />}
+      {error && <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
+        <p role="alert" className="text-sm text-red-700">{error}</p><Button disabled={busy} onClick={load}>Reload</Button>
+      </div>}
+      {!data && !error && <p role="status" className="p-4 text-sm text-muted">Loading categories…</p>}
+      {data && <div className="space-y-3 p-3 sm:p-4">
+        {rows.length === 0 ? <p className="py-5 text-center text-sm text-muted">{searching ? 'No matching categories.' : 'Add a group to start your category tree.'}</p> : <>
+          <p className="text-xs text-muted">{searching ? 'Clear search to reorder entries.' : 'Drag entries or use the arrow buttons to reorder within the same parent.'}</p>
+          <CategoryTree rows={rows} expanded={expanded} onExpand={toggleBranch} onAdd={add} onEdit={setEditor}
+            onMedia={setMedia} onDelete={setDeleting} onMove={move} busy={busy} searching={Boolean(searching)}
+            onToggle={(row) => run(() => update(pathFor(row), formValues({ ...row, active: !row.active })), row.active ? 'Entry deactivated' : 'Entry activated')} />
+        </>}
+      </div>}
     </section>
-    {editor && <Dialog title={editor.id ? 'Edit category entry' : 'New category entry'} onClose={() => setEditor(null)}>
-      <Form onClose={() => setEditor(null)} onSave={async (fields) => {
-        const values = { name: fields.get('name'), parentId: fields.get('parentId') || null,
-          sortOrder: Number(fields.get('sortOrder')), active: fields.has('active') }
-        await (editor.id ? update(path + '/' + editor.id, values) : create(path, values))
-        setEditor(null); reload()
+    {editor && <Dialog title={(editor.id ? 'Edit ' : 'Add ') + levels[editor.kind].toLowerCase()} onClose={() => setEditor(null)}>
+      {editor.parentName && <p className="mb-4 text-sm text-muted">Parent · {editor.parentName}</p>}
+      <Form onClose={() => setEditor(null)} label={editor.id ? 'Save changes' : 'Add ' + levels[editor.kind].toLowerCase()} onSave={async (fields) => {
+        const values = formValues({ ...editor, name: fields.get('name'), active: fields.has('active') })
+        await (editor.id ? update(pathFor(editor), values) : create(pathFor(editor), values))
+        if (!editor.id && editor.parentId) setExpanded((current) => new Set([...current, editor.parentId]))
+        setEditor(null)
+        await load()
       }}>
-        <Field label="Name" name="name" required maxLength={100} defaultValue={editor.name} />
-        <Field label="Display order" name="sortOrder" type="number" min="0" required defaultValue={editor.sortOrder ?? 0} />
-        {parents && <SelectField label="Parent" name="parentId" required placeholder="Choose parent" options={parents} defaultValue={editor.parentId ?? ''} />}
+        <Field label="Name" name="name" full required maxLength={100} defaultValue={editor.name} />
         <Checkbox label="Active" name="active" defaultChecked={editor.active ?? true} />
       </Form>
     </Dialog>}
     {media && <Dialog title={media.name + ' image'} onClose={() => setMedia(null)}>
       <ImageUpload images={media.imageUrl ? [{ id: media.id, url: media.imageUrl }] : []} onUpload={async (file) => {
-        const added = await image('PUT', path + '/' + media.id + '/image', file)
-        setMedia({ ...media, imageUrl: added.url }); reload()
+        const added = await image('PUT', pathFor(media) + '/image', file)
+        setMedia((current) => current?.id === media.id ? { ...current, imageUrl: added.url } : current)
+        await load()
       }} onRemove={async () => {
-        await remove(path + '/' + media.id + '/image')
-        setMedia({ ...media, imageUrl: '' }); reload()
+        await remove(pathFor(media) + '/image')
+        setMedia((current) => current?.id === media.id ? { ...current, imageUrl: '' } : current)
+        await load()
+      }} />
+    </Dialog>}
+    {deleting && <Dialog title={'Delete ' + deleting.name + '?'} onClose={() => setDeleting(null)}>
+      <p className="text-sm text-muted">This permanently deletes the entry and removes its catalog image. Entries with child categories or associated products cannot be deleted.</p>
+      <Form label="Delete" submitVariant="danger" success="Entry deleted" onClose={() => setDeleting(null)} onSave={async () => {
+        await remove(pathFor(deleting))
+        setDeleting(null)
+        await load()
       }} />
     </Dialog>}
   </>
