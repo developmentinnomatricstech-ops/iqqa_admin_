@@ -25,7 +25,7 @@ export default function ProductsPage() {
       <ul className="my-3 text-sm">{item.variants.map((variant) => <li key={variant.id}>
         {variant.label} · {variant.unit} · {inr(variant.pricePaise)} / {inr(variant.mrpPaise)} MRP
       </li>)}</ul>
-      {action ? <Form onClose={() => setAction('')} label={action === 'reject' ? 'Reject product' : 'Confirm ' + action}
+      {action ? <Form onClose={() => setAction('')} submitVariant={action === 'approve' ? 'success' : 'danger'} label={action === 'reject' ? 'Reject product' : 'Confirm ' + action}
         onSave={async (fields) => {
           const reason = fields.get('reason')?.trim()
           await create('products/' + item.id + '/review', { action, expectedUpdatedAt: item.updatedAt, ...(reason && { reason }) })
@@ -33,9 +33,9 @@ export default function ProductsPage() {
         }}>
         {action === 'reject' && <Field label="Rejection reason" name="reason" required maxLength={500} full />}
       </Form> : <div className="flex flex-wrap gap-2">
-        {item.status === 'PENDING' && <><Button variant="primary" onClick={() => setAction('approve')}>Approve</Button>
-          <Button onClick={() => setAction('reject')}>Reject</Button></>}
-        {item.status !== 'INACTIVE' && <Button onClick={() => setAction('deactivate')}>Deactivate</Button>}
+        {item.status === 'PENDING' && <><Button variant="success" onClick={() => setAction('approve')}>Approve</Button>
+          <Button variant="danger" onClick={() => setAction('reject')}>Reject</Button></>}
+        {item.status !== 'INACTIVE' && <Button variant="danger" onClick={() => setAction('deactivate')}>Deactivate</Button>}
       </div>}
     </Dialog>}
   </>

@@ -30,9 +30,9 @@ export default function OrderDetails({ order, data, onClose }) {
     {canManageOrder(order.status) && <div className="mb-5 rounded-xl border border-line p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3 className="text-sm font-bold">{cancelling ? 'Cancel order' : 'Manage order'}</h3>
-        <Button variant="ghost" onClick={() => setCancelling(!cancelling)}>{cancelling ? 'Back' : 'Cancel order'}</Button>
+        <Button variant={cancelling ? 'secondary' : 'danger'} onClick={() => setCancelling(!cancelling)}>{cancelling ? 'Back' : 'Cancel order'}</Button>
       </div>
-      {cancelling ? <Form key="cancel" label="Confirm cancellation" success="Order cancelled" onSave={(values) => {
+      {cancelling ? <Form key="cancel" submitVariant="danger" label="Confirm cancellation" success="Order cancelled" onSave={(values) => {
         updateOrder(order.id, { status: 'Cancelled', reason: values.get('reason') }); setCancelling(false)
       }}><Field full label="Cancellation reason" name="reason" required /></Form>
         : <Form key={order.status + order.partnerId} onSave={(values) => {

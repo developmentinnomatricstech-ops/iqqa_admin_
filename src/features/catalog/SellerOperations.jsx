@@ -30,7 +30,7 @@ export default function SellerOperations({ seller, onChange }) {
       <div><h3 className="font-bold">Operations</h3>
         <p className="text-sm text-muted">Approval {seller.approvalStatus} · Operations {seller.operationalStatus}</p></div>
       {seller.approvalStatus === 'APPROVED' && seller.operationalStatus !== 'SUSPENDED' &&
-        <Button disabled={busy} onClick={toggle}>{seller.operationalStatus === 'ACTIVE' ? 'Disable operations' : 'Enable operations'}</Button>}
+        <Button variant={seller.operationalStatus === 'ACTIVE' ? 'danger' : 'success'} disabled={busy} onClick={toggle}>{seller.operationalStatus === 'ACTIVE' ? 'Disable operations' : 'Enable operations'}</Button>}
     </div>
     {error && <div><p role="alert" className="text-red-700">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></div>}
     {!events && !error && <p role="status">Loading activity...</p>}

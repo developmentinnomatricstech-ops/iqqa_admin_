@@ -11,6 +11,7 @@ import { create as createCatalog } from '../catalog/api'
 import { getSeller, previewFile, reviewSeller, saveProfile, saveStore } from './sellers.service'
 import '../coverage/coverage.css'
 
+const reviewVariant = (action) => action === 'approve' || action === 'reactivate' ? 'success' : 'danger'
 const labels = { approve: 'Approve', reject: 'Reject', suspend: 'Suspend', reactivate: 'Reactivate' }
 const statusName = (status) => status[0] + status.slice(1).toLowerCase()
 const reviewActions = {
@@ -57,7 +58,7 @@ export default function SellerDetail({ id, onClose, onChange }) {
             {seller.approvalStatus === 'APPROVED' && <Button onClick={() => setMode('new-store')}>Add store</Button>}
             {seller.store && <Button onClick={() => setMode('store')}>Edit store and coverage</Button>}
             {seller.submittedAt && reviewActions[seller.status].map((action) =>
-              <Button key={action} variant={action === 'approve' ? 'primary' : 'secondary'} onClick={() => setMode(action)}>{labels[action]}</Button>)}
+              <Button key={action} variant={reviewVariant(action)} onClick={() => setMode(action)}>{labels[action]}</Button>)}
           </div>}
         </div>
         {mode === 'new-store' ? <StoreEditor account={seller} onClose={closeEditor} onSave={async (data) => {
@@ -73,7 +74,7 @@ export default function SellerDetail({ id, onClose, onChange }) {
             <Field label="Seller email" name="email" type="email" required defaultValue={seller.email} />
             <Field label="Seller phone" name="phone" type="tel" required defaultValue={seller.phone || ''} />
           </Form> :
-          mode ? <Form key={mode} onClose={closeEditor} label={labels[mode] + ' seller'} onSave={async (data) => {
+          mode ? <Form key={mode} onClose={closeEditor} submitVariant={reviewVariant(mode)} label={labels[mode] + ' seller'} onSave={async (data) => {
             saved(await reviewSeller(id, {
               action: mode, revision: seller.revision, expectedUpdatedAt: seller.updatedAt, ...(reasonRequired ? { reason: data.get('reason') } : {}),
             }))

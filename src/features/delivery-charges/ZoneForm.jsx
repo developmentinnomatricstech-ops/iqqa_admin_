@@ -58,7 +58,7 @@ export default function ZoneForm({ record, stores, close }) {
       <ul className="flex flex-wrap gap-2">
         {pins.map((pin) => <li key={pin} className="inline-flex items-center gap-1 rounded-lg border border-line bg-canvas pl-2.5 text-sm tabular-nums">
           {pin}
-          <Button variant="ghost" className="p-1.5" aria-label={`Remove PIN ${pin}`}
+          <Button variant="danger" className="p-1.5" aria-label={`Remove PIN ${pin}`}
             onClick={() => setPins((current) => current.filter((item) => item !== pin))}><X size={14} /></Button>
         </li>)}
       </ul>

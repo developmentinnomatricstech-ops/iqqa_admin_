@@ -44,7 +44,7 @@ export default function ProductForm({ product, categories, subcategories, close 
         <Field label="Label" required value={variant.label} onChange={(event) => update(variant.key, { label: event.target.value })} />
         <Field label="Price (₹)" type="number" min="0" step="0.01" required value={variant.price} onChange={(event) => update(variant.key, { price: event.target.value })} />
         <Field label="MRP (₹)" type="number" min="0" step="0.01" required value={variant.mrp} onChange={(event) => update(variant.key, { mrp: event.target.value })} />
-        <Button variant="ghost" aria-label="Remove variant" onClick={() => setVariants(variants.filter((item) => item.key !== variant.key))}><X size={17} /></Button>
+        <Button variant="danger" aria-label="Remove variant" onClick={() => setVariants(variants.filter((item) => item.key !== variant.key))}><X size={17} /></Button>
         <label className="col-span-2 flex items-center gap-2 text-xs">
           <input type="checkbox" checked={variant.inStock} onChange={(event) => update(variant.key, { inStock: event.target.checked })} /> Available
         </label>
