@@ -1,0 +1,44 @@
+import { useEffect, useState } from 'react'
+import { Button } from '../../components/ui'
+import { change, ist, read } from './api'
+
+export default function SellerOperations({ seller, onChange }) {
+  const [bank, setBank] = useState(null)
+  const [events, setEvents] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [version, retry] = useState(0)
+  useEffect(() => {
+    let active = true
+    Promise.all([read('sellers/' + seller.id + '/bank'), read('sellers/' + seller.id + '/activity')]).then(([account, history]) => {
+      if (active) { setBank(account); setEvents(history) }
+    }).catch((failure) => { if (active) setError(failure.message) })
+    return () => { active = false }
+  }, [seller.id, version])
+  async function toggle() {
+    setBusy(true)
+    setError('')
+    try {
+      const result = await change('sellers/' + seller.id + '/availability', { status: seller.operationalStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE' })
+      await onChange({ ...seller, ...result })
+      retry(version + 1)
+    } catch (failure) { setError(failure.message) }
+    finally { setBusy(false) }
+  }
+  return <section className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div><h3 className="font-bold">Operations</h3>
+        <p className="text-sm text-muted">Approval {seller.approvalStatus} · Operations {seller.operationalStatus}</p></div>
+      {seller.approvalStatus === 'APPROVED' && seller.operationalStatus !== 'SUSPENDED' &&
+        <Button disabled={busy} onClick={toggle}>{seller.operationalStatus === 'ACTIVE' ? 'Disable operations' : 'Enable operations'}</Button>}
+    </div>
+    {error && <div><p role="alert" className="text-red-700">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></div>}
+    {!events && !error && <p role="status">Loading activity...</p>}
+    {events && <>
+      <p className="text-sm">{bank ? 'Bank account ending in ' + bank.lastFour : 'No bank account saved.'}</p>
+      <ul className="divide-y divide-line">{events.map((event) => <li className="py-2 text-xs" key={event.id}>
+        {event.event.replaceAll('_', ' ')} · {event.actor} · {ist(event.createdAt)}
+      </li>)}</ul>
+    </>}
+  </section>
+}

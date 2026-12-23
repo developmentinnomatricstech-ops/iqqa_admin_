@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Details, Dialog, Field, Form } from '../../components/ui'
-import { timestamp } from '../../services/format'
+import { ist as timestamp } from '../catalog/api'
 import CoverageEditor from './CoverageEditor'
 import CoverageMap from '../coverage/CoverageMap'
 import FileList from './FileList'
 import StoreFields from './StoreFields'
+import SellerOperations from '../catalog/SellerOperations'
+import StoreEditor from '../catalog/StoreEditor'
+import { create as createCatalog } from '../catalog/api'
 import { getSeller, previewFile, reviewSeller, saveProfile, saveStore } from './sellers.service'
 import '../coverage/coverage.css'
 
@@ -51,12 +54,18 @@ export default function SellerDetail({ id, onClose, onChange }) {
           <Badge>{seller.submittedAt ? statusName(seller.status) : 'Pending submission'}</Badge>
           {!mode && <div className="flex flex-wrap gap-2">
             <Button onClick={() => setMode('profile')}>Edit seller</Button>
+            {seller.approvalStatus === 'APPROVED' && <Button onClick={() => setMode('new-store')}>Add store</Button>}
             {seller.store && <Button onClick={() => setMode('store')}>Edit store and coverage</Button>}
             {seller.submittedAt && reviewActions[seller.status].map((action) =>
               <Button key={action} variant={action === 'approve' ? 'primary' : 'secondary'} onClick={() => setMode(action)}>{labels[action]}</Button>)}
           </div>}
         </div>
-        {mode === 'store' ? <Editor seller={seller} onClose={closeEditor} onSave={saved} /> :
+        {mode === 'new-store' ? <StoreEditor account={seller} onClose={closeEditor} onSave={async (data) => {
+          await createCatalog('sellers/' + id + '/stores', data)
+          closeEditor()
+          onChange()
+        }} /> :
+          mode === 'store' ? <Editor seller={seller} onClose={closeEditor} onSave={saved} /> :
           mode === 'profile' ? <Form onClose={closeEditor} onSave={async (data) => saved(await saveProfile(id, {
             name: data.get('name'), email: data.get('email'), phone: data.get('phone'),
           }))}>
@@ -99,6 +108,7 @@ export default function SellerDetail({ id, onClose, onChange }) {
             </section> : <p className="text-sm text-muted">The seller has yet to submit their store details.</p>}
             <section><h3 className="mb-2 font-bold">Store images and dummy verification documents</h3>
               <FileList files={seller.files} onPreview={(purpose) => previewFile(id, purpose)} /></section>
+            <SellerOperations seller={seller} onChange={async () => saved(await getSeller(id))} />
             <section><h3 className="mb-2 font-bold">Application history</h3>
               {seller.history.length ? <ol className="divide-y divide-line rounded-xl border border-line px-4">
                 {seller.history.map((event) => <li key={event.id} className="py-2 text-sm">

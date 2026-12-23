@@ -1,63 +1,74 @@
-import { useState } from 'react'
-import { CrudPage } from '../../components/CrudPage'
-import ImageUploader from '../../components/ImageUploader'
-import Tabs from '../../components/Tabs'
-import { Badge, Checkbox, Field, Form, ImageThumb, SelectField } from '../../components/ui'
-import { useData } from '../../services/DataContext'
-import { deleteCategory, saveCategory } from './categories.service'
+import { useEffect, useState } from 'react'
+import { Badge, Button, Checkbox, Dialog, Field, Form, PageHeader, SearchBox, SelectField, Table, Toolbar } from '../../components/ui'
+import { create, image, read, remove, update } from '../catalog/api'
+import ImageUpload from '../catalog/ImageUpload'
 
-const sections = [
-  ['categories', 'Categories', 'category'], ['categorySections', 'Sections', 'section'], ['subcategories', 'Subcategories', 'subcategory'],
-]
-
-function CategoryForm({ record, collection, data, close }) {
-  const [images, setImages] = useState(record.imageUrl ? [record.imageUrl] : [])
-  return <Form onClose={close} onSave={(values) => {
-    const next = { ...record, name: values.get('name').trim(), sortOrder: Number(values.get('sortOrder')), isActive: values.has('isActive') }
-    if (collection === 'categorySections') next.isPromotional = values.has('isPromotional')
-    else next.imageUrl = images[0] || ''
-    if (collection === 'categories') {
-      next.sectionId = values.get('sectionId')
-      next.listingHeading = values.get('listingHeading').trim()
-      next.subtitle = values.get('subtitle').trim()
-      next.targetCategoryId = values.get('targetCategoryId') || undefined
-    }
-    if (collection === 'subcategories') next.categoryId = values.get('categoryId')
-    saveCategory(collection, next)
-    close()
-  }}>
-    <Field label="Name" name="name" required defaultValue={record.name} />
-    <Field label="Display order" name="sortOrder" type="number" min="0" step="1" required defaultValue={record.sortOrder ?? 0} />
-    {collection === 'categories' && <>
-      <SelectField label="Section" name="sectionId" options={data.categorySections} required placeholder="Choose section" defaultValue={record.sectionId || ''} />
-      <SelectField label="Target category" name="targetCategoryId" options={data.categories.filter((item) => item.id !== record.id)} placeholder="Open this category" defaultValue={record.targetCategoryId || ''} />
-      <Field label="Listing heading" name="listingHeading" defaultValue={record.listingHeading} />
-      <Field label="Subtitle" name="subtitle" defaultValue={record.subtitle} />
-    </>}
-    {collection === 'subcategories' && <SelectField label="Category" name="categoryId" options={data.categories} required placeholder="Choose category" defaultValue={record.categoryId || ''} />}
-    <Checkbox label="Visible in storefront" name="isActive" defaultChecked={record.isActive ?? true} />
-    {collection === 'categorySections'
-      ? <Checkbox label="Promotional section" name="isPromotional" defaultChecked={record.isPromotional} />
-      : <ImageUploader label="Category image" images={images} onChange={setImages} />}
-  </Form>
-}
+const labels = { groups: 'Category groups', categories: 'Categories', subcategories: 'Subcategories' }
 
 export default function CategoriesPage() {
-  const data = useData()
-  const [collection, setCollection] = useState('categories')
-  const [, , noun] = sections.find(([id]) => id === collection)
-  const parent = collection === 'categories' ? data.categorySections : data.categories
-  const columns = [
-    { key: 'name', label: 'Name', render: (row) => <div className="flex items-center gap-2 font-semibold">{collection !== 'categorySections' && <ImageThumb src={row.imageUrl} />}{row.name}</div> },
-    { key: 'parent', label: collection === 'categorySections' ? 'Type' : 'Parent', render: (row) =>
-      collection === 'categorySections' ? (row.isPromotional ? 'Promotional' : 'Standard') : (parent.find((item) => item.id === (row.sectionId || row.categoryId))?.name || '—') },
-    { key: 'sortOrder', label: 'Display order' },
-    { key: 'isActive', label: 'Visibility', render: (row) => <Badge>{row.isActive ? 'Visible' : 'Hidden'}</Badge> },
-  ]
-  return <CrudPage key={collection} title="Categories" noun={noun} description="Organize the storefront into sections, categories and subcategories."
-    extra={<Tabs label="Category type" items={sections} value={collection} onChange={setCollection} />}
-    rows={[...data[collection]].sort((a, b) => a.sortOrder - b.sortOrder)} columns={columns}
-    searchFields={(row) => [row.name, row.subtitle, parent.find((item) => item.id === (row.sectionId || row.categoryId))?.name]}
-    onDelete={(id) => deleteCategory(collection, id)}
-    renderForm={(record, close) => <CategoryForm record={record} close={close} collection={collection} data={data} />} />
+  const [kind, setKind] = useState('groups')
+  const [query, setQuery] = useState('')
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [version, setVersion] = useState(0)
+  const [editor, setEditor] = useState(null)
+  const [media, setMedia] = useState(null)
+  const reload = () => setVersion((value) => value + 1)
+  useEffect(() => {
+    let active = true
+    setError('')
+    read('taxonomy').then((result) => { if (active) setData(result) })
+      .catch((failure) => { if (active) setError(failure.message) })
+    return () => { active = false }
+  }, [version])
+  const parents = kind === 'categories' ? data?.groups : kind === 'subcategories' ? data?.categories : null
+  const records = data?.[kind].filter(({ name }) => name.toLowerCase().includes(query.toLowerCase()))
+  const path = 'taxonomy/' + kind
+
+  return <>
+    <PageHeader title="Categories" description="Manage catalog groups, categories and subcategories."
+      action={<Button variant="primary" disabled={!data} onClick={() => setEditor({})}>Add entry</Button>} />
+    <section className="panel overflow-hidden">
+      <Toolbar>
+        <SearchBox placeholder="Search category name" value={query} onChange={setQuery} />
+        <select className="control w-auto" aria-label="Category level" value={kind} onChange={(event) => setKind(event.target.value)}>
+          {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </Toolbar>
+      {error ? <div className="p-4"><p role="alert">{error}</p><Button onClick={reload}>Retry</Button></div> :
+        !data ? <p role="status" className="p-4">Loading categories...</p> :
+        <Table rows={records} columns={[
+          { key: 'name', label: 'Name', render: (row) => <div className="flex items-center gap-2">
+            {row.imageUrl && <img className="size-9 rounded object-cover" src={row.imageUrl} alt="" />}{row.name}
+          </div> },
+          ...(parents ? [{ key: 'parentId', label: 'Parent', render: (row) => parents.find((item) => item.id === row.parentId)?.name }] : []),
+          { key: 'sortOrder', label: 'Display order' }, { key: 'active', label: 'Status', render: (row) => <Badge>{row.active ? 'Active' : 'Inactive'}</Badge> },
+          { key: 'action', label: 'Actions', render: (row) => <div className="flex gap-2">
+            <Button onClick={() => setEditor(row)}>Edit</Button><Button onClick={() => setMedia(row)}>Image</Button>
+          </div> },
+        ]} resetKey={kind + query} />}
+    </section>
+    {editor && <Dialog title={editor.id ? 'Edit category entry' : 'New category entry'} onClose={() => setEditor(null)}>
+      <Form onClose={() => setEditor(null)} onSave={async (fields) => {
+        const values = { name: fields.get('name'), parentId: fields.get('parentId') || null,
+          sortOrder: Number(fields.get('sortOrder')), active: fields.has('active') }
+        await (editor.id ? update(path + '/' + editor.id, values) : create(path, values))
+        setEditor(null); reload()
+      }}>
+        <Field label="Name" name="name" required maxLength={100} defaultValue={editor.name} />
+        <Field label="Display order" name="sortOrder" type="number" min="0" required defaultValue={editor.sortOrder ?? 0} />
+        {parents && <SelectField label="Parent" name="parentId" required placeholder="Choose parent" options={parents} defaultValue={editor.parentId ?? ''} />}
+        <Checkbox label="Active" name="active" defaultChecked={editor.active ?? true} />
+      </Form>
+    </Dialog>}
+    {media && <Dialog title={media.name + ' image'} onClose={() => setMedia(null)}>
+      <ImageUpload images={media.imageUrl ? [{ id: media.id, url: media.imageUrl }] : []} onUpload={async (file) => {
+        const added = await image('PUT', path + '/' + media.id + '/image', file)
+        setMedia({ ...media, imageUrl: added.url }); reload()
+      }} onRemove={async () => {
+        await remove(path + '/' + media.id + '/image')
+        setMedia({ ...media, imageUrl: '' }); reload()
+      }} />
+    </Dialog>}
+  </>
 }

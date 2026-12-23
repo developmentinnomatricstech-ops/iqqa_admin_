@@ -1,32 +1,30 @@
-import { ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { CrudPage } from '../../components/CrudPage'
-import { Badge, Checkbox, Field, Form } from '../../components/ui'
-import { useData } from '../../services/DataContext'
-import { deleteStore, saveStore } from './stores.service'
+import { useState } from 'react'
+import { Badge, Button, Dialog, PageHeader } from '../../components/ui'
+import RemoteTable from '../catalog/RemoteTable'
+import StoreEditor from '../catalog/StoreEditor'
+import { update } from '../catalog/api'
 
 export default function StoresPage() {
-  const { stores } = useData()
-  const status = { key: 'isActive', label: 'Status', render: (row) => <Badge>{row.isActive ? 'Active' : 'Inactive'}</Badge> }
-
-  return <CrudPage title="Stores" noun="store" description="Manage pickup locations and store availability."
-    extra={<Link to="/delivery-charges" className="subtle-link mb-4">Manage delivery zones and charges <ArrowRight size={14} /></Link>}
-    rows={stores} onDelete={deleteStore} searchFields={(row) => [row.name, row.address, row.phone]}
-    columns={[
-      { key: 'name', label: 'Store', render: (row) => <strong>{row.name}</strong> },
-      { key: 'address', label: 'Address' }, { key: 'phone', label: 'Phone' }, status,
-    ]}
-    renderForm={(store, close) => <Form onClose={close} onSave={(values) => {
-      saveStore({ ...store, name: values.get('name').trim(), address: values.get('address').trim(),
-        phone: values.get('phone').trim(), latitude: Number(values.get('latitude')), longitude: Number(values.get('longitude')),
-        isActive: values.has('isActive') })
-      close()
-    }}>
-      <Field label="Store name" name="name" required defaultValue={store.name} />
-      <Field label="Phone" name="phone" type="tel" required defaultValue={store.phone} />
-      <Field full label="Address" name="address" required defaultValue={store.address} />
-      <Field label="Latitude" name="latitude" type="number" min="-90" max="90" step="any" required defaultValue={store.latitude} />
-      <Field label="Longitude" name="longitude" type="number" min="-180" max="180" step="any" required defaultValue={store.longitude} />
-      <Checkbox label="Active store" name="isActive" defaultChecked={store.isActive ?? true} />
-    </Form>} />
+  const [store, setStore] = useState(null)
+  const [version, setVersion] = useState(0)
+  return <>
+    <PageHeader title="Stores" description="Manage seller store details, hours and delivery coverage." />
+    <RemoteTable path="stores" version={version} columns={[
+      { key: 'name', label: 'Store', render: (row) => <strong>{row.store.name}</strong> },
+      { key: 'sellerName', label: 'Seller' },
+      { key: 'city', label: 'City', render: (row) => row.store.address.city },
+      { key: 'pin', label: 'PIN code', render: (row) => row.store.address.pinCode },
+      { key: 'radius', label: 'Radius', render: (row) => row.coverage.radiusKm + ' km' },
+      { key: 'state', label: 'Status', render: (row) => <Badge>{row.active ? 'Active' : 'Inactive'}</Badge> },
+      { key: 'action', label: 'Actions', render: (row) => <Button onClick={() => setStore(row)}>View and edit</Button> },
+    ]} />
+    {store && <Dialog title={store.store.name} onClose={() => setStore(null)} wide>
+      <p className="mb-3 text-xs text-muted">Store ID {store.id} · Seller ID {store.sellerId}</p>
+      <StoreEditor record={store} onClose={() => setStore(null)} onSave={async (data) => {
+        await update('stores/' + store.id, data)
+        setVersion(version + 1)
+        setStore(null)
+      }} />
+    </Dialog>}
+  </>
 }
