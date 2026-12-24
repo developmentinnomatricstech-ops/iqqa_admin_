@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Badge, Button, Details, Dialog, Field, Form, PageHeader } from '../../components/ui'
-import { create, inr, ist } from '../catalog/api'
+import { create, inr, ist, remove } from '../catalog/api'
 import RemoteTable from '../catalog/RemoteTable'
 
 export default function ProductsPage() {
@@ -14,9 +14,12 @@ export default function ProductsPage() {
       { key: 'name', label: 'Product' }, { key: 'sellerName', label: 'Seller' }, { key: 'categoryName', label: 'Category' },
       { key: 'status', label: 'Approval', render: (row) => <Badge>{row.status}</Badge> },
       { key: 'updatedAt', label: 'Updated (IST)', render: (row) => ist(row.updatedAt) },
-      { key: 'actions', label: 'Actions', render: (row) => <Button onClick={() => setItem(row)}>View product</Button> },
+      { key: 'actions', label: 'Actions', render: (row) => <div className="flex flex-wrap gap-2">
+        <Button onClick={() => setItem(row)}>View product</Button>
+        <Button variant="danger" onClick={() => { setItem(row); setAction('delete') }}>Delete</Button>
+      </div> },
     ]} />
-    {item && <Dialog title={item.name} onClose={close} wide>
+    {item && <Dialog title={action === 'delete' ? 'Delete product' : item.name} onClose={close} wide>
       <Details entries={[
         ['Seller', item.sellerName], ['Brand', item.brand], ['Category', item.categoryName], ['Approval', item.status],
         ['Description', item.description], ['Reason', item.reason], ['Available', item.available ? 'Yes' : 'No'],
@@ -25,7 +28,13 @@ export default function ProductsPage() {
       <ul className="my-3 text-sm">{item.variants.map((variant) => <li key={variant.id}>
         {variant.label} · {variant.unit} · {inr(variant.pricePaise)} / {inr(variant.mrpPaise)} MRP
       </li>)}</ul>
-      {action ? <Form onClose={() => setAction('')} submitVariant={action === 'approve' ? 'success' : 'danger'} label={action === 'reject' ? 'Reject product' : 'Confirm ' + action}
+      {action === 'delete' ? <Form onClose={() => setAction('')} submitVariant="danger" label="Delete product" success="Product deleted"
+        onSave={async () => {
+          await remove('products/' + item.id)
+          close(); setVersion((value) => value + 1)
+        }}>
+        <p className="text-sm sm:col-span-2">Delete {item.name} from both panels and the customer catalog? Historical records are retained.</p>
+      </Form> : action ? <Form onClose={() => setAction('')} submitVariant={action === 'approve' ? 'success' : 'danger'} label={action === 'reject' ? 'Reject product' : 'Confirm ' + action}
         onSave={async (fields) => {
           const reason = fields.get('reason')?.trim()
           await create('products/' + item.id + '/review', { action, expectedUpdatedAt: item.updatedAt, ...(reason && { reason }) })
@@ -36,6 +45,7 @@ export default function ProductsPage() {
         {item.status === 'PENDING' && <><Button variant="success" onClick={() => setAction('approve')}>Approve</Button>
           <Button variant="danger" onClick={() => setAction('reject')}>Reject</Button></>}
         {item.status !== 'INACTIVE' && <Button variant="danger" onClick={() => setAction('deactivate')}>Deactivate</Button>}
+        <Button variant="danger" onClick={() => setAction('delete')}>Delete</Button>
       </div>}
     </Dialog>}
   </>
