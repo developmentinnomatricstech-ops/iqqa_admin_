@@ -1,38 +1,18 @@
-import { changeData, deleteRecord } from '../../services/localData'
-import { isIndianPinCode, withZoneDefaults } from './deliveryPricing'
+import { apiClient } from '../../services/apiClient'
 
-export function saveZone(values) {
-  const zone = withZoneDefaults({
-    ...values,
-    name: values.name.trim(),
-    pinCodes: [...new Set(values.pinCodes.map((pin) => pin.trim()).filter(Boolean))],
-  })
-
-  if (!zone.name || !zone.pinCodes.length) throw new Error('Enter a zone name and at least one PIN code.')
-  const invalid = zone.pinCodes.find((pin) => !isIndianPinCode(pin))
-  if (invalid) throw new Error(`“${invalid}” must be a six-digit Indian PIN code starting with 1–9.`)
-  if (![zone.charge, zone.freeDeliveryThreshold].every((amount) => Number.isFinite(amount) && amount >= 0)) {
-    throw new Error('Enter a non-negative delivery charge and free-delivery threshold.')
-  }
-
-  changeData((data) => {
-    if (zone.storeId && !data.stores.some((store) => store.id === zone.storeId)) {
-      throw new Error('Choose an existing store or leave the zone unassigned.')
-    }
-    for (const other of data.zones) {
-      if (other.id === zone.id) continue
-      const duplicates = zone.pinCodes.filter((pin) => other.pinCodes.includes(pin))
-      if (duplicates.length) {
-        throw new Error(`${duplicates.join(', ')} already assigned to “${other.name}”. Remove the PIN code from that zone first.`)
-      }
-    }
-
-    const index = data.zones.findIndex((item) => item.id === zone.id)
-    if (index === -1) data.zones.push({ ...zone, id: `ZONE-${crypto.randomUUID().slice(0, 8)}` })
-    else data.zones[index] = zone
-  })
+const path = '/admin/delivery-zones'
+export async function listZones() { return (await apiClient.get(path)).data.data }
+function payload(values) {
+  return { name: values.name.trim(), pinCodes: [...new Set(values.pinCodes)],
+    chargePaise: Math.round(values.charge * 100), thresholdPaise: Math.round(values.freeDeliveryThreshold * 100),
+    freeDeliveryEnabled: values.freeDeliveryEnabled, isActive: values.isActive }
 }
-
-export const deleteZone = (id) => deleteRecord('zones', id)
-
-
+export async function importZones(values) {
+  await apiClient.post(path + '/import', values.map(payload))
+}
+export async function saveZone(values) {
+  const input = payload(values)
+  const response = values.id ? await apiClient.patch(path + '/' + values.id, input) : await apiClient.post(path, input)
+  return response.data.data
+}
+export async function deleteZone(id) { await apiClient.delete(path + '/' + id) }

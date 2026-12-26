@@ -123,16 +123,20 @@ export function Dialog({ title, onClose, children, wide = false }) {
   </dialog>
 }
 
-export function ConfirmDialog({ title, message, action = 'Delete', onClose, onConfirm }) {
+export function ConfirmDialog({ title, message, action = 'Delete', variant = 'danger', onClose, onConfirm }) {
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   return <Dialog title={title} onClose={onClose}>
     <p className="text-sm text-muted">{message}</p>
     {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
     <div className="mt-5 flex justify-end gap-2">
       <Button onClick={onClose}>Cancel</Button>
-      <Button variant="danger" onClick={() => {
-        try { onConfirm(); onClose() }
+      <Button variant={variant} disabled={busy} onClick={async () => {
+        setBusy(true)
+        setError('')
+        try { await onConfirm(); onClose() }
         catch (failure) { setError(failure.message) }
+        finally { setBusy(false) }
       }}>{action}</Button>
     </div>
   </Dialog>

@@ -1,8 +1,14 @@
 import { changeData } from '../../services/localData'
+import { apiClient } from '../../services/apiClient'
 
 export function saveSettings(settings) {
-  if (!settings.codEnabled && !settings.onlineEnabled && !settings.maintenanceMode) {
-    throw new Error('Enable a payment method or turn on maintenance mode.')
-  }
-  changeData((data) => { data.settings = { ...settings, updatedAt: new Date().toISOString() } })
+  changeData((data) => { data.settings = { ...data.settings, ...settings, updatedAt: new Date().toISOString() } })
+}
+
+export async function getCheckoutSettings() {
+  return (await apiClient.get('/admin/checkout/settings')).data.data
+}
+
+export async function saveCheckoutSettings(codEnabled) {
+  return (await apiClient.put('/admin/checkout/settings', { codEnabled })).data.data
 }

@@ -1,4 +1,7 @@
 import { changeData } from '../../services/localData'
+import { apiClient } from '../../services/apiClient'
+
+export async function fetchOrders() { return (await apiClient.get('/orders')).data.data }
 
 export const orderStatuses = ['Placed', 'Confirmed', 'Preparing', 'Picked up', 'Out for delivery', 'Delivered', 'Failed', 'Cancelled']
 const progress = {

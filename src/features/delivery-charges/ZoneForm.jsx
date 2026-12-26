@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
-import { Button, Checkbox, Field, Form, SelectField } from '../../components/ui'
+import { Button, Checkbox, Field, Form } from '../../components/ui'
 import { saveZone } from './deliveryCharges.service'
 import { isIndianPinCode, withZoneDefaults } from './deliveryPricing'
 
 const splitPins = (input) => input.split(/[,\n]/).map((pin) => pin.trim()).filter(Boolean)
 
-export default function ZoneForm({ record, stores, close }) {
+export default function ZoneForm({ record, close, onSaved }) {
   const zone = withZoneDefaults(record)
   const [pins, setPins] = useState(zone.pinCodes || [])
   const [entry, setEntry] = useState('')
@@ -24,22 +24,20 @@ export default function ZoneForm({ record, stores, close }) {
     setPinError('')
   }
 
-  return <Form onClose={close} onSave={(values) => {
-    saveZone({
+  return <Form onClose={close} onSave={async (values) => {
+    await saveZone({
       ...record,
       name: values.get('name'),
-      storeId: values.get('storeId'),
       pinCodes: [...pins, ...splitPins(entry)],
       charge: Number(values.get('charge')),
       freeDeliveryThreshold: Number(values.get('freeDeliveryThreshold')),
       freeDeliveryEnabled: values.has('freeDeliveryEnabled'),
       isActive: values.has('isActive'),
     })
+    onSaved()
     close()
   }}>
     <Field label="Zone name" name="name" required defaultValue={zone.name} />
-    <SelectField label="Store (optional)" name="storeId" options={stores}
-      placeholder="No store assigned" defaultValue={zone.storeId || ''} />
     <Field label="Delivery charge (₹)" name="charge" type="number" min="0" step="0.01" required defaultValue={zone.charge ?? 0} />
     <Field label="Free-delivery threshold (₹)" name="freeDeliveryThreshold" type="number" min="0" step="0.01" required
       defaultValue={zone.freeDeliveryThreshold} />

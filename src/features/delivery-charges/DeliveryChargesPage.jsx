@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CrudPage } from '../../components/CrudPage'
-import { Badge, Button, Field } from '../../components/ui'
 import { useData } from '../../services/DataContext'
+import { Badge, Button, ConfirmDialog, Field } from '../../components/ui'
 import { money } from '../../services/format'
-import { deleteZone } from './deliveryCharges.service'
+import { deleteZone, importZones, listZones } from './deliveryCharges.service'
 import { quoteDelivery, withZoneDefaults } from './deliveryPricing'
 import ZoneForm from './ZoneForm'
 
@@ -37,13 +37,36 @@ function ChargeLookup({ zones }) {
 }
 
 export default function DeliveryChargesPage() {
-  const { zones, stores } = useData()
+  const { zones: savedZones } = useData()
+  const [confirmImport, setConfirmImport] = useState(false)
+  const [zones, setZones] = useState([])
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [revision, refresh] = useState(0)
+  function reload() { setError(''); setLoading(true); refresh((value) => value + 1) }
+  useEffect(() => {
+    let active = true
+    listZones().then((data) => { if (active) setZones(data) })
+      .catch((failure) => { if (active) setError(failure.message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [revision])
   return <CrudPage title="Delivery Charges" noun="zone" wide
     description="Set delivery availability and pricing by customer PIN code."
     rows={zones.map(withZoneDefaults)} searchFields={(zone) => [zone.name, ...zone.pinCodes]}
-    extra={<ChargeLookup zones={zones} />}
-    onDelete={deleteZone}
-    renderForm={(record, close) => <ZoneForm record={record} close={close} stores={stores} />}
+    extra={<>
+      {loading && <p role="status">Loading delivery zones…</p>}
+      {error && <p role="alert">{error} <Button onClick={reload}>Try again</Button></p>}
+      {!loading && !error && !zones.length && savedZones.length > 0 &&
+        <Button className="mb-3" onClick={() => setConfirmImport(true)}>Import zones saved in this browser</Button>}
+      {confirmImport && <ConfirmDialog title="Import saved delivery zones?"
+        message={`Import ${savedZones.map((zone) => zone.name).join(', ')}? Review these zones before enabling COD.`}
+        action="Import zones" variant="primary" onClose={() => setConfirmImport(false)}
+        onConfirm={async () => { await importZones(savedZones.map(withZoneDefaults)); reload() }} />}
+      <ChargeLookup zones={zones} />
+    </>}
+    onDelete={async (id) => { await deleteZone(id); reload() }}
+    renderForm={(record, close) => <ZoneForm record={record} close={close} onSaved={reload} />}
     columns={[
       { key: 'name', label: 'Zone', render: (zone) => <span className="font-semibold">{zone.name}</span> },
       { key: 'pinCodes', label: 'PIN codes', render: (zone) => <div className="max-w-sm whitespace-normal tabular-nums">{zone.pinCodes.join(', ')}</div> },

@@ -1,40 +1,41 @@
-import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Badge, Button, Filter, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
-import { useData } from '../../services/DataContext'
-import { matches, money, timestamp } from '../../services/format'
-import OrderDetails from './OrderDetails'
-import { orderStatuses } from './orders.service'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Badge, Button, PageHeader, Table } from '../../components/ui'
+import { fetchOrders } from './orders.service'
+import { money } from '../../services/format'
 
 export default function OrdersPage() {
-  const data = useData()
-  const [params, setParams] = useSearchParams()
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('')
-  const [store, setStore] = useState('')
-  const openOrder = data.orders.find((order) => order.id === params.get('order'))
-  const rows = data.orders.filter((order) => (!status || order.status === status) && (!store || order.storeId === store) &&
-    matches(query, order.id, order.customerName, order.customerPhone)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  const columns = [
-    { key: 'id', label: 'Order', render: (order) => <Button variant="ghost" className="p-0 text-ink" onClick={() => setParams({ order: order.id })}>#{order.id}</Button> },
-    { key: 'customerName', label: 'Customer' },
-    { key: 'createdAt', label: 'Placed', render: (order) => timestamp(order.createdAt) },
-    { key: 'store', label: 'Store', render: (order) => data.stores.find((item) => item.id === order.storeId)?.name || '—' },
-    { key: 'total', label: 'Total', render: (order) => money(order.total) },
-    { key: 'paymentMethod', label: 'Payment' },
-    { key: 'status', label: 'Status', render: (order) => <Badge>{order.status}</Badge> },
-    { key: 'actions', label: 'Actions', align: 'right', render: (order) => <Button onClick={() => setParams({ order: order.id })}>View</Button> },
-  ]
+  const [params] = useSearchParams()
+  const selected = params.get('order')
+  const [rows, setRows] = useState([])
+  const [failure, setFailure] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [revision, refresh] = useState(0)
+  useEffect(() => {
+    let active = true
+    fetchOrders().then((data) => { if (active) setRows(data) })
+      .catch((error) => { if (active) setFailure(error.message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [revision])
   return <>
-    <PageHeader title="Orders" description="Review purchases and manage order fulfilment." />
-    <section className="panel overflow-hidden">
-      <Toolbar>
-        <SearchBox value={query} onChange={setQuery} placeholder="Search order ID or customer…" />
-        <Filter label="All statuses" value={status} onChange={setStatus} options={orderStatuses} />
-        <Filter label="All stores" value={store} onChange={setStore} options={data.stores} />
-      </Toolbar>
-      <Table rows={rows} columns={columns} resetKey={`${query}|${status}|${store}`} />
-    </section>
-    {openOrder && <OrderDetails key={openOrder.id} order={openOrder} data={data} onClose={() => setParams({})} />}
+    <PageHeader title="Orders" action={<Button onClick={() => {
+      setFailure(''); setLoading(true); refresh((value) => value + 1)
+    }}>Refresh</Button>} />
+    {failure && <p role="alert" className="mb-3 text-red-700">{failure}</p>}
+    {selected && <Link className="subtle-link mb-3" to="/orders">View all orders</Link>}
+    <section className="panel overflow-hidden"><Table rows={selected ? rows.filter((order) => order.id === selected) : rows} empty={loading ? 'Loading orders…' : 'No orders found.'} columns={[
+      { key: 'id', label: 'Order', render: (row) => row.id.slice(0, 8) },
+      { key: 'status', label: 'Status', render: (row) => <Badge>{row.status.replaceAll('_', ' ')}</Badge> },
+      { key: 'stores', label: 'Store orders', render: (row) => <details>
+        <summary>{row.stores.length} stores</summary>
+        {row.stores.map((store) => <div key={store.id} className="py-2">
+          <strong>{store.storeName}</strong> · {store.status.replaceAll('_', ' ')}
+          {store.items.map((item) => <p key={item.variantId}>{item.name} × {item.quantity}</p>)}
+        </div>)}
+      </details> },
+      { key: 'totalPaise', label: 'Total', render: (row) => money(row.totalPaise / 100) },
+      { key: 'paymentStatus', label: 'Cash on delivery', render: (row) => <Badge>{row.paymentStatus}</Badge> },
+    ]} /></section>
   </>
 }
