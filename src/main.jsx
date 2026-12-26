@@ -37,7 +37,8 @@ createRoot(document.getElementById('root')).render(
               <Route path="categories" element={<CategoriesPage />} />
               <Route path="inventory" element={<InventoryPage />} />
               <Route path="orders" element={<OrdersPage />} />
-              <Route path="delivery-partners" element={<PartnersPage />} />
+              <Route path="delivery-partners" element={<PartnersPage key="partners" />} />
+              <Route path="delivery-applications" element={<PartnersPage key="delivery-applications" applications />} />
               <Route path="customers" element={<CustomersPage />} />
               <Route path="offers" element={<OffersPage />} />
               <Route path="homepage" element={<HomepagePage />} />

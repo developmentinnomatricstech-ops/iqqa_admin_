@@ -13,6 +13,7 @@ export const navigation = [
     { path: '/inventory', name: 'Inventory', icon: Boxes },
     { path: '/orders', name: 'Orders', icon: ShoppingBag },
     { path: '/delivery-partners', name: 'Delivery Partners', icon: Truck },
+    { path: '/delivery-applications', name: 'Delivery Applications', icon: Truck },
     { path: '/customers', name: 'Customers', icon: Users },
   ] },
   { title: 'Storefront', items: [

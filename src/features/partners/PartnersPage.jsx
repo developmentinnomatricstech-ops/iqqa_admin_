@@ -1,67 +1,147 @@
-import { useState } from 'react'
-import { MapPin } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { CrudPage } from '../../components/CrudPage'
-import { Badge, Checkbox, Details, Field, Filter, Form, SelectField, Table } from '../../components/ui'
-import { useData } from '../../services/DataContext'
+import { useEffect, useState } from 'react'
+import { Badge, Button, Details, Dialog, Field, Filter, Form, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { timestamp } from '../../services/format'
-import { partnerDeliveries, savePartner } from './partners.service'
+import { getApplication, listApplications, previewFile, reviewApplication } from './partners.service'
 
-function PartnerDetail({ partner, store, orders }) {
-  const deliveries = partnerDeliveries(orders, partner.id)
-  const columns = [
-    { key: 'id', label: 'Order', render: (order) => <Link className="subtle-link" to={`/orders?order=${order.id}`}>#{order.id}</Link> },
-    { key: 'status', label: 'Status', render: (order) => <Badge>{order.status}</Badge> },
-    { key: 'date', label: 'Updated', render: (order) => timestamp(order.history.at(-1)?.at || order.createdAt) },
-  ]
+const labels = { PHOTO: 'Profile photo', LICENCE: 'Driving licence', RC: 'Vehicle registration certificate',
+  INSURANCE: 'Insurance', IDENTITY: 'Identity proof', PAN: 'PAN card' }
+
+export default function PartnersPage({ applications = false }) {
+  const [status, setStatus] = useState(applications ? 'SUBMITTED' : '')
+  const [query, setQuery] = useState('')
+  const [page, setPage] = useState(1)
+  const [revision, refresh] = useState(0)
+  const [rows, setRows] = useState(null)
+  const [hasMore, setHasMore] = useState(false)
+  const [error, setError] = useState('')
+  const [selected, setSelected] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    setRows(null)
+    setError('')
+    listApplications({ page, query, ...(status ? { status } : {}) }).then((data) => {
+      if (active) { setRows(data.rows); setHasMore(data.hasMore) }
+    }).catch((failure) => { if (active) setError(failure.message) })
+    return () => { active = false }
+  }, [page, query, status, revision])
+
   return <>
-    <Details entries={[
-      ['Partner ID', partner.id], ['Phone', partner.phone], ['Vehicle', partner.vehicle], ['Registration', partner.registration],
-      ['Store', store], ['Availability', partner.online ? 'Online' : 'Offline'],
-    ]} />
-    <div className="mt-4 flex min-h-24 items-center gap-3 rounded-xl border border-dashed border-line bg-canvas p-4">
-      <MapPin size={22} className="text-accent" /><div><h3 className="text-sm font-semibold">Live tracking</h3><p className="text-xs text-muted">Partner location will appear here when tracking is connected.</p></div>
-    </div>
-    {[['Assigned deliveries', deliveries.assigned], ['Active deliveries', deliveries.active], ['Delivery history', deliveries.history]].map(([title, rows]) =>
-      <section key={title} className="mt-5"><h3 className="mb-2 text-sm font-bold">{title}</h3><div className="overflow-hidden rounded-xl border border-line"><Table rows={rows} columns={columns} pageSize={5} /></div></section>
-    )}
+    <PageHeader title={applications ? 'Delivery Partner Applications' : 'Delivery Partners'}
+      action={<Button onClick={() => refresh((value) => value + 1)}>Refresh</Button>} />
+    {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
+    <section className="panel overflow-hidden">
+      <Toolbar>
+        <SearchBox value={query} placeholder="Search by name, email or phone" onChange={(value) => {
+          setQuery(value); setPage(1)
+        }} />
+        <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }}
+          options={['SUBMITTED','PENDING','APPROVED','REJECTED','ACTIVE','INACTIVE','SUSPENDED']} />
+      </Toolbar>
+      <Table rows={rows ?? []} pageSize={20} empty={rows || error ? 'No matching applications.' : 'Loading applications…'} columns={[
+        { key: 'name', label: 'Partner', render: (row) => <div><strong>{row.name}</strong><p className="text-muted">{row.email || row.phone}</p></div> },
+        { key: 'approvalStatus', label: 'Application', render: (row) => <Badge>
+          {row.approvalStatus === 'PENDING' && !row.submittedAt ? 'Draft' : row.approvalStatus}
+        </Badge> },
+        { key: 'operationalStatus', label: 'Operational', render: (row) => <Badge>{row.operationalStatus}</Badge> },
+        { key: 'submittedAt', label: 'Submitted', render: (row) => row.submittedAt ? timestamp(row.submittedAt) : '—' },
+        { key: 'actions', label: 'Actions', render: (row) => <Button onClick={() => setSelected(row.id)}>View</Button> },
+      ]} />
+      <div className="flex justify-end gap-2 border-t border-line p-3">
+        <Button disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
+        <Button disabled={!rows || !hasMore} onClick={() => setPage((value) => value + 1)}>Next</Button>
+      </div>
+    </section>
+    {selected && <Dialog title="Delivery partner" wide onClose={() => setSelected(null)}>
+      <ApplicationDetail id={selected} onChange={() => refresh((value) => value + 1)} />
+    </Dialog>}
   </>
 }
 
-export default function PartnersPage() {
-  const { partners, stores, orders } = useData()
-  const [status, setStatus] = useState('')
-  const [store, setStore] = useState('')
-  const storeName = (id) => stores.find((item) => item.id === id)?.name || '—'
-  const columns = [
-    { key: 'name', label: 'Partner', render: (partner) => <><p className="font-semibold">{partner.name}</p><p className="text-xs text-muted">{partner.id} · {partner.phone}</p></> },
-    { key: 'store', label: 'Store', render: (partner) => storeName(partner.storeId) },
-    { key: 'vehicle', label: 'Vehicle' },
-    { key: 'online', label: 'Availability', render: (partner) => <Badge>{partner.online ? 'Online' : 'Offline'}</Badge> },
-    { key: 'isActive', label: 'Account', render: (partner) => <Badge>{partner.isActive ? 'Active' : 'Inactive'}</Badge> },
-    { key: 'delivery', label: 'Assigned / Active / Completed', render: (partner) => {
-      const records = partnerDeliveries(orders, partner.id)
-      return `${records.assigned.length} / ${records.active.length} / ${records.completed.length}`
-    } },
-  ]
-  const rows = partners.filter((partner) => (!store || store === partner.storeId) &&
-    (!status || (status === 'Active' ? partner.isActive : status === 'Inactive' ? !partner.isActive : status === 'Online' ? partner.online : !partner.online)))
-  return <CrudPage title="Delivery Partners" noun="delivery partner" description="Manage partner accounts, availability and delivery assignments." wide
-    rows={rows} columns={columns} searchFields={(row) => [row.id, row.name, row.phone, row.registration]} filterKey={`${store}|${status}`}
-    filters={<><Filter label="All stores" value={store} onChange={setStore} options={stores} /><Filter label="All statuses" value={status} onChange={setStatus} options={['Active', 'Inactive', 'Online', 'Offline']} /></>}
-    renderDetail={(partner) => <PartnerDetail partner={partner} orders={orders} store={storeName(partner.storeId)} />}
-    renderForm={(partner, close) => <Form onClose={close} onSave={(values) => {
-      savePartner({ ...partner, name: values.get('name').trim(), phone: values.get('phone').trim(),
-        vehicle: values.get('vehicle').trim(), registration: values.get('registration').trim(),
-        storeId: values.get('storeId'), isActive: values.has('isActive'), online: values.has('online') })
-      close()
-    }}>
-      <Field label="Full name" name="name" required defaultValue={partner.name} />
-      <Field label="Phone" name="phone" type="tel" required defaultValue={partner.phone} />
-      <Field label="Vehicle" name="vehicle" required defaultValue={partner.vehicle} />
-      <Field label="Registration" name="registration" required defaultValue={partner.registration} />
-      <SelectField label="Store" name="storeId" options={stores} placeholder="Choose store" required defaultValue={partner.storeId || ''} />
-      <Checkbox label="Active account" name="isActive" defaultChecked={partner.isActive ?? true} />
-      <Checkbox label="Available online" name="online" defaultChecked={partner.online} />
-    </Form>} />
+function ApplicationDetail({ id, onChange }) {
+  const [record, setRecord] = useState(null)
+  const [error, setError] = useState('')
+  const [action, setAction] = useState(null)
+  const [preview, setPreview] = useState(null)
+  const [loadingFile, setLoadingFile] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    getApplication(id).then((data) => { if (active) setRecord(data) })
+      .catch((failure) => { if (active) setError(failure.message) })
+    return () => { active = false }
+  }, [id])
+
+  async function openFile(purpose) {
+    setLoadingFile(true)
+    setError('')
+    setPreview(null)
+    try { setPreview({ ...(await previewFile(id, purpose)), purpose }) }
+    catch (failure) { setError(failure.message) }
+    finally { setLoadingFile(false) }
+  }
+
+  if (!record) return <p role={error ? 'alert' : 'status'}>{error || 'Loading application…'}</p>
+  const reviewable = record.approvalStatus === 'PENDING' && record.submittedAt
+  const approved = record.approvalStatus === 'APPROVED'
+  const operational = record.operationalStatus
+  const actions = reviewable ? ['approve', 'reject'] : approved
+    ? [...(operational !== 'ACTIVE' ? ['activate'] : ['deactivate']), ...(operational !== 'SUSPENDED' ? ['suspend'] : [])]
+    : []
+  const actionNames = { approve: 'Approve', reject: 'Reject', activate: 'Activate', deactivate: 'Deactivate', suspend: 'Suspend' }
+  const { personal, vehicle } = record
+  const reasonRequired = ['approve','reject','suspend'].includes(action)
+  return <div className="space-y-4">
+    <Details entries={[
+      ['Full name', record.name], ['Mobile', record.phone], ['Email', record.email],
+      ['Approval', record.approvalStatus], ['Operational', record.operationalStatus],
+      ['Availability', record.availability],
+      ['Date of birth', personal?.birthDate], ['Residential address', personal?.address],
+      ['Emergency contact', personal?.emergencyPhone], ['Vehicle type', vehicle?.type], ['Model', vehicle?.model],
+      ['Registration', vehicle?.registration], ['Licence number', vehicle?.licenceSaved ? 'On file' : null],
+      ['Insurance expiry', vehicle?.insuranceExpiry], ['Bank account', record.bank ? 'Ending in ' + record.bank.lastFour : null],
+      ['Reason', record.reason],
+    ]} />
+    <section className="space-y-2 border-t border-line pt-4">
+      <h3 className="font-semibold">Documents</h3>
+      {error && <p role="alert" className="text-red-700">{error}</p>}
+      {!record.files.length && <p className="text-sm text-muted">No documents uploaded.</p>}
+      <div className="flex flex-wrap gap-2">{record.files.map((file) => <Button key={file.purpose}
+        disabled={loadingFile} onClick={() => openFile(file.purpose)}>{labels[file.purpose]}</Button>)}</div>
+      {loadingFile && <p role="status">Preparing secure preview…</p>}
+      {preview && <div className="space-y-2 rounded-lg border border-line p-3">
+        <div className="flex items-center justify-between"><strong>{labels[preview.purpose]}</strong>
+          <Button onClick={() => setPreview(null)}>Close preview</Button></div>
+        {preview.mediaType === 'application/pdf'
+          ? <iframe title="Verification document" src={preview.url} referrerPolicy="no-referrer" className="h-72 w-full" />
+          : <img src={preview.url} alt={labels[preview.purpose]} referrerPolicy="no-referrer" className="max-h-72 rounded object-contain" />}
+        <a href={preview.url} target="_blank" rel="noopener noreferrer" className="subtle-link">Open preview in new tab</a>
+      </div>}
+    </section>
+    {actions.length > 0 && <div className="flex flex-wrap gap-2">{actions.map((name) => <Button key={name}
+      variant={['approve', 'activate'].includes(name) ? 'success' : 'danger'}
+      onClick={() => setAction(name)}>{actionNames[name]}</Button>)}</div>}
+    {action && <section className="rounded-lg border border-line p-3">
+      <Form key={action} label={actionNames[action]} submitVariant={['approve', 'activate'].includes(action) ? 'success' : 'danger'}
+        onClose={() => setAction(null)} onSave={async (values) => {
+          const payload = { action,
+            ...(['approve','reject'].includes(action) ? { revision: record.revision } : {}),
+            ...(reasonRequired ? { reason: values.get('reason') } : {}),
+          }
+          const updated = await reviewApplication(id, payload)
+          setRecord(updated); setAction(null); onChange()
+        }}>
+        {reasonRequired && <Field label="Reason" name="reason" required maxLength={500} />}
+        {!reasonRequired && <p>Confirm {action} for {record.name}.</p>}
+      </Form>
+    </section>}
+    <section className="border-t border-line pt-4">
+      <h3 className="font-semibold">Application history</h3>
+      {record.history.length ? <ul className="divide-y divide-line">{record.history.map((event) =>
+        <li key={event.id} className="py-2 text-sm">
+          {event.action.replaceAll('_', ' ')} · {event.actor} · {timestamp(event.at)}
+          {event.reason && <p className="text-muted">{event.reason}</p>}
+        </li>)}</ul> : <p className="text-sm text-muted">No activity yet.</p>}
+    </section>
+  </div>
 }
