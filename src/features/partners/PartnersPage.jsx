@@ -45,7 +45,11 @@ export default function PartnersPage({ applications = false }) {
         </Badge> },
         { key: 'operationalStatus', label: 'Operational', render: (row) => <Badge>{row.operationalStatus}</Badge> },
         { key: 'submittedAt', label: 'Submitted', render: (row) => row.submittedAt ? timestamp(row.submittedAt) : '—' },
-        { key: 'actions', label: 'Actions', render: (row) => <Button onClick={() => setSelected(row.id)}>View</Button> },
+        { key: 'actions', label: 'Actions', render: (row) => <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setSelected(row.id)}>View</Button>
+          {row.approvalStatus === 'PENDING' && row.submittedAt &&
+            <Button variant="warning" onClick={() => setSelected(row.id)}>Pending</Button>}
+        </div> },
       ]} />
       <div className="flex justify-end gap-2 border-t border-line p-3">
         <Button disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
@@ -94,7 +98,7 @@ function ApplicationDetail({ id, onChange }) {
   return <div className="space-y-4">
     <Details entries={[
       ['Full name', record.name], ['Mobile', record.phone], ['Email', record.email],
-      ['Approval', record.approvalStatus], ['Operational', record.operationalStatus],
+      ['Approval', <Badge>{record.approvalStatus}</Badge>], ['Operational', <Badge>{record.operationalStatus}</Badge>],
       ['Availability', record.availability],
       ['Date of birth', personal?.birthDate], ['Residential address', personal?.address],
       ['Emergency contact', personal?.emergencyPhone], ['Vehicle type', vehicle?.type], ['Model', vehicle?.model],

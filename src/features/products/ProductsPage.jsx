@@ -16,12 +16,13 @@ export default function ProductsPage() {
       { key: 'updatedAt', label: 'Updated (IST)', render: (row) => ist(row.updatedAt) },
       { key: 'actions', label: 'Actions', render: (row) => <div className="flex flex-wrap gap-2">
         <Button onClick={() => setItem(row)}>View product</Button>
+        {row.status === 'PENDING' && <Button variant="warning" onClick={() => setItem(row)}>Pending</Button>}
         <Button variant="danger" onClick={() => { setItem(row); setAction('delete') }}>Delete</Button>
       </div> },
     ]} />
     {item && <Dialog title={action === 'delete' ? 'Delete product' : item.name} onClose={close} wide>
       <Details entries={[
-        ['Seller', item.sellerName], ['Brand', item.brand], ['Category', item.categoryName], ['Approval', item.status],
+        ['Seller', item.sellerName], ['Brand', item.brand], ['Category', item.categoryName], ['Approval', <Badge>{item.status}</Badge>],
         ['Description', item.description], ['Reason', item.reason], ['Available', item.available ? 'Yes' : 'No'],
       ]} />
       <div className="my-4 flex flex-wrap gap-2">{item.images.map((image) => <img key={image.id} src={image.url} alt={item.name} className="size-24 rounded-lg object-cover" />)}</div>

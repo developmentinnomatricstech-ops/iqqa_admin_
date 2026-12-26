@@ -56,8 +56,15 @@ export default function SellersPage({ applications = false }) {
             { key: 'name', label: 'Seller', render: (item) => <strong>{item.name}</strong> },
             { key: 'storeName', label: 'Store', render: (item) => item.storeName || 'Not submitted' },
             { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' },
-            { key: 'status', label: 'Status', render: (item) => <Badge>{item.submittedAt ? statusName(item.status) + (item.status === 'APPROVED' ? ' / ' + statusName(item.operationalStatus) : '') : 'Pending submission'}</Badge> },
-            { key: 'actions', label: 'Actions', align: 'right', render: (item) => <Button onClick={() => setSelected(item.id)}>View seller</Button> },
+            { key: 'status', label: 'Status', render: (item) => <div className="flex flex-wrap gap-1">
+              <Badge>{item.submittedAt ? statusName(item.status) : 'Pending submission'}</Badge>
+              {item.status === 'APPROVED' && <Badge>{statusName(item.operationalStatus)}</Badge>}
+            </div> },
+            { key: 'actions', label: 'Actions', align: 'right', render: (item) => <div className="flex flex-wrap justify-end gap-2">
+              <Button onClick={() => setSelected(item.id)}>View seller</Button>
+              {item.status === 'PENDING' && item.submittedAt &&
+                <Button variant="warning" onClick={() => setSelected(item.id)}>Pending</Button>}
+            </div> },
           ]} />
           {meta && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted">
             <span>{meta.total} sellers · Page {page} of {pages}</span>
