@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { PageHeader } from '../../components/ui'
 import AccountProfile from '../auth/AccountProfile'
 import ProvisionAccount from '../auth/ProvisionAccount'
@@ -10,6 +9,5 @@ export default function SettingsPage() {
     <AccountProfile />
     <ProvisionAccount />
     <CheckoutSettings />
-    <Link className="subtle-link mb-4" to="/delivery-charges">Manage PIN-zone delivery charges</Link>
   </>
 }

@@ -7,7 +7,7 @@ export function withZoneDefaults(zone) {
   }
 }
 
-export function quoteDelivery(zones, pinCode, eligibleSubtotal) {
+export function quoteDelivery(zones, pinCode, eligibleSubtotal, globalDelivery) {
   const pin = String(pinCode).trim()
   const unavailable = (reason) => ({ serviceable: false, charge: null, reason })
   if (!isIndianPinCode(pin)) return unavailable('invalid-pin')
@@ -20,14 +20,16 @@ export function quoteDelivery(zones, pinCode, eligibleSubtotal) {
   }
 
   const zone = withZoneDefaults(matches[0])
-  const freeDeliveryApplied = zone.freeDeliveryEnabled &&
-    eligibleSubtotal >= zone.freeDeliveryThreshold
+  const threshold = globalDelivery ? globalDelivery.freeThresholdPaise / 100 : zone.freeDeliveryThreshold
+  const fee = globalDelivery ? globalDelivery.feePaise / 100 : zone.charge
+  const freeDeliveryApplied = (globalDelivery || zone.freeDeliveryEnabled) &&
+    Math.round(eligibleSubtotal * 100) >= Math.round(threshold * 100)
 
   return {
     serviceable: true,
     zoneId: zone.id,
     zoneName: zone.name,
-    charge: freeDeliveryApplied ? 0 : zone.charge,
+    charge: freeDeliveryApplied ? 0 : fee,
     freeDeliveryApplied,
   }
 }

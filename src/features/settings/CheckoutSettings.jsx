@@ -23,7 +23,7 @@ export default function CheckoutSettings() {
       <p>{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Try again</Button>
     </div> : settings ? <Form onSave={async (values) => {
-      setSettings(await saveCheckoutSettings(values.has('codEnabled')))
+      setSettings(await saveCheckoutSettings({ codEnabled: values.has('codEnabled') }))
     }}>
       <Checkbox label="Enable cash on delivery" name="codEnabled" defaultChecked={settings.codEnabled} />
     </Form> : <p role="status">Loading payment settings…</p>}

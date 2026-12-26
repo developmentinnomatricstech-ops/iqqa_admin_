@@ -4,11 +4,13 @@ import { Badge, Button, Field } from '../../components/ui'
 import { money } from '../../services/format'
 import { deleteZone, listZones } from './deliveryCharges.service'
 import { quoteDelivery, withZoneDefaults } from './deliveryPricing'
+import { getCheckoutSettings } from '../settings/settings.service'
+import GlobalDeliveryPricing from './GlobalDeliveryPricing'
 import ZoneForm from './ZoneForm'
 
-function ChargeLookup({ zones }) {
+function ChargeLookup({ zones, globalDelivery }) {
   const [request, setRequest] = useState(null)
-  const quote = request && quoteDelivery(zones, request.pinCode, request.subtotal)
+  const quote = request && quoteDelivery(zones, request.pinCode, request.subtotal, globalDelivery)
   let result
   if (quote?.serviceable) {
     result = `${quote.zoneName} · ${quote.freeDeliveryApplied ? 'Free delivery' : money(quote.charge)}`
@@ -37,13 +39,16 @@ function ChargeLookup({ zones }) {
 
 export default function DeliveryChargesPage() {
   const [zones, setZones] = useState([])
+  const [globalDelivery, setGlobalDelivery] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [revision, refresh] = useState(0)
   function reload() { setError(''); setLoading(true); refresh((value) => value + 1) }
   useEffect(() => {
     let active = true
-    listZones().then((data) => { if (active) setZones(data) })
+    Promise.all([listZones(), getCheckoutSettings()]).then(([data, settings]) => {
+      if (active) { setZones(data); setGlobalDelivery(settings.globalDelivery) }
+    })
       .catch((failure) => { if (active) setError(failure.message) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
@@ -54,7 +59,11 @@ export default function DeliveryChargesPage() {
     extra={<>
       {loading && <p role="status">Loading delivery zones…</p>}
       {error && <p role="alert">{error} <Button onClick={reload}>Try again</Button></p>}
-      <ChargeLookup zones={zones} />
+      {!loading && !error && <>
+        <GlobalDeliveryPricing pricing={globalDelivery} onSaved={setGlobalDelivery} />
+        {globalDelivery && <p className="mb-3 text-sm text-muted">Global checkout pricing is active. The fees in this table apply when global pricing is off.</p>}
+        <ChargeLookup zones={zones} globalDelivery={globalDelivery} />
+      </>}
     </>}
     onDelete={async (id) => { await deleteZone(id); reload() }}
     renderForm={(record, close) => <ZoneForm record={record} close={close} onSaved={reload} />}
