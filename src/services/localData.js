@@ -1,15 +1,9 @@
-import { mockData } from '../data/mock'
+import { emptyData } from '../data/mock'
 
 const storageKey = 'iqqa-admin-data-v1'
 
 export function readData() {
-  const stored = localStorage.getItem(storageKey)
-  if (!stored) return structuredClone(mockData)
-  try {
-    return { ...structuredClone(mockData), ...JSON.parse(stored) }
-  } catch {
-    return structuredClone(mockData)
-  }
+  return structuredClone(emptyData)
 }
 
 export function changeData(update) {

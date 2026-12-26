@@ -3,7 +3,6 @@ export const isIndianPinCode = (value) => /^[1-9]\d{5}$/.test(value)
 export function withZoneDefaults(zone) {
   return {
     ...zone,
-    freeDeliveryThreshold: zone.freeDeliveryThreshold ?? 499,
     freeDeliveryEnabled: zone.freeDeliveryEnabled ?? true,
   }
 }

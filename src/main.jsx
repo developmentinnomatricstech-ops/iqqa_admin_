@@ -18,13 +18,11 @@ import DeliveryChargesPage from './features/delivery-charges/DeliveryChargesPage
 import PaymentsPage from './features/payments/PaymentsPage'
 import SettingsPage from './features/settings/SettingsPage'
 import AdminLayout from './layouts/AdminLayout'
-import { DataProvider } from './services/DataContext'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <AuthProvider>
-      <DataProvider>
         <Toaster position="top-right" toastOptions={{ duration: 2800 }} />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -50,7 +48,6 @@ createRoot(document.getElementById('root')).render(
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </DataProvider>
     </AuthProvider>
   </BrowserRouter>,
 )
