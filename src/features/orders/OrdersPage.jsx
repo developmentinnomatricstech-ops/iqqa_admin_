@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Badge, Button, PageHeader, Table } from '../../components/ui'
+import { Badge, Button, ImageThumb, PageHeader, Table } from '../../components/ui'
 import { fetchOrders } from './orders.service'
 import { money } from '../../services/format'
 
@@ -25,16 +25,21 @@ export default function OrdersPage() {
     {failure && <p role="alert" className="mb-3 text-red-700">{failure}</p>}
     {selected && <Link className="subtle-link mb-3" to="/orders">View all orders</Link>}
     <section className="panel overflow-hidden"><Table rows={selected ? rows.filter((order) => order.id === selected) : rows} empty={loading ? 'Loading orders…' : 'No orders found.'} columns={[
-      { key: 'id', label: 'Order', render: (row) => row.id.slice(0, 8) },
+      { key: 'id', label: 'Order', render: (row) => row.orderNumber ? `Order #${row.orderNumber}` : 'Order' },
       { key: 'status', label: 'Status', render: (row) => <Badge>{row.status.replaceAll('_', ' ')}</Badge> },
       { key: 'stores', label: 'Store orders', render: (row) => <details>
         <summary>{row.stores.length} stores</summary>
         {row.stores.map((store) => <div key={store.id} className="py-2">
           <strong>{store.storeName}</strong> · {store.status.replaceAll('_', ' ')}
-          {store.items.map((item) => <p key={item.variantId}>{item.name} × {item.quantity}</p>)}
+          {store.items.map((item) => <div key={item.variantId} className="my-1 flex items-center gap-2">
+            <ImageThumb src={item.image} alt={item.name} /><span>{item.name} × {item.quantity}</span>
+          </div>)}
         </div>)}
       </details> },
-      { key: 'totalPaise', label: 'Total', render: (row) => money(row.totalPaise / 100) },
+      { key: 'totalPaise', label: 'Total', render: (row) => <div>
+        {money(row.totalPaise / 100)}
+        <div className="text-xs text-muted">{row.paymentStatus === 'COLLECTED' ? 'Total Paid' : 'Total Payable'}</div>
+      </div> },
       { key: 'paymentStatus', label: 'Cash on delivery', render: (row) => <Badge>{row.paymentStatus}</Badge> },
     ]} /></section>
   </>
