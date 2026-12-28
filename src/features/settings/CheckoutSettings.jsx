@@ -18,14 +18,20 @@ export default function CheckoutSettings() {
   }, [attempt])
 
   return <section className="panel max-w-3xl p-5 sm:p-6">
-    <h2 className="mb-3 font-bold">Cash on delivery</h2>
+    <h2 className="mb-3 font-bold">Payment methods</h2>
     {error ? <div role="alert" className="space-y-2">
       <p>{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Try again</Button>
     </div> : settings ? <Form onSave={async (values) => {
-      setSettings(await saveCheckoutSettings({ codEnabled: values.has('codEnabled') }))
+      const changes = {}
+      for (const field of ['codEnabled', 'onlineEnabled']) {
+        if (values.has(field) !== settings[field]) changes[field] = values.has(field)
+      }
+      if (Object.keys(changes).length) setSettings(await saveCheckoutSettings(changes))
     }}>
       <Checkbox label="Enable cash on delivery" name="codEnabled" defaultChecked={settings.codEnabled} />
+      <Checkbox label="Enable online payments" name="onlineEnabled" defaultChecked={settings.onlineEnabled} />
+      {!settings.onlineConfigured && <p className="text-sm text-muted sm:col-span-2">Configure the Razorpay credentials on the backend before enabling online payments.</p>}
     </Form> : <p role="status">Loading payment settings…</p>}
   </section>
 }

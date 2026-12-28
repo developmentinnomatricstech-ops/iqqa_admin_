@@ -1,7 +1,11 @@
-import { matches } from '../../services/format'
+import { apiClient } from '../../services/apiClient'
 
-export function filterPayments(payments, { method, status, query }) {
-  return payments.filter((payment) => (!method || payment.method === method) &&
-    (!status || payment.status === status) && matches(query, payment.orderNumber, payment.id, payment.orderId))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+export async function listPayments({ page, q, method, status }) {
+  return (await apiClient.get('/admin/payments', { params: {
+    page, q: q.trim() || undefined, method: method || undefined, status: status || undefined,
+  } })).data
+}
+
+export async function refundPayment(paymentId, input) {
+  return (await apiClient.post(`/admin/payments/${paymentId}/refunds`, input)).data.data
 }

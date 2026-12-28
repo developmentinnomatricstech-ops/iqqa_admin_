@@ -38,9 +38,11 @@ export default function OrdersPage() {
       </details> },
       { key: 'totalPaise', label: 'Total', render: (row) => <div>
         {money(row.totalPaise / 100)}
-        <div className="text-xs text-muted">{row.paymentStatus === 'COLLECTED' ? 'Total Paid' : 'Total Payable'}</div>
+        <div className="text-xs text-muted">{['COLLECTED', 'CAPTURED'].includes(row.paymentStatus) ? 'Total Paid' : 'Total Payable'}</div>
       </div> },
-      { key: 'paymentStatus', label: 'Cash on delivery', render: (row) => <Badge>{row.paymentStatus}</Badge> },
+      { key: 'paymentStatus', label: 'Payment', render: (row) => <div>
+        {row.paymentMethod === 'RAZORPAY' ? 'Online payment' : 'Cash on delivery'} <Badge>{row.paymentStatus}</Badge>
+      </div> },
     ]} /></section>
   </>
 }

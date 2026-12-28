@@ -8,7 +8,7 @@ export default function OrderDetails({ order, onClose }) {
       ['Placed', timestamp(order.createdAt)],
       ['Payment', order.paymentStatus],
       ['Delivery charge', money(order.deliveryFeePaise / 100)],
-      [order.paymentStatus === 'COLLECTED' ? 'Total Paid' : 'Total Payable', money(order.totalPaise / 100)],
+      [['COLLECTED', 'CAPTURED'].includes(order.paymentStatus) ? 'Total Paid' : 'Total Payable', money(order.totalPaise / 100)],
     ]} />
     {order.stores.map((store) => <section key={store.id} className="mt-4">
       <h3 className="font-semibold">{store.storeName}</h3>

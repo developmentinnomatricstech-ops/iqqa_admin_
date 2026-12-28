@@ -46,7 +46,9 @@ apiClient.interceptors.request.use((config) => {
 
 apiClient.interceptors.response.use((response) => response, async (error) => {
   const request = error.config
-  if (error.response?.status !== 401 || !request || request._retried) throw new Error(apiMessage(error))
+  if (error.response?.status !== 401 || !request || request._retried) {
+    throw Object.assign(new Error(apiMessage(error)), { status: error.response?.status })
+  }
   request._retried = true
   const version = sessionVersion
   try {

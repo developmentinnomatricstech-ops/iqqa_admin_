@@ -1,56 +1,139 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Badge, Button, Details, Dialog, Filter, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
-import { fetchOrders } from '../orders/orders.service'
+import { Badge, Button, Details, Dialog, Field, Filter, Form, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { money, timestamp } from '../../services/format'
-import { filterPayments } from './payments.service'
+import { listPayments, refundPayment } from './payments.service'
+
+const methodLabel = (method) => method === 'RAZORPAY' ? 'Razorpay' : 'Cash on Delivery'
+const statusLabel = (status) => status.charAt(0) + status.slice(1).toLowerCase()
+const statuses = ['PENDING', 'AUTHORIZED', 'CAPTURED', 'FAILED', 'COLLECTED'].map((id) => ({ id, name: statusLabel(id) }))
+const orderLink = (row) => <Link className="subtle-link" to={'/orders?order=' + row.id}>Order #{row.orderNumber}</Link>
 
 export default function PaymentsPage() {
   const [payments, setPayments] = useState([])
+  const [total, setTotal] = useState(0)
+  const [pageSize, setPageSize] = useState(25)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [revision, refresh] = useState(0)
+  const [status, setStatus] = useState('')
+  const [method, setMethod] = useState('')
+  const [query, setQuery] = useState('')
+  const [page, setPage] = useState(1)
+  const [selected, setSelected] = useState(null)
+  const payment = payments.find((item) => item.id === selected)
+
   useEffect(() => {
     let active = true
-    fetchOrders().then((orders) => {
-      if (active) setPayments(orders.map((order) => ({
-        id: order.id, orderId: order.id, orderNumber: order.orderNumber, method: 'COD', amount: order.totalPaise / 100,
-        status: order.paymentStatus === 'COLLECTED' ? 'Collected' : 'Pending', createdAt: order.createdAt,
-      })))
-    }).catch((failure) => { if (active) setError(failure.message) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [revision])
-  const [status, setStatus] = useState('')
-  const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState(null)
-  const rows = filterPayments(payments, { status, query })
-  const payment = payments.find((item) => item.id === selected)
+    const timer = setTimeout(() => {
+      setLoading(true)
+      setError('')
+      listPayments({ page, q: query, method, status }).then(({ data, meta }) => {
+        if (!active) return
+        setPayments(data)
+        setTotal(meta.total)
+        setPageSize(meta.pageSize)
+      }).catch((failure) => {
+        if (active) setError(failure.message)
+      }).finally(() => {
+        if (active) setLoading(false)
+      })
+    }, 200)
+    return () => { active = false; clearTimeout(timer) }
+  }, [revision, page, query, method, status])
+
+  const reload = () => refresh((value) => value + 1)
   const columns = [
-    { key: 'orderId', label: 'Order', render: (item) => <Link className="subtle-link" to={`/orders?order=${item.orderId}`}>{item.orderNumber ? `Order #${item.orderNumber}` : 'Order'}</Link> },
-    { key: 'method', label: 'Method' },
-    { key: 'amount', label: 'Amount', render: (item) => <div>
-      {money(item.amount)} <div className="text-xs text-muted">{item.status === 'Collected' ? 'Total Paid' : 'Total Payable'}</div>
+    { key: 'id', label: 'Order', render: orderLink },
+    { key: 'method', label: 'Method', render: (row) => methodLabel(row.method) },
+    { key: 'amountPaise', label: 'Amount', render: (row) => money(row.amountPaise / 100) },
+    { key: 'status', label: 'Status', render: (row) => <Badge>{row.orderStatus === 'PAYMENT_EXPIRED' && row.status !== 'CAPTURED' ? 'Expired' : statusLabel(row.status)}</Badge> },
+    { key: 'reference', label: 'Razorpay references', render: (row) => <div className="text-xs">
+      {row.razorpayOrderId ?? '—'}
+      {row.attempts.slice(0, 1).map((attempt) => <div key={attempt.id}>{attempt.razorpayPaymentId}</div>)}
     </div> },
-    { key: 'status', label: 'Status', render: (item) => <Badge>{item.status}</Badge> },
-    { key: 'createdAt', label: 'Date', render: (item) => timestamp(item.createdAt) },
-    { key: 'actions', label: 'Actions', align: 'right', render: (item) => <Button onClick={() => setSelected(item.id)}>View</Button> },
+    { key: 'createdAt', label: 'Date', render: (row) => timestamp(row.createdAt) },
+    { key: 'actions', label: 'Actions', align: 'right', render: (row) => <Button onClick={() => setSelected(row.id)}>View</Button> },
   ]
+
   return <>
-    <PageHeader title="Payments" description="Review cash-on-delivery collections." action={<Button onClick={() => {
-      setError(''); setLoading(true); refresh((value) => value + 1)
-    }}>Refresh</Button>} />
+    <PageHeader title="Payments" action={<Button onClick={reload}>Refresh</Button>} />
     {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
-    <section className="panel overflow-hidden"><Toolbar>
-      <SearchBox value={query} onChange={setQuery} placeholder="Search payment, order or reference…" />
-      <Filter label="All statuses" value={status} onChange={setStatus} options={['Collected', 'Pending']} />
-    </Toolbar><Table rows={rows} columns={columns} empty={loading ? 'Loading cash collections…' : 'No payments found.'} resetKey={`${status}|${query}`} /></section>
-    {payment && <Dialog title={payment.orderNumber ? `Order #${payment.orderNumber}` : 'Order payment'} onClose={() => setSelected(null)}>
+    <section className="panel overflow-hidden">
+      <Toolbar>
+        <SearchBox value={query} onChange={(value) => { setQuery(value); setPage(1) }} placeholder="Search order, payment or refund reference" />
+        <Filter label="All methods" value={method} onChange={(value) => { setMethod(value); setPage(1) }}
+          options={['COD', 'RAZORPAY'].map((id) => ({ id, name: methodLabel(id) }))} />
+        <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }} options={statuses} />
+      </Toolbar>
+      <Table rows={payments} columns={columns} empty={loading ? 'Loading payments…' : 'No matching payments.'} pageSize={Infinity} />
+      {total > pageSize && <div className="flex items-center justify-end gap-3 border-t border-line px-4 py-3 text-sm">
+        <Button disabled={loading || page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
+        <span>Page {page} of {Math.ceil(total / pageSize)}</span>
+        <Button disabled={loading || page * pageSize >= total} onClick={() => setPage(page + 1)}>Next</Button>
+      </div>}
+    </section>
+    {payment && <Dialog title={'Order #' + payment.orderNumber + ' payment'} onClose={() => setSelected(null)} wide>
       <Details entries={[
-        ['Order', <Link className="subtle-link" to={`/orders?order=${payment.orderId}`}>{payment.orderNumber ? `Order #${payment.orderNumber}` : 'Order'}</Link>],
-        ['Payment method', payment.method], [payment.status === 'Collected' ? 'Total Paid' : 'Total Payable', money(payment.amount)], ['Status', <Badge>{payment.status}</Badge>],
-        ['Recorded', timestamp(payment.createdAt)],
+        ['Order', orderLink(payment)], ['Order status', payment.orderStatus.replaceAll('_', ' ')],
+        ['Payment method', methodLabel(payment.method)], ['Amount', money(payment.amountPaise / 100)],
+        ['Payment status', <Badge>{statusLabel(payment.status)}</Badge>], ['Recorded', timestamp(payment.createdAt)],
+        ...(payment.razorpayOrderId ? [['Razorpay order', payment.razorpayOrderId]] : []),
       ]} />
+      {payment.attempts.map((attempt) => <PaymentAttempt key={attempt.id} payment={attempt} onRefund={reload} />)}
     </Dialog>}
   </>
+}
+
+function PaymentAttempt({ payment, onRefund }) {
+  const [editing, setEditing] = useState(false)
+  const remaining = payment.refundablePaise
+  return <section className="mt-4 rounded-lg border border-line p-3">
+    <Details entries={[
+      ['Razorpay payment', payment.razorpayPaymentId], ['Status', <Badge>{statusLabel(payment.status)}</Badge>],
+      ['Amount', money(payment.amountPaise / 100)], ['Transaction date', timestamp(payment.createdAt)],
+      ...(payment.status === 'CAPTURED' ? [['Available to refund', money(remaining / 100)]] : []),
+    ]} />
+    {payment.refunds.length > 0 && <ul className="my-3 space-y-2">
+      {payment.refunds.map((refund) => <li key={refund.id} className="flex flex-wrap items-center gap-2 text-sm">
+        <Badge>{statusLabel(refund.status)}</Badge> {money(refund.amountPaise / 100)}
+        <span className="text-muted">{refund.razorpayRefundId ?? 'Awaiting Razorpay reference'}</span>
+        <span className="text-muted">{timestamp(refund.updatedAt)}</span>
+      </li>)}
+    </ul>}
+    {editing ? <RefundForm payment={payment} onClose={() => setEditing(false)} onSaved={() => {
+      setEditing(false)
+      onRefund()
+    }} /> : remaining > 0 && <Button className="mt-3" onClick={() => setEditing(true)}>Issue refund</Button>}
+  </section>
+}
+
+function RefundForm({ payment, onClose, onSaved }) {
+  const storageKey = 'payment-refund-' + payment.id
+  const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null')
+  const [value, setValue] = useState(((saved?.amountPaise ?? payment.refundablePaise) / 100).toFixed(2))
+  return <div className="mt-4">
+    <Form label="Submit refund" success="Refund queued" onClose={onClose} onSave={async () => {
+      if (!/^\d+(?:\.\d{1,2})?$/.test(value)) throw new Error('Enter an amount with up to two decimal places.')
+      const [rupees, paise = ''] = value.split('.')
+      const amountPaise = Number(rupees) * 100 + Number(paise.padEnd(2, '0'))
+      const previous = JSON.parse(sessionStorage.getItem(storageKey) || 'null')
+      if (previous && previous.amountPaise !== amountPaise) throw new Error('Retry the original refund amount first to recover its status.')
+      if (!previous && (amountPaise < 100 || amountPaise > payment.refundablePaise)) {
+        throw new Error('Enter at least ₹1 and no more than the available amount.')
+      }
+      const request = previous ?? { requestId: crypto.randomUUID(), amountPaise }
+      sessionStorage.setItem(storageKey, JSON.stringify(request))
+      try { await refundPayment(payment.id, request) }
+      catch (error) {
+        if ([400, 403, 404, 409, 422].includes(error.status)) sessionStorage.removeItem(storageKey)
+        throw error
+      }
+      sessionStorage.removeItem(storageKey)
+      onSaved()
+    }}>
+      <Field label="Refund amount (₹)" name="amount" required inputMode="decimal" value={value}
+        onChange={(event) => setValue(event.target.value)} />
+    </Form>
+  </div>
 }
