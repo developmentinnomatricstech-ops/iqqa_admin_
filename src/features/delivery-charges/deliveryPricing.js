@@ -14,22 +14,24 @@ export function quoteDelivery(zones, pinCode, eligibleSubtotal, globalDelivery) 
 
   const matches = zones.filter((zone) => zone.pinCodes.includes(pin))
   if (matches.length > 1) return unavailable('conflicting-zones')
-  if (!matches[0]?.isActive) return unavailable('non-serviceable')
+  const zone = matches[0]
+  if (zone && !zone.isActive) return unavailable('non-serviceable')
+  if (!zone && !globalDelivery) return unavailable('unconfigured')
   if (!Number.isFinite(eligibleSubtotal) || eligibleSubtotal < 0) {
     throw new Error('Enter a non-negative eligible cart subtotal.')
   }
 
-  const zone = withZoneDefaults(matches[0])
-  const threshold = globalDelivery ? globalDelivery.freeThresholdPaise / 100 : zone.freeDeliveryThreshold
-  const fee = globalDelivery ? globalDelivery.feePaise / 100 : zone.charge
-  const freeDeliveryApplied = (globalDelivery || zone.freeDeliveryEnabled) &&
-    Math.round(eligibleSubtotal * 100) >= Math.round(threshold * 100)
+  const thresholdPaise = zone
+    ? (zone.freeDeliveryEnabled ? Math.round(zone.freeDeliveryThreshold * 100) : null)
+    : globalDelivery.freeThresholdPaise
+  const feePaise = zone ? Math.round(zone.charge * 100) : globalDelivery.feePaise
+  const freeDeliveryApplied = thresholdPaise !== null && Math.round(eligibleSubtotal * 100) >= thresholdPaise
 
   return {
     serviceable: true,
-    zoneId: zone.id,
-    zoneName: zone.name,
-    charge: freeDeliveryApplied ? 0 : fee,
+    zoneId: zone?.id,
+    zoneName: zone?.name ?? 'Global pricing',
+    charge: freeDeliveryApplied ? 0 : feePaise / 100,
     freeDeliveryApplied,
   }
 }

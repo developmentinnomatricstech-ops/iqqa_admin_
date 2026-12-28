@@ -18,13 +18,13 @@ export default function GlobalDeliveryPricing({ pricing, onSaved }) {
       <label className="flex items-center gap-2 py-2 text-sm font-medium sm:col-span-2">
         <input type="checkbox" className="size-4 accent-ink" checked={enabled}
           onChange={(event) => setEnabled(event.target.checked)} />
-        Use global delivery pricing
+        Use global pricing for PIN codes without a zone
       </label>
       <Field label="Global delivery fee (₹)" name="deliveryFee" type="number" min="0" max="21474836.47" step="0.01"
         disabled={!enabled} required={enabled} defaultValue={pricing ? pricing.feePaise / 100 : undefined} />
       <Field label="Free-delivery threshold (₹)" name="freeThreshold" type="number" min="0" max="21474836.47" step="0.01"
         disabled={!enabled} required={enabled} defaultValue={pricing ? pricing.freeThresholdPaise / 100 : undefined} />
-      <p className="text-sm text-muted sm:col-span-2">Global pricing applies once per order. Delivery still requires an active PIN zone.</p>
+      <p className="text-sm text-muted sm:col-span-2">Global pricing applies once per order for PIN codes without a zone. Inactive zones still block delivery.</p>
     </Form>
   </section>
 }

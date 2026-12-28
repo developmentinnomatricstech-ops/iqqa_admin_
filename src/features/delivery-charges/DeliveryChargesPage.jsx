@@ -18,8 +18,10 @@ function ChargeLookup({ zones, globalDelivery }) {
     result = 'Enter a six-digit Indian PIN code starting with 1–9.'
   } else if (quote?.reason === 'conflicting-zones') {
     result = 'This PIN belongs to multiple zones. Remove the duplicate before quoting delivery.'
+  } else if (quote?.reason === 'unconfigured') {
+    result = 'Set global delivery pricing or add a zone for this PIN code.'
   } else if (quote) {
-    result = 'Delivery is unavailable for this PIN code.'
+    result = 'Delivery is blocked for this PIN code.'
   }
 
   return <details className="panel mb-4 px-4 py-3">
@@ -61,7 +63,7 @@ export default function DeliveryChargesPage() {
       {error && <p role="alert">{error} <Button onClick={reload}>Try again</Button></p>}
       {!loading && !error && <>
         <GlobalDeliveryPricing pricing={globalDelivery} onSaved={setGlobalDelivery} />
-        {globalDelivery && <p className="mb-3 text-sm text-muted">Global checkout pricing is active. The fees in this table apply when global pricing is off.</p>}
+        {globalDelivery && <p className="mb-3 text-sm text-muted">PIN zones take priority. Global pricing applies to PIN codes without a zone.</p>}
         <ChargeLookup zones={zones} globalDelivery={globalDelivery} />
       </>}
     </>}
