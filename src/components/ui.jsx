@@ -40,15 +40,17 @@ const warning = ['Low stock', 'Preparing', 'Pending', 'Pending submission', 'Pen
 const attention = ['Out for delivery', 'Picked up', 'Refunded']
 const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended']
 
-export function Badge({ children, dot = true }) {
+export function Badge({ children, dot = true, tone }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
   const matches = (statuses) => statuses.some((status) => status.toLowerCase() === label)
-  const tone = matches(success) ? 'bg-[#eaf5ed] text-[#28603b]'
+  const color = tone === 'info' ? 'bg-blue-50 text-blue-800'
+    : tone === 'attention' ? 'bg-accent-soft text-[#98451d]'
+      : matches(success) ? 'bg-[#eaf5ed] text-[#28603b]'
     : matches(warning) ? 'bg-[#fff4dd] text-[#80561e]'
       : matches(attention) ? 'bg-accent-soft text-[#98451d]'
         : matches(danger) ? 'bg-[#fceceb] text-[#9d3029]'
           : 'bg-[#f1f0ee] text-[#575550]'
-  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${tone}`}>
+  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${color}`}>
     {dot && <span className="size-1.5 rounded-full bg-current" />}{children}
   </span>
 }
