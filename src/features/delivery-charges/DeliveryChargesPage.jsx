@@ -26,7 +26,7 @@ function ChargeLookup({ zones, globalDelivery }) {
 
   return <details className="panel mb-4 px-4 py-3">
     <summary className="cursor-pointer text-sm font-semibold">Check a delivery charge</summary>
-    <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(event) => {
+    <form className="mt-3 grid gap-3 sm:flex sm:flex-wrap sm:items-end" onSubmit={(event) => {
       event.preventDefault()
       const values = new FormData(event.currentTarget)
       setRequest({ pinCode: values.get('pinCode'), subtotal: Number(values.get('subtotal')) })
@@ -71,7 +71,7 @@ export default function DeliveryChargesPage() {
     renderForm={(record, close) => <ZoneForm record={record} close={close} onSaved={reload} />}
     columns={[
       { key: 'name', label: 'Zone', render: (zone) => <span className="font-semibold">{zone.name}</span> },
-      { key: 'pinCodes', label: 'PIN codes', render: (zone) => <div className="max-w-sm whitespace-normal tabular-nums">{zone.pinCodes.join(', ')}</div> },
+      {key: 'pinCodes', label: 'PIN codes', render: (zone) => <div className="max-w-sm whitespace-normal [overflow-wrap:anywhere] tabular-nums">{zone.pinCodes.join(', ')}</div> },
       { key: 'charge', label: 'Delivery charge', render: (zone) => money(zone.charge) },
       { key: 'threshold', label: 'Free-delivery threshold', render: (zone) => <>
         {money(zone.freeDeliveryThreshold)}

@@ -27,12 +27,12 @@ export default function OrdersPage() {
     <section className="panel overflow-hidden"><Table rows={selected ? rows.filter((order) => order.id === selected) : rows} empty={loading ? 'Loading orders…' : 'No orders found.'} columns={[
       { key: 'id', label: 'Order', render: (row) => row.orderNumber ? `Order #${row.orderNumber}` : 'Order' },
       { key: 'status', label: 'Status', render: (row) => <Badge>{row.status.replaceAll('_', ' ')}</Badge> },
-      { key: 'stores', label: 'Store orders', render: (row) => <details>
-        <summary>{row.stores.length} stores</summary>
+      { key: 'stores', label: 'Store orders', render: (row) => <details className="text-left">
+        <summary className="cursor-pointer md:text-left">{row.stores.length} stores</summary>
         {row.stores.map((store) => <div key={store.id} className="py-2">
           <strong>{store.storeName}</strong> · {store.status.replaceAll('_', ' ')}
-          {store.items.map((item) => <div key={item.variantId} className="my-1 flex items-center gap-2">
-            <ImageThumb src={item.image} alt={item.name} /><span>{item.name} × {item.quantity}</span>
+          {store.items.map((item) => <div key={item.variantId} className="my-1 flex min-w-0 items-center gap-2">
+            <ImageThumb src={item.image} alt={item.name} /><span className="min-w-0 break-words">{item.name} × {item.quantity}</span>
           </div>)}
         </div>)}
       </details> },

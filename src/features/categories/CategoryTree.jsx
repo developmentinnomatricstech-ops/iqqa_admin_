@@ -84,7 +84,7 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
                     aria-label={(open ? 'Collapse ' : 'Expand ') + row.name} onClick={() => onExpand(row.id)}>
                     {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                   </Button>
-                : <span className="w-8 shrink-0" aria-hidden="true" />}
+                : <span className="hidden shrink-0 sm:inline-block sm:w-8" aria-hidden="true" />}
               <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-canvas text-muted">
                 {row.imageUrl ? <img src={row.imageUrl} alt="" loading="lazy" className="size-full object-cover" /> : <Image size={17} aria-hidden="true" />}
               </span>

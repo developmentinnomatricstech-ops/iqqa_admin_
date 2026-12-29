@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge, Button, Details, Dialog, Field, Filter, Form, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { money, timestamp } from '../../services/format'
@@ -67,7 +67,7 @@ export default function PaymentsPage() {
         <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }} options={statuses} />
       </Toolbar>
       <Table rows={payments} columns={columns} empty={loading ? 'Loading payments…' : 'No matching payments.'} pageSize={Infinity} />
-      {total > pageSize && <div className="flex items-center justify-end gap-3 border-t border-line px-4 py-3 text-sm">
+      {total > pageSize && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm sm:justify-end">
         <Button disabled={loading || page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
         <span>Page {page} of {Math.ceil(total / pageSize)}</span>
         <Button disabled={loading || page * pageSize >= total} onClick={() => setPage(page + 1)}>Next</Button>
@@ -97,7 +97,7 @@ function PaymentAttempt({ payment, onRefund }) {
     {payment.refunds.length > 0 && <ul className="my-3 space-y-2">
       {payment.refunds.map((refund) => <li key={refund.id} className="flex flex-wrap items-center gap-2 text-sm">
         <Badge>{statusLabel(refund.status)}</Badge> {money(refund.amountPaise / 100)}
-        <span className="text-muted">{refund.razorpayRefundId ?? 'Awaiting Razorpay reference'}</span>
+        <span className="break-all text-muted">{refund.razorpayRefundId ?? 'Awaiting Razorpay reference'}</span>
         <span className="text-muted">{timestamp(refund.updatedAt)}</span>
       </li>)}
     </ul>}

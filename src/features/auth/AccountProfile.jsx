@@ -15,7 +15,7 @@ export default function AccountProfile() {
     return () => { active = false }
   }, [loadProfile, attempt])
 
-  return <section className="panel mb-4 max-w-3xl p-5 sm:p-6">
+  return <section className="panel mb-4 max-w-3xl p-4 sm:p-6">
     {error ? <>
       <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry profile</Button>

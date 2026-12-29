@@ -7,7 +7,7 @@ import { navigation } from './navigation'
 
 function Sidebar({ collapsed = false, onNavigate }) {
   return <div className="flex h-full flex-col bg-white">
-    <NavLink to="/" onClick={onNavigate} className={`flex h-[68px] shrink-0 items-center gap-3 border-b border-line ${collapsed ? 'justify-center' : 'px-5'}`}>
+    <NavLink to="/" onClick={onNavigate} className={`flex h-[68px] shrink-0 items-center gap-3 border-b border-line ${collapsed ? 'justify-center' : 'pl-5 pr-12 lg:px-5'}`}>
       <img src="/images/iqqa-logo.png" alt="IQQA" className="size-9 shrink-0 rounded-[9px]" />
       {!collapsed && <div><p className="text-sm font-bold">IQQA Admin</p><p className="text-[11px] text-muted">Commerce workspace</p></div>}
     </NavLink>
@@ -34,13 +34,13 @@ export default function AdminLayout() {
     <aside className={`sticky top-0 hidden h-dvh shrink-0 border-r border-line transition-[width] lg:block ${collapsed ? 'w-16' : 'w-[218px]'}`}><Sidebar collapsed={collapsed} /></aside>
     {mobileOpen && <div className="fixed inset-0 z-30 lg:hidden">
       <button aria-label="Close navigation" className="absolute inset-0 bg-black/30" onClick={() => setMobileOpen(false)} />
-      <aside className="absolute inset-y-0 w-[240px] shadow-2xl">
+      <aside className="absolute inset-y-0 left-0 w-[240px] max-w-[85vw] overflow-hidden shadow-2xl">
         <Button variant="ghost" aria-label="Close menu" className="absolute right-2 top-4 z-10 p-2" onClick={() => setMobileOpen(false)}><X size={18} /></Button>
         <Sidebar onNavigate={() => setMobileOpen(false)} />
       </aside>
     </div>}
     <div className="min-w-0 flex-1">
-      <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between gap-3 border-b border-line bg-white px-4 sm:px-7">
+      <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between gap-3 border-b border-line bg-white px-3 sm:px-7">
         <div className="flex min-w-0 items-center gap-2 text-sm sm:gap-3">
           <Button variant="ghost" aria-label="Open navigation" aria-expanded={mobileOpen} className="p-2 lg:hidden" onClick={() => setMobileOpen(true)}><Menu size={19} /></Button>
           <Button variant="ghost" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} className="hidden p-2 lg:inline-flex" onClick={() => setCollapsed(!collapsed)}>
@@ -55,7 +55,7 @@ export default function AdminLayout() {
           <Button variant="ghost" aria-label="Log out" title="Log out" className="p-2" onClick={signOut}><LogOut size={17} /></Button>
         </div>
       </header>
-      <main key={pathname} className="enter mx-auto max-w-[1550px] px-4 py-6 sm:px-7 sm:py-7"><Outlet /></main>
+      <main key={pathname} className="enter mx-auto max-w-[1550px] px-3 py-4 sm:px-7 sm:py-7"><Outlet /></main>
     </div>
   </div>
 }

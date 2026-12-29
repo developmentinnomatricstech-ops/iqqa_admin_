@@ -38,13 +38,13 @@ export default function SellersPage({ applications = false }) {
       description={applications ? 'Review submitted applications and verification files.' : 'Find registered sellers and manage their accounts and coverage.'} />
     <section className="panel overflow-hidden">
       <Toolbar>
-        <form className="flex flex-wrap gap-2" onSubmit={(event) => {
+        <form className="flex w-full gap-2 sm:w-auto" onSubmit={(event) => {
           event.preventDefault()
           setPage(1)
           setQuery(text.trim())
         }}>
-          <SearchBox value={text} onChange={(value) => setText(value.slice(0, 100))} placeholder="Name, store, phone or email" />
-          <Button type="submit"><Search size={15} /> Search</Button>
+          <SearchBox className="flex-1 sm:w-72" value={text} onChange={(value) => setText(value.slice(0, 100))} placeholder="Name, store, phone or email" />
+          <Button type="submit" className="shrink-0"><Search size={15} /> Search</Button>
         </form>
         <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }}
           options={statuses.map((value) => ({ id: value, name: statusName(value) }))} />

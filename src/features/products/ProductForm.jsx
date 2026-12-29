@@ -36,19 +36,19 @@ export default function ProductForm({ product, categories, subcategories, close 
     <Checkbox label="Visible in storefront" name="isActive" defaultChecked={product.isActive ?? true} />
     <ImageUploader label="Product images" images={gallery} onChange={setGallery} multiple />
     <div className="sm:col-span-2">
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Variants</h3>
         <Button onClick={() => setVariants([...variants, { key: crypto.randomUUID(), label: '', price: '', mrp: '', inStock: true }])}><Plus size={15} /> Add variant</Button>
       </div>
       {variants.map((variant) => <div key={variant.key} className="mb-2 grid grid-cols-2 items-end gap-2 rounded-lg border border-line p-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
-        <Field label="Label" required value={variant.label} onChange={(event) => update(variant.key, { label: event.target.value })} />
+        <div className="col-span-2 min-w-0 sm:col-span-1"><Field label="Label" required value={variant.label} onChange={(event) => update(variant.key, { label: event.target.value })} /></div>
         <Field label="Price (₹)" type="number" min="0" step="0.01" required value={variant.price} onChange={(event) => update(variant.key, { price: event.target.value })} />
         <Field label="MRP (₹)" type="number" min="0" step="0.01" required value={variant.mrp} onChange={(event) => update(variant.key, { mrp: event.target.value })} />
-        <Button variant="danger" aria-label="Remove variant" onClick={() => setVariants(variants.filter((item) => item.key !== variant.key))}><X size={17} /></Button>
-        <label className="col-span-2 flex items-center gap-2 text-xs">
+        <Button variant="danger" className="order-last col-span-2 justify-self-end sm:order-none sm:col-span-1" aria-label="Remove variant" onClick={() => setVariants(variants.filter((item) => item.key !== variant.key))}><X size={17} /></Button>
+        <label className="col-span-1 flex items-center gap-2 self-center text-xs sm:col-span-2">
           <input type="checkbox" checked={variant.inStock} onChange={(event) => update(variant.key, { inStock: event.target.checked })} /> Available
         </label>
-        <span className="text-xs text-muted">{discount(variant.price, variant.mrp)}% off</span>
+        <span className="self-center text-right text-xs text-muted sm:text-left">{discount(variant.price, variant.mrp)}% off</span>
       </div>)}
     </div>
   </Form>

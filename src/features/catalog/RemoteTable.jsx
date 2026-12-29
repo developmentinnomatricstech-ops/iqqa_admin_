@@ -24,9 +24,9 @@ export default function RemoteTable({ path, scope, columns, version = 0, filters
 
   return <section className="panel overflow-hidden">
     <Toolbar>
-      <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); setPage(1); setQuery(text.trim()) }}>
-        <SearchBox value={text} onChange={(value) => setText(value.slice(0, 120))} />
-        <Button type="submit">Search</Button>
+      <form className="flex w-full gap-2 sm:w-auto" onSubmit={(event) => { event.preventDefault(); setPage(1); setQuery(text.trim()) }}>
+        <SearchBox className="flex-1 sm:w-72" value={text} onChange={(value) => setText(value.slice(0, 120))} />
+        <Button type="submit" className="shrink-0">Search</Button>
       </form>
       {filters.length > 0 && <Filter label="All statuses" value={status} options={filters}
         onChange={(value) => { setStatus(value); setPage(1) }} />}
@@ -35,7 +35,7 @@ export default function RemoteTable({ path, scope, columns, version = 0, filters
     {failure ? <div className="p-5"><p role="alert" className="mb-2 text-red-700">{failure}</p><Button onClick={() => retry(attempt + 1)}>Retry</Button></div> :
       result ? <>
         <Table columns={columns} rows={result.data.map((row) => ({ ...row, id: row.id ?? row.storeId + ':' + row.variantId }))} pageSize={Infinity} />
-        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-xs">
           <span>Page {page} · {result.meta.total} records</span>
           <div className="flex gap-2">
             <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>

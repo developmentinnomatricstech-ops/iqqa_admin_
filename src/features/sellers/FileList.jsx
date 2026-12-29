@@ -31,8 +31,8 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
           {required.includes(purpose) && <span className="ml-2 text-xs text-muted">Required</span>}
           <p className="text-xs font-normal text-muted">{file ? Math.ceil(file.size_bytes / 1024) + ' KB uploaded' : 'Awaiting file'}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {onUpload && <input aria-label={'Upload ' + fileNames[purpose]} type="file" className="max-w-52 text-xs" disabled={!!busy}
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          {onUpload && <input aria-label={'Upload ' + fileNames[purpose]} type="file" className="w-full max-w-full text-xs sm:max-w-52" disabled={!!busy}
             accept={isStoreImage(purpose) ? 'image/jpeg,image/png' : 'image/jpeg,image/png,application/pdf'}
             onChange={(event) => {
               const selected = event.target.files[0]

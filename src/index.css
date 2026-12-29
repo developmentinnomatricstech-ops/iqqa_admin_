@@ -22,7 +22,7 @@
   .control { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-canvas; }
   .field-label { @apply mb-1.5 block text-sm font-semibold; }
   .table-head { @apply bg-[#faf9f7] text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted; }
-  .table-cell { @apply px-4 py-3.5 text-sm; }
+  .table-cell { @apply px-3 py-3 text-sm sm:px-4 sm:py-3.5; }
   .subtle-link { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-[#a34216]; }
 }
 

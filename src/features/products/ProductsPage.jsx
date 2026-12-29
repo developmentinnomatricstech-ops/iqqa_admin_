@@ -25,8 +25,8 @@ export default function ProductsPage() {
         ['Seller', item.sellerName], ['Brand', item.brand], ['Category', item.categoryName], ['Approval', <Badge>{item.status}</Badge>],
         ['Description', item.description], ['Reason', item.reason], ['Available', item.available ? 'Yes' : 'No'],
       ]} />
-      <div className="my-4 flex flex-wrap gap-2">{item.images.map((image) => <img key={image.id} src={image.url} alt={item.name} className="size-24 rounded-lg object-cover" />)}</div>
-      <ul className="my-3 text-sm">{item.variants.map((variant) => <li key={variant.id}>
+      <div className="my-4 flex flex-wrap gap-2">{item.images.map((image) => <img key={image.id} src={image.url} alt={item.name} className="size-20 rounded-lg object-cover sm:size-24" />)}</div>
+      <ul className="my-3 space-y-1 text-sm">{item.variants.map((variant) => <li key={variant.id} className="break-words">
         {variant.label} · {variant.unit} · {inr(variant.pricePaise)} / {inr(variant.mrpPaise)} MRP
       </li>)}</ul>
       {action === 'delete' ? <Form onClose={() => setAction('')} submitVariant="danger" label="Delete product" success="Product deleted"
