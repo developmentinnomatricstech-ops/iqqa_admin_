@@ -80,8 +80,8 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
         <Button variant="primary" onClick={saveArea} disabled={!draft.name.trim() || draft.points.length < 3}>Save area</Button>
       </div>
     </div> : exclusions.length ? <ul className="divide-y divide-line rounded-xl border border-line px-4">
-      {exclusions.map((area) => <li key={area.id} className="flex items-center justify-between gap-2 py-2">
-        <span className="break-all text-sm">{area.name}</span><div className="flex gap-1">
+      {exclusions.map((area) => <li key={area.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+        <span className="min-w-0 flex-1 break-words text-sm">{area.name}</span><div className="flex shrink-0 gap-1">
           <Button aria-label={'Edit ' + area.name} variant="ghost" onClick={() => start(area)}><Pencil size={16} /></Button>
           <Button aria-label={'Remove ' + area.name} variant="danger"
             onClick={() => onChange({ ...value, exclusions: exclusions.filter(({ id }) => id !== area.id) })}><Trash2 size={16} /></Button>

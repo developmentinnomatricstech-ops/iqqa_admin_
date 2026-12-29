@@ -51,7 +51,7 @@ export default function PartnersPage({ applications = false }) {
             <Button variant="warning" onClick={() => setSelected(row.id)}>Pending</Button>}
         </div> },
       ]} />
-      <div className="flex justify-end gap-2 border-t border-line p-3">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line p-3">
         <Button disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
         <Button disabled={!rows || !hasMore} onClick={() => setPage((value) => value + 1)}>Next</Button>
       </div>
@@ -114,11 +114,11 @@ function ApplicationDetail({ id, onChange }) {
         disabled={loadingFile} onClick={() => openFile(file.purpose)}>{labels[file.purpose]}</Button>)}</div>
       {loadingFile && <p role="status">Preparing secure preview…</p>}
       {preview && <div className="space-y-2 rounded-lg border border-line p-3">
-        <div className="flex items-center justify-between"><strong>{labels[preview.purpose]}</strong>
+        <div className="flex flex-wrap items-center justify-between gap-2"><strong>{labels[preview.purpose]}</strong>
           <Button onClick={() => setPreview(null)}>Close preview</Button></div>
         {preview.mediaType === 'application/pdf'
-          ? <iframe title="Verification document" src={preview.url} referrerPolicy="no-referrer" className="h-72 w-full" />
-          : <img src={preview.url} alt={labels[preview.purpose]} referrerPolicy="no-referrer" className="max-h-72 rounded object-contain" />}
+          ? <iframe title="Verification document" src={preview.url} referrerPolicy="no-referrer" className="h-64 w-full sm:h-72" />
+          : <img src={preview.url} alt={labels[preview.purpose]} referrerPolicy="no-referrer" className="max-h-72 max-w-full rounded object-contain" />}
         <a href={preview.url} target="_blank" rel="noopener noreferrer" className="subtle-link">Open preview in new tab</a>
       </div>}
     </section>
@@ -135,7 +135,7 @@ function ApplicationDetail({ id, onChange }) {
           const updated = await reviewApplication(id, payload)
           setRecord(updated); setAction(null); onChange()
         }}>
-        {reasonRequired && <Field label="Reason" name="reason" required maxLength={500} />}
+        {reasonRequired && <Field label="Reason" name="reason" full required maxLength={500} />}
         {!reasonRequired && <p>Confirm {action} for {record.name}.</p>}
       </Form>
     </section>}

@@ -13,8 +13,8 @@ export default function OrderDetails({ order, onClose }) {
     {order.stores.map((store) => <section key={store.id} className="mt-4">
       <h3 className="font-semibold">{store.storeName}</h3>
       <ul className="divide-y divide-line text-sm">
-        {store.items.map((item) => <li key={item.variantId} className="flex items-center gap-2 py-2">
-          <ImageThumb src={item.image} alt={item.name} />{item.name} × {item.quantity}
+        {store.items.map((item) => <li key={item.variantId} className="flex min-w-0 items-center gap-2 py-2">
+          <ImageThumb src={item.image} alt={item.name} /><span className="min-w-0 break-words">{item.name} × {item.quantity}</span>
         </li>)}
       </ul>
     </section>)}

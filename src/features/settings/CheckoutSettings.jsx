@@ -17,7 +17,7 @@ export default function CheckoutSettings() {
     return () => { active = false }
   }, [attempt])
 
-  return <section className="panel max-w-3xl p-5 sm:p-6">
+  return <section className="panel max-w-3xl p-4 sm:p-6">
     <h2 className="mb-3 font-bold">Payment methods</h2>
     {error ? <div role="alert" className="space-y-2">
       <p>{error}</p>

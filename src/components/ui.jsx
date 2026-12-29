@@ -16,12 +16,12 @@ export function Button({ variant = 'secondary', className = '', type = 'button',
 }
 
 export function PageHeader({ title, description, action }) {
-  return <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <h1 className="text-[28px] font-bold leading-tight tracking-[-0.045em] sm:text-[34px]">{title}</h1>
+  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6 sm:gap-4">
+    <div className="min-w-0">
+      <h1 className="text-2xl font-bold leading-tight tracking-[-0.045em] sm:text-[34px]">{title}</h1>
       {description && <p className="mt-1.5 text-sm text-muted">{description}</p>}
     </div>
-    {action}
+    {action && <div className="shrink-0">{action}</div>}
   </div>
 }
 
@@ -53,8 +53,8 @@ export function Badge({ children, dot = true }) {
   </span>
 }
 
-export function SearchBox({ value, onChange, placeholder = 'Search records…' }) {
-  return <label className="relative block w-full sm:w-72">
+export function SearchBox({ value, onChange, placeholder = 'Search records…', className = 'w-full sm:w-72' }) {
+  return <label className={`relative block min-w-0 ${className}`}>
     <span className="sr-only">{placeholder}</span>
     <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
     <input className="control pl-9" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
@@ -71,7 +71,7 @@ export function Filter({ label, value, onChange, options }) {
 }
 
 export function Toolbar({ children }) {
-  return <div className="flex flex-wrap gap-2 border-b border-line p-4">{children}</div>
+  return <div className="flex flex-col gap-2 border-b border-line p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">{children}</div>
 }
 
 export function Table({ rows, columns, pageSize = 8, empty = 'No matching records.', resetKey }) {
@@ -80,16 +80,31 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
   const pages = Math.max(1, Math.ceil(rows.length / pageSize))
   const current = Math.min(page, pages)
   const start = Number.isFinite(pageSize) ? (current - 1) * pageSize : 0
+  const visibleRows = rows.slice(start, start + pageSize)
 
   if (!rows.length) return <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-sm text-muted"><Inbox size={24} />{empty}</div>
 
   return <>
-    <div className="overflow-x-auto">
+    <div className="divide-y divide-line md:hidden">
+      {visibleRows.map((row) => <div key={row.id} className="space-y-2.5 p-3.5">
+        {columns.map((column) => {
+          const content = column.render ? column.render(row) : row[column.key]
+          const isActions = column.key === 'actions' || column.key === 'action'
+          return isActions ? <div key={column.key} className="flex flex-wrap items-center justify-end gap-2 border-t border-line/60 pt-2.5">
+            {content}
+          </div> : <div key={column.key} className="flex items-start justify-between gap-3 text-sm">
+            <span className="shrink-0 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">{column.label}</span>
+            <div className="min-w-0 flex-1 text-right [overflow-wrap:anywhere]">{content}</div>
+          </div>
+        })}
+      </div>)}
+    </div>
+    <div className="hidden overflow-x-auto md:block">
       <table className="w-full border-collapse whitespace-nowrap">
         <thead className="table-head"><tr>{columns.map((column) =>
           <th key={column.key} scope="col" className={`px-4 py-3 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
         )}</tr></thead>
-        <tbody className="divide-y divide-line">{rows.slice(start, start + pageSize).map((row) =>
+        <tbody className="divide-y divide-line">{visibleRows.map((row) =>
           <tr key={row.id} className="transition-colors hover:bg-canvas/70">
             {columns.map((column) => <td key={column.key} className={`table-cell ${column.align === 'right' ? 'text-right' : ''}`}>
               {column.render ? column.render(row) : row[column.key]}
@@ -117,12 +132,12 @@ export function Dialog({ title, onClose, children, wide = false }) {
     return () => { if (element.open) element.close() }
   }, [])
   return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
-    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-auto rounded-2xl border border-line bg-white text-ink shadow-xl backdrop:bg-black/35 ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white px-5 py-3">
-      <h2 className="text-lg font-bold">{title}</h2>
-      <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="p-2"><X size={19} /></Button>
+    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-auto rounded-2xl border border-line bg-white text-ink shadow-xl backdrop:bg-black/35 sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 sm:px-5">
+      <h2 className="min-w-0 break-words text-base font-bold sm:text-lg">{title}</h2>
+      <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={19} /></Button>
     </div>
-    <div className="p-5">{children}</div>
+    <div className="p-4 sm:p-5">{children}</div>
   </dialog>
 }
 
@@ -132,7 +147,7 @@ export function ConfirmDialog({ title, message, action = 'Delete', variant = 'da
   return <Dialog title={title} onClose={onClose}>
     <p className="text-sm text-muted">{message}</p>
     {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
-    <div className="mt-5 flex justify-end gap-2">
+    <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
       <Button onClick={onClose}>Cancel</Button>
       <Button variant={variant} disabled={busy} onClick={async () => {
         setBusy(true)
@@ -160,7 +175,7 @@ export function Form({ onSave, onClose, children, label = 'Save changes', submit
   }}>
     <div className="grid gap-4 sm:grid-cols-2">{children}</div>
     {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-    <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+    <div className="mt-5 flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:flex-wrap sm:justify-end">
       {onClose && <Button onClick={onClose}>Cancel</Button>}
       <Button variant={submitVariant} type="submit" disabled={saving}>{saving ? "Saving…" : label}</Button>
     </div>
@@ -168,7 +183,7 @@ export function Form({ onSave, onClose, children, label = 'Save changes', submit
 }
 
 export function Field({ label, full, children, ...props }) {
-  return <label className={full ? 'sm:col-span-2' : ''}>
+  return <label className={`min-w-0 ${full ? 'sm:col-span-2' : ''}`}>
     <span className="field-label">{label}</span>
     {children || <input className="control" {...props} />}
   </label>
@@ -199,10 +214,10 @@ export function ImageThumb({ src, alt = '', className = 'size-10' }) {
 }
 
 export function Details({ entries }) {
-  return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-canvas p-4 sm:grid-cols-2">
+  return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-canvas p-3.5 sm:grid-cols-2 sm:p-4">
     {entries.map(([label, value]) => <div key={label} className="min-w-0">
       <dt className="text-xs font-semibold text-muted">{label}</dt>
-      <dd className="mt-1 break-words text-sm">{value || '—'}</dd>
+      <dd className="mt-1 [overflow-wrap:anywhere] text-sm">{value || '—'}</dd>
     </div>)}
   </dl>
 }

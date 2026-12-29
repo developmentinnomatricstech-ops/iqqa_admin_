@@ -33,16 +33,16 @@ export default function StoreFields({ store, onChange }) {
     {address('PIN code', 'pinCode', { inputMode: 'numeric', pattern: '[1-9][0-9]{5}', maxLength: 6 })}
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-ink"
       checked={store.isOpen} onChange={(event) => onChange({ ...store, isOpen: event.target.checked })} /> Shop open</label>
-    <section className="sm:col-span-2">
+    <section className="min-w-0 sm:col-span-2">
       <h3 className="mb-2 text-sm font-bold">Operating hours</h3>
       {store.hours.map((entry, index) => <div key={entry.day}
         className="grid grid-cols-2 items-center gap-2 border-b border-line py-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
         <span className="col-span-2 font-medium sm:col-span-1">{entry.day}</span>
-        <input aria-label={entry.day + ' opening time'} className="control" type="time" required value={entry.opens}
+        <input aria-label={entry.day + ' opening time'} className="control min-w-0" type="time" required value={entry.opens}
           disabled={entry.closed} onChange={(event) => hour(index, { opens: event.target.value })} />
-        <input aria-label={entry.day + ' closing time'} className="control" type="time" required value={entry.closes}
+        <input aria-label={entry.day + ' closing time'} className="control min-w-0" type="time" required value={entry.closes}
           disabled={entry.closed} onChange={(event) => hour(index, { closes: event.target.value })} />
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-ink" checked={entry.closed}
+        <label className="col-span-2 flex items-center gap-2 text-sm sm:col-span-1"><input type="checkbox" className="accent-ink" checked={entry.closed}
           onChange={(event) => hour(index, { closed: event.target.checked })} /> Closed</label>
       </div>)}
     </section>

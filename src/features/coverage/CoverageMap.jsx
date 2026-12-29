@@ -97,7 +97,7 @@ export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint, 
 
   // Keep drawing state on the wrapper so Leaflet retains its map element classes.
   return <div className={`relative isolate${draft ? ' coverage-map-drawing' : ''}`}>
-    <div ref={element} className="coverage-map h-[390px] w-full sm:h-[480px]"
+    <div ref={element} className="coverage-map h-[260px] w-full sm:h-[390px] lg:h-[480px]"
       aria-label="Map showing shop location, delivery radius and excluded areas" />
     <Button className="absolute right-3 top-3 z-[900] p-2 shadow-sm" title="Fit delivery radius" aria-label="Fit delivery radius"
       onClick={() => fitCoverage(map.current, center, radiusKm)}><LocateFixed size={17} /></Button>

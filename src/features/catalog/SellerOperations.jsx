@@ -32,7 +32,7 @@ export default function SellerOperations({ seller, onChange }) {
       {seller.approvalStatus === 'APPROVED' && seller.operationalStatus !== 'SUSPENDED' &&
         <Button variant={seller.operationalStatus === 'ACTIVE' ? 'danger' : 'success'} disabled={busy} onClick={toggle}>{seller.operationalStatus === 'ACTIVE' ? 'Disable operations' : 'Enable operations'}</Button>}
     </div>
-    {error && <div><p role="alert" className="text-red-700">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></div>}
+    {error && <div className="space-y-2"><p role="alert" className="text-red-700">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></div>}
     {!events && !error && <p role="status">Loading activity...</p>}
     {events && <>
       <p className="text-sm">{bank ? 'Bank account ending in ' + bank.lastFour : 'No bank account saved.'}</p>

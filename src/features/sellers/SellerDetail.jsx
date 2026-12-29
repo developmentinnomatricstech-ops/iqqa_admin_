@@ -111,11 +111,11 @@ export default function SellerDetail({ id, onClose, onChange }) {
               <FileList files={seller.files} onPreview={(purpose) => previewFile(id, purpose)} /></section>
             <SellerOperations seller={seller} onChange={async () => saved(await getSeller(id))} />
             <section><h3 className="mb-2 font-bold">Application history</h3>
-              {seller.history.length ? <ol className="divide-y divide-line rounded-xl border border-line px-4">
+              {seller.history.length ? <ol className="divide-y divide-line rounded-xl border border-line px-3 sm:px-4">
                 {seller.history.map((event) => <li key={event.id} className="py-2 text-sm">
                   <strong>{event.event.replaceAll('_', ' ')}</strong>
                   <p className="text-xs text-muted">{[event.actor_name, 'Revision ' + event.revision, timestamp(event.created_at)].join(' · ')}</p>
-                  {event.reason && <p className="whitespace-pre-wrap break-words">{event.reason}</p>}
+                  {event.reason && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{event.reason}</p>}
                 </li>)}
               </ol> : <p className="text-sm text-muted">No application events yet.</p>}
             </section>

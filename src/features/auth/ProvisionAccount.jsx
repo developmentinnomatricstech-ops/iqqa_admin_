@@ -5,7 +5,7 @@ import { createAccount } from './auth.service'
 export default function ProvisionAccount() {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
-  return <section className="panel mb-4 flex max-w-3xl flex-wrap items-center justify-between gap-3 p-5 sm:p-6">
+  return <section className="panel mb-4 flex max-w-3xl flex-wrap items-center justify-between gap-3 p-4 sm:p-6">
     <h2 className="font-bold">Seller and delivery partner accounts</h2>
     <Button onClick={() => setOpen(true)}>Create account</Button>
     {open && <Dialog title="Create account" onClose={close}>
