@@ -2,6 +2,7 @@ import { PageHeader } from '../../components/ui'
 import AccountProfile from '../auth/AccountProfile'
 import ProvisionAccount from '../auth/ProvisionAccount'
 import CheckoutSettings from './CheckoutSettings'
+import SellerCommissionSettings from './SellerCommissionSettings'
 
 export default function SettingsPage() {
   return <>
@@ -9,5 +10,6 @@ export default function SettingsPage() {
     <AccountProfile />
     <ProvisionAccount />
     <CheckoutSettings />
+    <SellerCommissionSettings />
   </>
 }
