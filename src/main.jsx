@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, ProtectedRoute } from './features/auth/AuthContext'
+import OfflineModal from './components/OfflineModal'
 import { ThemeProvider } from './services/ThemeContext'
 import LoginPage from './features/auth/LoginPage'
 import DashboardPage from './features/dashboard/DashboardPage'
@@ -34,6 +35,7 @@ createRoot(document.getElementById('root')).render(
             border: '1px solid var(--color-line)',
           },
         }} />
+        <OfflineModal />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<ProtectedRoute />}>
