@@ -111,7 +111,7 @@ export default function HistoryPage() {
           </div> },
           { key: 'source', label: 'Source', render: (row) => <span className="text-xs text-muted">{row.source}</span> },
           { key: 'status', label: 'Status', render: (row) => <Badge>{row.status}</Badge> },
-          { key: 'actions', label: 'Actions', align: 'right', render: (row) => <Button onClick={() => setSelected(row)}>View</Button> },
+          { key: 'actions', label: 'Actions', align: 'right', render: (row) => <Button size="sm" onClick={() => setSelected(row)}>View</Button> },
         ]} />
     </section>
 

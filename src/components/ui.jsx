@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Image, Inbox, Search, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Image, Inbox, Search, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 const buttonStyles = {
@@ -11,15 +11,21 @@ const buttonStyles = {
   ghost: 'border border-line text-muted hover:border-ink/25 hover:bg-surface-2 hover:text-ink dark:text-[#f5f5f5]',
 }
 
-export function Button({ variant = 'secondary', className = '', type = 'button', children, ...props }) {
-  return <button type={type} className={`inline-flex min-h-9.5 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold tracking-[-0.005em] shadow-[0_1px_2px_#09090b0a] transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
+const buttonSizes = {
+  md: 'min-h-10 px-3.5 py-2 text-[13px]',
+  sm: 'min-h-8 px-3 py-1.5 text-xs',
+}
+
+export function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', children, ...props }) {
+  return <button type={type} className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-[-0.005em] shadow-[0_1px_2px_#09090b0a] transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonSizes[size]} ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
 }
 
 export function PageHeader({ title, description, action }) {
-  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line/80 pb-4 sm:mb-6 sm:gap-4 sm:pb-5">
+  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6 sm:gap-4">
     <div className="min-w-0">
       <h1 className="text-[26px] font-extrabold leading-[1.15] tracking-[-0.035em] text-ink sm:text-[32px]">{title}</h1>
       {description && <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-muted sm:text-sm">{description}</p>}
+      <span className="mt-3 block h-1 w-9 rounded-full bg-accent" aria-hidden="true" />
     </div>
     {action && <div className="shrink-0">{action}</div>}
   </div>
@@ -53,7 +59,7 @@ export function Badge({ children, dot = true }) {
       : matches(attention) ? 'dark:bg-accent'
         : matches(danger) ? 'dark:bg-red-400'
           : ''
-  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.01em] ring-1 ring-inset ring-current/15 ${tone}`}>
+  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[0.01em] ring-1 ring-inset ring-current/15 ${tone}`}>
     {dot && <span className={`size-1.5 rounded-full bg-current ${dotTone}`} />}{children}
   </span>
 }
@@ -67,16 +73,19 @@ export function SearchBox({ value, onChange, placeholder = 'Search records…', 
 }
 
 export function Filter({ label, value, onChange, options }) {
-  return <select aria-label={label} className="control w-full sm:w-auto" value={value} onChange={(event) => onChange(event.target.value)}>
-    <option value="">{label}</option>
-    {options.map((option) => typeof option === 'string'
-      ? <option key={option}>{option}</option>
-      : <option key={option.id} value={option.id}>{option.name}</option>)}
-  </select>
+  return <div className="relative w-full sm:w-auto sm:min-w-44">
+    <select aria-label={label} className="control appearance-none pr-9" value={value} onChange={(event) => onChange(event.target.value)}>
+      <option value="">{label}</option>
+      {options.map((option) => typeof option === 'string'
+        ? <option key={option}>{option}</option>
+        : <option key={option.id} value={option.id}>{option.name}</option>)}
+    </select>
+    <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
+  </div>
 }
 
 export function Toolbar({ children }) {
-  return <div className="flex flex-col gap-2.5 border-b border-line bg-surface-2 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">{children}</div>
+  return <div className="flex flex-col gap-2.5 border-b border-line bg-surface-2 px-3.5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">{children}</div>
 }
 
 export function Spinner({ size = 16, className = '' }) {
@@ -107,11 +116,11 @@ export function TableSkeleton({ columns = 5, rows = 6, label = 'Loading records�
       </div>)}
     </div>
     <div className="hidden overflow-hidden md:block" aria-hidden="true">
-      <div className="grid gap-4 border-b border-line bg-surface-2 px-4 py-3" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      <div className="grid gap-4 border-b border-line bg-surface-2 px-3.5 py-3 sm:px-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {Array.from({ length: cols }).map((_, i) => <span key={i} className="skeleton h-3 w-20 rounded-md" />)}
       </div>
       <div className="divide-y divide-line">
-        {Array.from({ length: rows }).map((_, r) => <div key={r} className="grid items-center gap-4 px-4 py-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+        {Array.from({ length: rows }).map((_, r) => <div key={r} className="grid items-center gap-4 px-3.5 py-4 sm:px-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {Array.from({ length: cols }).map((__, c) => <span key={c} className={`skeleton h-3.5 rounded-md ${skeletonWidths[(r + c) % skeletonWidths.length]} ${c === cols - 1 ? 'justify-self-end' : ''}`} />)}
         </div>)}
       </div>
@@ -180,20 +189,23 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
       </div>)}
     </div>
     <div className="hidden overflow-x-auto md:block">
-      <table className="w-full border-collapse whitespace-nowrap">
+      <table className="w-full border-collapse">
         <thead className="table-head"><tr>{columns.map((column) =>
-          <th key={column.key} scope="col" className={`px-4 py-3 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
+          <th key={column.key} scope="col" className={`whitespace-nowrap px-3.5 py-3 sm:px-4 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
         )}</tr></thead>
         <tbody className="divide-y divide-line">{visibleRows.map((row) =>
           <tr key={row.id} className="transition-colors hover:bg-surface-2">
-            {columns.map((column) => <td key={column.key} className={`table-cell ${column.align === 'right' ? 'text-right' : ''}`}>
-              {column.render ? column.render(row) : row[column.key]}
-            </td>)}
+            {columns.map((column) => {
+              const isActions = column.key === 'actions' || column.key === 'action'
+              return <td key={column.key} className={`table-cell ${isActions ? 'whitespace-nowrap' : '[overflow-wrap:anywhere]'} ${column.align === 'right' ? 'text-right' : ''}`}>
+                {column.render ? column.render(row) : row[column.key]}
+              </td>
+            })}
           </tr>
         )}</tbody>
       </table>
     </div>
-    {Number.isFinite(pageSize) && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-4 py-3 text-xs font-medium text-muted tabular-nums">
+    {Number.isFinite(pageSize) && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-3.5 py-3 text-xs font-medium text-muted tabular-nums sm:px-4">
       <span>{start + 1}–{Math.min(start + pageSize, rows.length)} of {rows.length}</span>
       <div className="flex items-center gap-2">
         <Button aria-label="Previous page" className="p-1.5" disabled={current === 1} onClick={() => setPage(current - 1)}><ChevronLeft size={15} /></Button>
@@ -212,12 +224,12 @@ export function Dialog({ title, onClose, children, wide = false }) {
     return () => { if (element.open) element.close() }
   }, [])
   return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
-    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-auto rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/45 backdrop:backdrop-blur-[2px] dark:shadow-[0_24px_60px_-12px_#00000090] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-3.5 backdrop-blur-sm sm:px-5">
+    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/45 backdrop:backdrop-blur-[2px] focus:outline-none open:flex open:flex-col dark:shadow-[0_24px_60px_-12px_#00000090] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3.5 sm:px-5">
       <h2 className="min-w-0 break-words text-base font-bold tracking-[-0.02em] text-ink sm:text-lg">{title}</h2>
       <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={18} /></Button>
     </div>
-    <div className="p-4 sm:p-5">{children}</div>
+    <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">{children}</div>
   </dialog>
 }
 
@@ -270,12 +282,12 @@ export function Field({ label, full, children, ...props }) {
 }
 
 export function SelectField({ label, name, options, placeholder, full, ...props }) {
-  return <Field label={label} full={full}><select className="control" name={name} {...props}>
+  return <Field label={label} full={full}><div className="relative"><select className="control appearance-none pr-9" name={name} {...props}>
     {placeholder && <option value="">{placeholder}</option>}
     {options.map((option) => typeof option === 'string'
       ? <option key={option}>{option}</option>
       : <option key={option.id} value={option.id}>{option.name}</option>)}
-  </select></Field>
+  </select><ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" /></div></Field>
 }
 
 export function Checkbox({ label, name, defaultChecked, value }) {

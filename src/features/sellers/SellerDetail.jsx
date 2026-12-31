@@ -51,14 +51,17 @@ export default function SellerDetail({ id, onClose, onChange }) {
       <Button onClick={() => { setError(''); setRetry(retry + 1) }}>Try again</Button></> :
       !seller ? <DetailSkeleton label="Loading application..." /> :
       <>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <Badge>{seller.submittedAt ? statusName(seller.status) : 'Pending submission'}</Badge>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge>{seller.submittedAt ? statusName(seller.status) : 'Pending submission'}</Badge>
+            {seller.email && <span className="text-xs font-medium text-muted">{seller.email}</span>}
+          </div>
           {!mode && <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setMode('profile')}>Edit seller</Button>
-            {seller.approvalStatus === 'APPROVED' && <Button onClick={() => setMode('new-store')}>Add store</Button>}
-            {seller.store && <Button onClick={() => setMode('store')}>Edit store and coverage</Button>}
+            <Button size="sm" onClick={() => setMode('profile')}>Edit seller</Button>
+            {seller.approvalStatus === 'APPROVED' && <Button size="sm" onClick={() => setMode('new-store')}>Add store</Button>}
+            {seller.store && <Button size="sm" onClick={() => setMode('store')}>Edit store and coverage</Button>}
             {seller.submittedAt && reviewActions[seller.status].map((action) =>
-              <Button key={action} variant={reviewVariant(action)} onClick={() => setMode(action)}>{labels[action]}</Button>)}
+              <Button size="sm" key={action} variant={reviewVariant(action)} onClick={() => setMode(action)}>{labels[action]}</Button>)}
           </div>}
         </div>
         {mode === 'new-store' ? <StoreEditor account={seller} onClose={closeEditor} onSave={async (data) => {
@@ -79,39 +82,58 @@ export default function SellerDetail({ id, onClose, onChange }) {
               action: mode, revision: seller.revision, expectedUpdatedAt: seller.updatedAt, ...(reasonRequired ? { reason: data.get('reason') } : {}),
             }))
           }}>
-            <p className="text-sm text-muted sm:col-span-2">Review action for application revision {seller.revision}.</p>
+            <div className="rounded-xl border border-line bg-surface-2 p-4 sm:col-span-2">
+              <p className="text-sm font-medium text-ink">Review action for application revision {seller.revision}.</p>
+            </div>
             {reasonRequired && <Field label="Reason shown to seller" full>
               <textarea name="reason" className="control" required maxLength={500} rows={3} />
             </Field>}
           </Form> :
           <div className="space-y-5">
             <Details entries={[
-              ['Seller ID', seller.id], ['Sign-in email', seller.email], ['Account phone', seller.phone],
-              ['Submitted', seller.submittedAt && timestamp(seller.submittedAt)], ['Reviewer', seller.reviewer?.name],
-              ['Reviewed', seller.reviewedAt && timestamp(seller.reviewedAt)],
-              ['Approved', seller.approvedAt && timestamp(seller.approvedAt)], ['Reason', seller.reason],
-              ['Dummy PAN', seller.pan], ['Dummy GSTIN', seller.gstin],
+              ['Seller name', seller.name], ['Seller ID', seller.id],
+              ['Sign-in email', seller.email], ['Account phone', seller.phone],
+              ['Approval status', <Badge>{seller.submittedAt ? statusName(seller.status) : 'Pending submission'}</Badge>],
+              ['Operational status', seller.operationalStatus ? <Badge>{statusName(seller.operationalStatus)}</Badge> : null],
+              ['Revision', seller.revision != null ? String(seller.revision) : null],
+              ['Submitted', seller.submittedAt && timestamp(seller.submittedAt)],
+              ...(seller.reviewer?.name ? [['Reviewer', seller.reviewer.name]] : []),
+              ...(seller.reviewedAt ? [['Reviewed', timestamp(seller.reviewedAt)]] : []),
+              ...(seller.approvedAt ? [['Approved', timestamp(seller.approvedAt)]] : []),
+              ...(seller.reason ? [['Reason', seller.reason]] : []),
+              ['PAN', seller.pan], ['GSTIN', seller.gstin || 'Not provided'],
             ]} />
             {seller.store ? <section className="space-y-3">
               <h3 className="font-bold">{seller.store.name}</h3>
               <Details entries={[
-                ['Business type', seller.store.businessType], ['Description', seller.store.description],
+                ['Store name', seller.store.name], ['Business type', seller.store.businessType],
+                ['Description', seller.store.description],
                 ['Store email', seller.store.email], ['Store phone', seller.store.phone],
-                ['Address', [seller.store.address.line1, seller.store.address.line2, seller.store.address.city, seller.store.address.state, seller.store.address.pinCode].filter(Boolean).join(', ')],
-                ['Location', seller.coverage.center.latitude + ', ' + seller.coverage.center.longitude],
-                ['Radius', seller.coverage.radiusKm + ' km'], ['Shop status', seller.store.isOpen ? 'Open' : 'Closed'],
-                ['Excluded areas', seller.coverage.exclusions.map((area) => area.name).join(', ') || 'None'],
+                ['Address', [seller.store.address?.line1, seller.store.address?.line2, seller.store.address?.city, seller.store.address?.state, seller.store.address?.pinCode].filter(Boolean).join(', ')],
+                ['PIN code', seller.store.address?.pinCode],
+                ['Shop status', seller.store.isOpen ? 'Open' : 'Closed'],
+                ...(seller.coverage?.center ? [
+                  ['Location', `${seller.coverage.center.latitude}, ${seller.coverage.center.longitude}`],
+                  ['Delivery radius', `${seller.coverage.radiusKm} km`],
+                  ['Excluded areas', seller.coverage.exclusions?.map((area) => area.name).join(', ') || 'None'],
+                ] : []),
               ]} />
-              <ul className="grid gap-1 text-xs text-muted sm:grid-cols-2">
-                {seller.store.hours.map((day) => <li key={day.day}>{day.day + ': ' + (day.closed ? 'Closed' : day.opens + ' - ' + day.closes)}</li>)}
-              </ul>
-              <div className="overflow-hidden rounded-xl border border-line"><CoverageMap coverage={seller.coverage} /></div>
+              {Array.isArray(seller.store.hours) && seller.store.hours.length > 0 && <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                <p className="border-b border-line bg-surface-2 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">Operating hours</p>
+                <ul className="grid divide-y divide-line text-xs sm:grid-cols-2 sm:divide-y-0">
+                  {seller.store.hours.map((day) => <li key={day.day} className="flex items-center justify-between gap-2 border-line px-4 py-2.5 sm:border-b sm:odd:border-r">
+                    <span className="font-semibold text-ink">{day.day}</span>
+                    <span className="tabular-nums text-muted">{day.closed ? 'Closed' : `${day.opens} - ${day.closes}`}</span>
+                  </li>)}
+                </ul>
+              </div>}
+              {seller.coverage?.center && <div className="overflow-hidden rounded-xl border border-line"><CoverageMap coverage={seller.coverage} /></div>}
             </section> : <p className="text-sm text-muted">The seller has yet to submit their store details.</p>}
-            <section><h3 className="mb-2 font-bold">Store images and dummy verification documents</h3>
-              <FileList files={seller.files} onPreview={(purpose) => previewFile(id, purpose)} /></section>
+            <section><h3 className="mb-2 font-bold">Store images and verification documents</h3>
+              <FileList files={seller.files || []} onPreview={(purpose) => previewFile(id, purpose)} /></section>
             <SellerOperations seller={seller} onChange={async () => saved(await getSeller(id))} />
             <section><h3 className="mb-2 font-bold">Application history</h3>
-              {seller.history.length ? <ol className="divide-y divide-line rounded-xl border border-line px-3 sm:px-4">
+              {seller.history?.length ? <ol className="divide-y divide-line rounded-xl border border-line px-3 sm:px-4">
                 {seller.history.map((event) => <li key={event.id} className="py-2 text-sm">
                   <strong>{event.event.replaceAll('_', ' ')}</strong>
                   <p className="text-xs text-muted">{[event.actor_name, 'Revision ' + event.revision, timestamp(event.created_at)].join(' · ')}</p>

@@ -1,25 +1,71 @@
 .coverage-map.leaflet-container {
-  background-color: #f2f2ee;
-  background-image: linear-gradient(#e3e6dd 1px, transparent 1px), linear-gradient(90deg, #e3e6dd 1px, transparent 1px);
+  background-color: #e8eaed;
+  background-image: linear-gradient(#dadce0 1px, transparent 1px), linear-gradient(90deg, #dadce0 1px, transparent 1px);
   background-size: 28px 28px;
+  font-family: var(--font-sans);
 }
 
 .dark .coverage-map.leaflet-container {
-  background-color: #111114;
-  background-image: linear-gradient(#27272a 1px, transparent 1px), linear-gradient(90deg, #27272a 1px, transparent 1px);
+  background-color: #141414;
+  background-image: linear-gradient(#262626 1px, transparent 1px), linear-gradient(90deg, #262626 1px, transparent 1px);
 }
-.dark .coverage-map .leaflet-tile-pane { filter: brightness(0.88) contrast(1.06); }
-.dark .coverage-map .leaflet-bar a {
-  background-color: #18181b;
-  color: #f5f5f5;
-  border-color: #27272a;
+
+.dark .coverage-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.92);
 }
-.dark .coverage-map .leaflet-bar a:hover { background-color: #27272a; }
+
+.dark .coverage-map-satellite .coverage-map .leaflet-tile-pane {
+  filter: none;
+}
+
 .dark .coverage-map .leaflet-control-attribution {
   background: rgba(17, 17, 20, 0.85);
   color: #f5f5f5;
 }
-.dark .coverage-map .leaflet-control-attribution a { color: #fb923c; }
+
+.dark .coverage-map .leaflet-control-attribution a {
+  color: #fb923c;
+}
+
+.gmap-control-group {
+  background: #ffffff;
+  color: #09090b;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.dark .gmap-control-group {
+  background: #18181b;
+  color: #f5f5f5;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+.gmap-tab {
+  color: #52525b;
+}
+
+.gmap-tab:hover {
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+.gmap-tab-active {
+  background: #ffffff;
+  color: #09090b;
+}
+
+.dark .gmap-tab {
+  color: #e4e4e7;
+}
+
+.dark .gmap-tab:hover {
+  background: #27272a;
+  color: #f5f5f5;
+}
+
+.dark .gmap-tab-active {
+  background: #27272a;
+  color: #f5f5f5;
+}
 
 .coverage-map-drawing .coverage-map.leaflet-container { cursor: crosshair; }
 .coverage-map-vertex { display: grid; place-items: center; }
@@ -28,8 +74,10 @@
   height: 14px;
   border: 2px solid white;
   border-radius: 50%;
-  background: #a9362e;
+  background: #d93025;
   box-shadow: 0 1px 4px #0005;
 }
 
-.shop-map-pin span { background: #09090b; width: 19px; height: 19px; }
+.shop-map-pin-marker {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}

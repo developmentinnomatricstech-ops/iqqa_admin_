@@ -59,7 +59,7 @@ export default function OfflineModal() {
 
   return <dialog ref={dialog} role="alertdialog" aria-modal="true" aria-labelledby="offline-title" aria-describedby="offline-desc"
     onCancel={(event) => { event.preventDefault(); setDismissed(true) }}
-    className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_60px_-12px_#09090b35] backdrop:bg-black/50 backdrop:backdrop-blur-[2px] dark:shadow-[0_24px_60px_-12px_#00000095]">
+    className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_60px_-12px_#09090b35] backdrop:bg-black/50 backdrop:backdrop-blur-[2px] focus:outline-none dark:shadow-[0_24px_60px_-12px_#00000095]">
     <div className="h-1 w-full bg-accent" aria-hidden="true" />
     <div className="p-5 sm:p-6">
       <div className="mb-4 flex items-start justify-between gap-3">

@@ -44,7 +44,7 @@ export default function SellersPage({ applications = false }) {
           setQuery(text.trim())
         }}>
           <SearchBox className="flex-1 sm:w-72" value={text} onChange={(value) => setText(value.slice(0, 100))} placeholder="Name, store, phone or email" />
-          <Button type="submit" className="shrink-0"><Search size={15} /> Search</Button>
+          <Button variant="primary" type="submit" className="shrink-0"><Search size={15} /> Search</Button>
         </form>
         <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }}
           options={statuses.map((value) => ({ id: value, name: statusName(value) }))} />
@@ -55,18 +55,19 @@ export default function SellersPage({ applications = false }) {
           <Table rows={result?.data || []} pageSize={Infinity} empty="No sellers match this search." columns={[
             { key: 'name', label: 'Seller', render: (item) => <strong className="font-semibold text-ink">{item.name}</strong> },
             { key: 'storeName', label: 'Store', render: (item) => item.storeName || 'Not submitted' },
-            { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' },
-            { key: 'status', label: 'Status', render: (item) => <div className="flex flex-wrap gap-1">
+            { key: 'email', label: 'Email' },
+            { key: 'phone', label: 'Phone', render: (item) => <span className="whitespace-nowrap">{item.phone}</span> },
+            { key: 'status', label: 'Status', render: (item) => <div className="flex flex-wrap items-center gap-1.5">
               <Badge>{item.submittedAt ? statusName(item.status) : 'Pending submission'}</Badge>
               {item.status === 'APPROVED' && <Badge>{statusName(item.operationalStatus)}</Badge>}
             </div> },
-            { key: 'actions', label: 'Actions', align: 'right', render: (item) => <div className="flex flex-wrap justify-end gap-2">
-              <Button onClick={() => setSelected(item.id)}>View seller</Button>
+            { key: 'actions', label: 'Actions', align: 'right', render: (item) => <div className="flex flex-wrap justify-end gap-1.5 md:flex-nowrap">
+              <Button size="sm" onClick={() => setSelected(item.id)}>View seller</Button>
               {item.status === 'PENDING' && item.submittedAt &&
-                <Button variant="warning" onClick={() => setSelected(item.id)}>Pending</Button>}
+                <Button size="sm" variant="warning" onClick={() => setSelected(item.id)}>Pending</Button>}
             </div> },
           ]} />
-          {meta && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-4 py-3 text-xs font-medium text-muted tabular-nums">
+          {meta && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-3.5 py-3 text-xs font-medium text-muted tabular-nums sm:px-4">
             <span>{meta.total} sellers · Page {page} of {pages}</span>
             <div className="flex gap-2">
               <Button aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft size={15} /></Button>

@@ -16,7 +16,7 @@ export default function StoresPage() {
       { key: 'pin', label: 'PIN code', render: (row) => row.store.address.pinCode },
       { key: 'radius', label: 'Radius', render: (row) => row.coverage.radiusKm + ' km' },
       { key: 'state', label: 'Status', render: (row) => <Badge>{row.active ? 'Active' : 'Inactive'}</Badge> },
-      { key: 'action', label: 'Actions', render: (row) => <Button onClick={() => setStore(row)}>View and edit</Button> },
+      { key: 'action', label: 'Actions', align: 'right', render: (row) => <Button size="sm" onClick={() => setStore(row)}>View and edit</Button> },
     ]} />
     {store && <Dialog title={store.store.name} onClose={() => setStore(null)} wide>
       <p className="mb-3 text-xs text-muted">Store ID {store.id} · Seller ID {store.sellerId}</p>

@@ -96,12 +96,9 @@ export default function CategoriesPage() {
         <div className="space-y-3 p-3 sm:p-4" aria-hidden="true">
           {Array.from({ length: 4 }).map((_, i) => <div key={i} className="space-y-2">
             <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
-              <div className="flex items-center gap-3">
-                <span className="skeleton size-10 rounded-lg" />
-                <div className="space-y-2">
-                  <span className="skeleton block h-3.5 w-36 rounded-md" />
-                  <span className="skeleton block h-2.5 w-24 rounded-md" />
-                </div>
+              <div className="space-y-2">
+                <span className="skeleton block h-3.5 w-36 rounded-md" />
+                <span className="skeleton block h-2.5 w-24 rounded-md" />
               </div>
               <span className="skeleton h-8 w-24 rounded-lg" />
             </div>
@@ -114,7 +111,7 @@ export default function CategoriesPage() {
           </div>)}
         </div>
       </div>}
-      {data && <div className="space-y-3 p-3 sm:p-4">
+      {data && <div className="space-y-3 p-4 sm:p-5">
         {rows.length === 0 ? <p className="py-5 text-center text-sm text-muted">{searching ? 'No matching categories.' : 'Add a group to start your category tree.'}</p> : <>
           <p className="text-xs text-muted">{searching ? 'Clear search to reorder entries.' : 'Drag entries or use the arrow buttons to reorder within the same parent.'}</p>
           <CategoryTree rows={rows} expanded={expanded} onExpand={toggleBranch} onAdd={add} onEdit={setEditor}

@@ -3,7 +3,7 @@ import { Moon, Sun } from 'lucide-react'
 import { Button } from '../components/ui'
 
 const STORAGE_KEY = 'iqqa-theme'
-const ThemeContext = createContext(null)
+const ThemeContext = (globalThis.__iqqaThemeContext ??= createContext(null))
 
 function preferredTheme() {
   try {
@@ -58,7 +58,20 @@ export function ThemeProvider({ children }) {
   return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>
 }
 
-export const useTheme = () => useContext(ThemeContext)
+export function useTheme() {
+  const context = useContext(ThemeContext)
+  const [fallbackTheme, setFallbackTheme] = useState(preferredTheme)
+  if (context) return context
+  return {
+    theme: fallbackTheme,
+    toggleTheme: () => {
+      const next = (document.documentElement.classList.contains('dark') ? 'light' : 'dark')
+      try { localStorage.setItem(STORAGE_KEY, next) } catch {}
+      applyTheme(next)
+      setFallbackTheme(next)
+    },
+  }
+}
 
 export function ThemeToggle({ className = '' }) {
   const { theme, toggleTheme } = useTheme()

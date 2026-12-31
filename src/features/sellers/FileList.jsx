@@ -3,7 +3,7 @@ import { Button, InlineLoader } from '../../components/ui'
 
 export const fileNames = {
   STORE_PHOTO: 'Store photograph', GST_CERTIFICATE: 'GST certificate',
-  PAN_CARD: 'PAN card', MASKED_AADHAAR: 'Masked Aadhaar',
+  PAN_CARD: 'PAN card', MASKED_AADHAAR: 'Masked Aadhaar', IDENTITY: 'Masked Aadhaar',
 }
 export const isStoreImage = (type) => type === 'STORE_PHOTO'
 

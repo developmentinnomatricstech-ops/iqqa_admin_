@@ -55,7 +55,7 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
         const hasDependencies = row.children.length > 0 || count > 0
         const label = levels[row.kind]
         return <li key={row.id}>
-          <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-colors hover:border-ink/25 ${targetId === row.id ? 'border-ink bg-surface-2' : 'border-line bg-surface'}`}
+          <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3 py-2.5 transition-all hover:border-ink/25 hover:shadow-[0_2px_8px_-4px_#09090b14] sm:px-3.5 ${targetId === row.id ? 'border-ink bg-surface-2' : 'border-line bg-surface'}`}
             onDragOver={(event) => {
               if (!canDrop) return
               event.preventDefault()
@@ -69,7 +69,7 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
               clearDrag()
             }}>
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <span className={`hidden shrink-0 rounded-lg border border-line p-1.5 sm:inline-flex ${canOrder ? 'cursor-grab text-muted' : 'text-muted/40'}`}
+              <span className={`hidden shrink-0 p-1 sm:inline-flex ${canOrder ? 'cursor-grab text-muted/70 hover:text-ink' : 'text-muted/30'}`}
                 draggable={canOrder} title={canOrder ? 'Drag to reorder' : undefined}
                 onDragStart={(event) => {
                   if (!canOrder) return
@@ -80,14 +80,14 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
                 <GripVertical size={16} aria-hidden="true" />
               </span>
               {row.children.length > 0
-                ? <Button variant="ghost" className="shrink-0 px-2" aria-expanded={open}
+                ? <Button size="sm" variant="ghost" className="shrink-0 px-1.5" aria-expanded={open}
                     aria-label={(open ? 'Collapse ' : 'Expand ') + row.name} onClick={() => onExpand(row.id)}>
                     {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                   </Button>
-                : <span className="hidden shrink-0 sm:inline-block sm:w-8" aria-hidden="true" />}
-              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface-2 text-muted">
+                : <span className="hidden shrink-0 sm:inline-block sm:w-7.5" aria-hidden="true" />}
+              {row.kind !== 'groups' && <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-2 text-muted">
                 {row.imageUrl ? <img src={row.imageUrl} alt="" loading="lazy" className="size-full object-cover" /> : <Image size={17} aria-hidden="true" />}
-              </span>
+              </span>}
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="break-words text-sm font-bold tracking-[-0.01em] text-ink">{row.name}</span>
@@ -97,17 +97,23 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
               </div>
             </div>
             <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
-              {nextLevel && <Button disabled={busy} onClick={() => onAdd(row)}><Plus size={15} /> Add {levels[nextLevel].toLowerCase()}</Button>}
-              <Button disabled={busy} className="px-2" aria-label={'Edit ' + row.name} title="Edit" onClick={() => onEdit(row)}><Pencil size={15} /></Button>
-              <Button disabled={busy} className="px-2" aria-label={'Manage image for ' + row.name} title="Manage image" onClick={() => onMedia(row)}><Image size={15} /></Button>
-              <Button disabled={busy} variant={row.active ? 'danger' : 'success'} onClick={() => onToggle(row)}>{row.active ? 'Deactivate' : 'Activate'}</Button>
-              <Button disabled={busy || searching || index === 0} className="px-2" aria-label={'Move ' + row.name + ' up'} title="Move up" onClick={() => onMove(siblings, row.id, index - 1)}><ArrowUp size={15} /></Button>
-              <Button disabled={busy || searching || index === siblings.length - 1} className="px-2" aria-label={'Move ' + row.name + ' down'} title="Move down" onClick={() => onMove(siblings, row.id, index + 1)}><ArrowDown size={15} /></Button>
-              <Button disabled={busy || hasDependencies} variant="danger" className="px-2" aria-label={'Delete ' + row.name}
-                title={hasDependencies ? 'Remove child entries or product dependencies first' : 'Delete'} onClick={() => onDelete(row)}><Trash2 size={15} /></Button>
+              {nextLevel && <Button size="sm" disabled={busy} onClick={() => onAdd(row)}><Plus size={14} /> Add {levels[nextLevel].toLowerCase()}</Button>}
+              <Button size="sm" variant="ghost" disabled={busy} className="px-2" aria-label={'Edit ' + row.name} title="Edit" onClick={() => onEdit(row)}><Pencil size={14} /></Button>
+              {row.kind !== 'groups' && <Button size="sm" variant="ghost" disabled={busy} className="px-2" aria-label={'Manage image for ' + row.name} title="Manage image" onClick={() => onMedia(row)}><Image size={14} /></Button>}
+              <Button size="sm" variant="ghost" disabled={busy}
+                className={row.active
+                  ? 'border-red-200 text-red-700 hover:border-red-300 hover:bg-red-50 hover:text-red-800 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/50 dark:hover:text-red-300'
+                  : 'border-green-200 text-green-700 hover:border-green-300 hover:bg-green-50 hover:text-green-800 dark:border-green-900/60 dark:text-green-400 dark:hover:bg-green-950/50 dark:hover:text-green-300'}
+                onClick={() => onToggle(row)}>{row.active ? 'Deactivate' : 'Activate'}</Button>
+              <Button size="sm" variant="ghost" disabled={busy || searching || index === 0} className="px-2" aria-label={'Move ' + row.name + ' up'} title="Move up" onClick={() => onMove(siblings, row.id, index - 1)}><ArrowUp size={14} /></Button>
+              <Button size="sm" variant="ghost" disabled={busy || searching || index === siblings.length - 1} className="px-2" aria-label={'Move ' + row.name + ' down'} title="Move down" onClick={() => onMove(siblings, row.id, index + 1)}><ArrowDown size={14} /></Button>
+              <Button size="sm" variant="ghost" disabled={busy || hasDependencies}
+                className="px-2 text-red-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:text-muted/40 dark:text-red-400 dark:hover:border-red-900/60 dark:hover:bg-red-950/50"
+                aria-label={'Delete ' + row.name}
+                title={hasDependencies ? 'Remove child entries or product dependencies first' : 'Delete'} onClick={() => onDelete(row)}><Trash2 size={14} /></Button>
             </div>
           </div>
-          {open && row.children.length > 0 && <div className="mt-2 ml-2 border-l border-line pl-2 sm:ml-4 sm:pl-4">{branch(row.children)}</div>}
+          {open && row.children.length > 0 && <div className="mt-2 ml-3 border-l-2 border-line/80 pl-3 sm:ml-5 sm:pl-4">{branch(row.children)}</div>}
         </li>
       })}
     </ul>

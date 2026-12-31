@@ -45,13 +45,13 @@ export default function PartnersPage({ applications = false }) {
         </Badge> },
         { key: 'operationalStatus', label: 'Operational', render: (row) => <Badge>{row.operationalStatus}</Badge> },
         { key: 'submittedAt', label: 'Submitted', render: (row) => row.submittedAt ? timestamp(row.submittedAt) : '—' },
-        { key: 'actions', label: 'Actions', render: (row) => <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setSelected(row.id)}>View</Button>
+        { key: 'actions', label: 'Actions', align: 'right', render: (row) => <div className="flex flex-wrap justify-end gap-2 md:flex-nowrap">
+          <Button size="sm" onClick={() => setSelected(row.id)}>View</Button>
           {row.approvalStatus === 'PENDING' && row.submittedAt &&
-            <Button variant="warning" onClick={() => setSelected(row.id)}>Pending</Button>}
+            <Button size="sm" variant="warning" onClick={() => setSelected(row.id)}>Pending</Button>}
         </div> },
       ]} />
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface-2 p-3">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface-2 px-3.5 py-3 sm:px-4">
         <Button disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
         <Button disabled={!rows || !hasMore} onClick={() => setPage((value) => value + 1)}>Next</Button>
       </div>

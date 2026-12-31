@@ -9,7 +9,7 @@ export const navigation = [
     { path: '/sellers', name: 'Seller Management', icon: Store },
     { path: '/seller-applications', name: 'Seller Applications', icon: ClipboardCheck },
     { path: '/products', name: 'Products', icon: Package },
-    { path: '/categories', name: 'Categories', icon: LayoutGrid },
+    { path: '/categories', name: 'Group / Category', icon: LayoutGrid },
     { path: '/inventory', name: 'Inventory', icon: Boxes },
     { path: '/orders', name: 'Orders', icon: ShoppingBag },
     { path: '/delivery-partners', name: 'Delivery Partners', icon: Truck },
