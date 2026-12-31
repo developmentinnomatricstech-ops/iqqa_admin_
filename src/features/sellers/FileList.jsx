@@ -26,7 +26,7 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
   return <div className="space-y-3">
     {types.map((purpose) => {
       const file = files.find((item) => item.purpose === purpose)
-      return <div key={purpose} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white p-3.5">
+      return <div key={purpose} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface p-3.5">
         <div className="text-sm font-semibold">{fileNames[purpose]}
           {required.includes(purpose) && <span className="ml-2 text-xs text-muted">Required</span>}
           <p className="text-xs font-normal text-muted">{file ? Math.ceil(file.size_bytes / 1024) + ' KB uploaded' : 'Awaiting file'}</p>
@@ -50,7 +50,7 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
       </div>
     })}
     {busy && <p role="status" className="text-sm text-muted">Working on {fileNames[busy]}...</p>}
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
     {preview && <div className="rounded-lg border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <a className="subtle-link" href={preview.url} target="_blank" rel="noopener noreferrer">Open {preview.name}</a>

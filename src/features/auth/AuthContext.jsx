@@ -60,9 +60,9 @@ export const useAuth = () => useContext(AuthContext)
 
 export function SessionStatus({ loading, error, retry }) {
   return <div className="grid min-h-dvh place-items-center p-4">
-    <div className="panel w-full max-w-sm p-6 text-center text-sm shadow-[0_8px_24px_-6px_#09090b12]">
+    <div className="panel w-full max-w-sm p-6 text-center text-sm shadow-[0_8px_24px_-6px_#09090b12] dark:shadow-[0_12px_32px_-6px_#00000080]">
       {loading ? <p role="status" className="font-medium text-muted">Checking your session…</p> : <>
-        <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{error}</p>
+        <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700 dark:border dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-400">{error}</p>
         <Button onClick={retry}>Try again</Button>
       </>}
     </div>

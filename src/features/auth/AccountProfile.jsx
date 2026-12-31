@@ -17,7 +17,7 @@ export default function AccountProfile() {
 
   return <section className="panel max-w-3xl p-4 sm:p-6">
     {error ? <>
-      <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>
+      <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-400">{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry profile</Button>
     </> : !profile ? <p role="status" className="text-sm text-muted">Loading profile…</p> :
       <Form onSave={(values) => auth.updateProfile({

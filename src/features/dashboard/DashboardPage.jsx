@@ -20,7 +20,7 @@ export default function DashboardPage() {
   }, [version])
   return <>
     <PageHeader title="Dashboard" description="Live seller, catalog and inventory totals." />
-    {error ? <section className="panel space-y-3 p-4 sm:p-5"><p role="alert" className="text-sm text-red-700">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></section> :
+    {error ? <section className="panel space-y-3 p-4 sm:p-5"><p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></section> :
       !data ? <div role="status" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <p className="sr-only">Loading statistics...</p>
         {cards.map(([, field]) => <div key={field} aria-hidden="true" className="panel animate-pulse p-5">
@@ -28,7 +28,7 @@ export default function DashboardPage() {
         </div>)}
       </div> :
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map(([label, field, path]) => <Link key={field} to={path} className="panel group flex flex-col justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_10px_24px_-6px_#09090b14]">
+        {cards.map(([label, field, path]) => <Link key={field} to={path} className="panel group flex flex-col justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_10px_24px_-6px_#09090b14] dark:hover:shadow-[0_12px_28px_-6px_#00000090]">
           <div>
             <span className="mb-3 block h-1 w-7 rounded-full bg-accent transition-all group-hover:w-11" aria-hidden="true" />
             <div className="flex items-start justify-between gap-2">

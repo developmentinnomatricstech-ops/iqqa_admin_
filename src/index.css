@@ -1,19 +1,49 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+:root {
+  color-scheme: light;
   --color-ink: #09090b;
   --color-muted: #52525b;
   --color-line: #e4e4e7;
   --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #fafafa;
+  --color-surface-3: #f4f4f5;
   --color-accent: #f97316;
   --color-accent-soft: #fff7ed;
 }
 
+.dark {
+  color-scheme: dark;
+  --color-ink: #fafafa;
+  --color-muted: #a1a1aa;
+  --color-line: #27272a;
+  --color-canvas: #09090b;
+  --color-surface: #111114;
+  --color-surface-2: #18181b;
+  --color-surface-3: #27272a;
+  --color-accent: #fb923c;
+  --color-accent-soft: #431407;
+}
+
+@theme inline {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-line: var(--color-line);
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-2: var(--color-surface-2);
+  --color-surface-3: var(--color-surface-3);
+  --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
+}
+
 @layer base {
-  html { scrollbar-width: thin; scrollbar-color: #d4d4d8 transparent; }
+  html { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
   body {
-    @apply m-0 min-w-72 bg-canvas font-sans text-[14px] leading-relaxed text-ink antialiased;
+    @apply m-0 min-w-72 bg-canvas font-sans text-[14px] leading-relaxed text-ink antialiased transition-colors duration-150;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   h1, h2, h3, h4 { @apply tracking-tight text-ink; }
@@ -23,12 +53,12 @@
 }
 
 @layer components {
-  .panel { @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_#09090b08,0_6px_18px_-4px_#09090b0a]; }
-  .control { @apply min-h-10 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-[13.5px] font-medium text-ink shadow-[0_1px_2px_#09090b06] transition-all placeholder:font-normal placeholder:text-muted/75 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-neutral-50 disabled:text-muted; }
+  .panel { @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_#09090b08,0_6px_18px_-4px_#09090b0a] dark:shadow-[0_1px_2px_#00000060,0_8px_24px_-4px_#00000080]; }
+  .control { @apply min-h-10 w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-[13.5px] font-medium text-ink shadow-[0_1px_2px_#09090b06] transition-all placeholder:font-normal placeholder:text-muted/75 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-surface-2 disabled:text-muted dark:shadow-none; }
   .field-label { @apply mb-1.5 block text-[12.5px] font-semibold tracking-[-0.005em] text-ink; }
-  .table-head { @apply border-b border-line bg-neutral-50 text-left text-[11px] font-bold uppercase tracking-[0.09em] text-muted; }
+  .table-head { @apply border-b border-line bg-surface-2 text-left text-[11px] font-bold uppercase tracking-[0.09em] text-muted; }
   .table-cell { @apply px-3 py-3 text-[13.5px] leading-snug text-ink/90 tabular-nums sm:px-4 sm:py-3.5; }
-  .subtle-link { @apply inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-[#ea580c] hover:decoration-accent; }
+  .subtle-link { @apply inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-[#ea580c] hover:decoration-accent dark:hover:text-accent; }
 }
 
 @keyframes enter {

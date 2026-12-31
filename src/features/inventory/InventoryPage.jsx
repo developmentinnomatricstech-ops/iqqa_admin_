@@ -15,7 +15,7 @@ export default function InventoryPage() {
       <Field label="Seller ID (optional)" value={seller} onChange={(event) => setSeller(event.target.value.trim())} />
       <Field label="Store ID (optional)" value={store} onChange={(event) => setStore(event.target.value.trim())} />
     </div>
-    {((seller && !sellerId) || (store && !storeId)) && <p role="alert" className="mb-4 text-sm text-red-700">Enter a complete store or seller ID.</p>}
+    {((seller && !sellerId) || (store && !storeId)) && <p role="alert" className="mb-4 text-sm text-red-700 dark:text-red-400">Enter a complete store or seller ID.</p>}
     <RemoteTable key={String(sellerId) + String(storeId)} path="inventory" scope={{ sellerId, storeId }} filters={['AVAILABLE','LOW_STOCK','OUT_OF_STOCK']} columns={[
       { key: 'sellerName', label: 'Seller' }, { key: 'storeName', label: 'Store' },
       { key: 'productName', label: 'Product' }, { key: 'label', label: 'Variant' },

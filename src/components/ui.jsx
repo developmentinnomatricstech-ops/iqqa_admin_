@@ -3,12 +3,12 @@ import { ChevronLeft, ChevronRight, Image, Inbox, Search, X } from 'lucide-react
 import toast from 'react-hot-toast'
 
 const buttonStyles = {
-  primary: 'bg-ink text-white hover:bg-neutral-800',
-  secondary: 'border border-line bg-white text-ink hover:border-ink/30 hover:bg-neutral-50',
-  danger: 'bg-red-700 text-white hover:bg-red-800',
-  success: 'bg-green-700 text-white hover:bg-green-800',
-  warning: 'border border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200',
-  ghost: 'border border-line text-muted hover:border-ink/25 hover:bg-neutral-50 hover:text-ink',
+  primary: 'bg-[#09090b] text-white hover:bg-neutral-800 dark:bg-accent dark:text-neutral-950 dark:hover:bg-orange-400',
+  secondary: 'border border-line bg-surface text-ink hover:border-ink/30 hover:bg-surface-2',
+  danger: 'bg-red-700 text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500',
+  success: 'bg-green-700 text-white hover:bg-green-800 dark:bg-green-600 dark:hover:bg-green-500',
+  warning: 'border border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200 dark:border-amber-800/70 dark:bg-amber-950/70 dark:text-amber-200 dark:hover:bg-amber-900/70',
+  ghost: 'border border-line text-muted hover:border-ink/25 hover:bg-surface-2 hover:text-ink',
 }
 
 export function Button({ variant = 'secondary', className = '', type = 'button', children, ...props }) {
@@ -43,11 +43,11 @@ const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended']
 export function Badge({ children, dot = true }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
   const matches = (statuses) => statuses.some((status) => status.toLowerCase() === label)
-  const tone = matches(success) ? 'bg-[#eaf5ed] text-[#28603b]'
-    : matches(warning) ? 'bg-[#fff4dd] text-[#80561e]'
-      : matches(attention) ? 'bg-accent-soft text-[#c2410c]'
-        : matches(danger) ? 'bg-[#fceceb] text-[#9d3029]'
-          : 'bg-neutral-100 text-neutral-700'
+  const tone = matches(success) ? 'bg-[#eaf5ed] text-[#28603b] dark:bg-emerald-950/70 dark:text-emerald-300'
+    : matches(warning) ? 'bg-[#fff4dd] text-[#80561e] dark:bg-amber-950/70 dark:text-amber-300'
+      : matches(attention) ? 'bg-accent-soft text-[#c2410c] dark:text-orange-300'
+        : matches(danger) ? 'bg-[#fceceb] text-[#9d3029] dark:bg-red-950/70 dark:text-red-300'
+          : 'bg-surface-3 text-muted'
   return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.01em] ring-1 ring-inset ring-current/15 ${tone}`}>
     {dot && <span className="size-1.5 rounded-full bg-current" />}{children}
   </span>
@@ -71,7 +71,7 @@ export function Filter({ label, value, onChange, options }) {
 }
 
 export function Toolbar({ children }) {
-  return <div className="flex flex-col gap-2.5 border-b border-line bg-neutral-50/80 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">{children}</div>
+  return <div className="flex flex-col gap-2.5 border-b border-line bg-surface-2 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">{children}</div>
 }
 
 export function Table({ rows, columns, pageSize = 8, empty = 'No matching records.', resetKey }) {
@@ -83,13 +83,13 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
   const visibleRows = rows.slice(start, start + pageSize)
 
   if (!rows.length) return <div className="flex flex-col items-center gap-2.5 px-4 py-14 text-center text-sm text-muted">
-    <span className="grid size-11 place-items-center rounded-full border border-line bg-neutral-50 text-accent"><Inbox size={20} /></span>
+    <span className="grid size-11 place-items-center rounded-full border border-line bg-surface-2 text-accent"><Inbox size={20} /></span>
     {empty}
   </div>
 
   return <>
-    <div className="space-y-2.5 bg-neutral-50/80 p-3 md:hidden">
-      {visibleRows.map((row) => <div key={row.id} className="space-y-2.5 rounded-xl border border-line bg-white p-3.5 shadow-[0_1px_2px_#09090b06]">
+    <div className="space-y-2.5 bg-surface-2 p-3 md:hidden">
+      {visibleRows.map((row) => <div key={row.id} className="space-y-2.5 rounded-xl border border-line bg-surface p-3.5 shadow-[0_1px_2px_#09090b06] dark:shadow-none">
         {columns.map((column) => {
           const content = column.render ? column.render(row) : row[column.key]
           const isActions = column.key === 'actions' || column.key === 'action'
@@ -108,7 +108,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
           <th key={column.key} scope="col" className={`px-4 py-3 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
         )}</tr></thead>
         <tbody className="divide-y divide-line">{visibleRows.map((row) =>
-          <tr key={row.id} className="transition-colors hover:bg-neutral-50">
+          <tr key={row.id} className="transition-colors hover:bg-surface-2">
             {columns.map((column) => <td key={column.key} className={`table-cell ${column.align === 'right' ? 'text-right' : ''}`}>
               {column.render ? column.render(row) : row[column.key]}
             </td>)}
@@ -116,7 +116,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
         )}</tbody>
       </table>
     </div>
-    {Number.isFinite(pageSize) && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-neutral-50/80 px-4 py-3 text-xs font-medium text-muted tabular-nums">
+    {Number.isFinite(pageSize) && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-4 py-3 text-xs font-medium text-muted tabular-nums">
       <span>{start + 1}–{Math.min(start + pageSize, rows.length)} of {rows.length}</span>
       <div className="flex items-center gap-2">
         <Button aria-label="Previous page" className="p-1.5" disabled={current === 1} onClick={() => setPage(current - 1)}><ChevronLeft size={15} /></Button>
@@ -135,8 +135,8 @@ export function Dialog({ title, onClose, children, wide = false }) {
     return () => { if (element.open) element.close() }
   }, [])
   return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
-    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-auto rounded-2xl border border-line bg-white text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/40 backdrop:backdrop-blur-[2px] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white/95 px-4 py-3.5 backdrop-blur-sm sm:px-5">
+    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-auto rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/45 backdrop:backdrop-blur-[2px] dark:shadow-[0_24px_60px_-12px_#00000090] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-3.5 backdrop-blur-sm sm:px-5">
       <h2 className="min-w-0 break-words text-base font-bold tracking-[-0.02em] text-ink sm:text-lg">{title}</h2>
       <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={18} /></Button>
     </div>
@@ -149,7 +149,7 @@ export function ConfirmDialog({ title, message, action = 'Delete', variant = 'da
   const [busy, setBusy] = useState(false)
   return <Dialog title={title} onClose={onClose}>
     <p className="text-sm text-muted">{message}</p>
-    {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">{error}</p>}
     <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
       <Button onClick={onClose}>Cancel</Button>
       <Button variant={variant} disabled={busy} onClick={async () => {
@@ -177,7 +177,7 @@ export function Form({ onSave, onClose, children, label = 'Save changes', submit
     } catch (failure) { setError(failure.message) } finally { setSaving(false) }
   }}>
     <div className="grid gap-4 sm:grid-cols-2">{children}</div>
-    {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:border dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-400">{error}</p>}
     <div className="mt-5 flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:flex-wrap sm:justify-end">
       {onClose && <Button onClick={onClose}>Cancel</Button>}
       <Button variant={submitVariant} type="submit" disabled={saving}>{saving ? "Saving…" : label}</Button>
@@ -209,7 +209,7 @@ export function Checkbox({ label, name, defaultChecked, value }) {
 
 export function ImageThumb({ src, alt = '', className = 'size-10' }) {
   const [failedSource, setFailedSource] = useState(null)
-  return <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-neutral-50 text-muted ${className}`}>
+  return <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface-2 text-muted ${className}`}>
     {src && failedSource !== src
       ? <img src={src} alt={alt} loading="lazy" onError={() => setFailedSource(src)} className="size-full object-cover" />
       : <Image size={17} aria-label="Image unavailable" />}
@@ -217,7 +217,7 @@ export function ImageThumb({ src, alt = '', className = 'size-10' }) {
 }
 
 export function Details({ entries }) {
-  return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-neutral-50/80 p-3.5 sm:grid-cols-2 sm:p-4">
+  return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-surface-2 p-3.5 sm:grid-cols-2 sm:p-4">
     {entries.map(([label, value]) => <div key={label} className="min-w-0">
       <dt className="text-[11px] font-bold uppercase tracking-[0.07em] text-muted">{label}</dt>
       <dd className="mt-1 [overflow-wrap:anywhere] text-[13.5px] font-medium leading-relaxed text-ink">{value || '—'}</dd>

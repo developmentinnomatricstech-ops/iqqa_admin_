@@ -50,7 +50,7 @@ export default function SellersPage({ applications = false }) {
           options={statuses.map((value) => ({ id: value, name: statusName(value) }))} />
       </Toolbar>
       {loading ? <p role="status" className="p-5 text-sm text-muted">Loading sellers...</p> :
-        error ? <div className="p-5"><p role="alert" className="mb-3 text-sm text-red-700">{error}</p><Button onClick={reload}>Try again</Button></div> :
+        error ? <div className="p-5"><p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-400">{error}</p><Button onClick={reload}>Try again</Button></div> :
         <>
           <Table rows={result?.data || []} pageSize={Infinity} empty="No sellers match this search." columns={[
             { key: 'name', label: 'Seller', render: (item) => <strong className="font-semibold text-ink">{item.name}</strong> },
@@ -66,7 +66,7 @@ export default function SellersPage({ applications = false }) {
                 <Button variant="warning" onClick={() => setSelected(item.id)}>Pending</Button>}
             </div> },
           ]} />
-          {meta && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-neutral-50/80 px-4 py-3 text-xs font-medium text-muted tabular-nums">
+          {meta && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-4 py-3 text-xs font-medium text-muted tabular-nums">
             <span>{meta.total} sellers · Page {page} of {pages}</span>
             <div className="flex gap-2">
               <Button aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft size={15} /></Button>

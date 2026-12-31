@@ -57,7 +57,7 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
         onChange={(event) => onChange({ ...value, radiusKm: event.target.value === '' ? '' : Number(event.target.value) })} />
       {locate && <Button className="self-end" onClick={useLocation} disabled={locating || !!draft}><Crosshair size={16} />{locating ? 'Finding location...' : 'Use current location'}</Button>}
     </div>
-    {locationError && <p role="alert" className="text-sm text-red-700">{locationError}</p>}
+    {locationError && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{locationError}</p>}
     <p className="text-xs text-muted">{draft ? 'Click to add vertices. Drag an existing vertex to reposition it.' : 'Click the map or drag the pin to mark the exact shop location.'}</p>
     <div className="overflow-hidden rounded-xl border border-line">
       <CoverageMap coverage={mapCoverage} draft={draft} onCenterChange={setCenter}

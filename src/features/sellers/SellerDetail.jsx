@@ -47,7 +47,7 @@ export default function SellerDetail({ id, onClose, onChange }) {
   const reasonRequired = mode === 'reject' || mode === 'suspend'
 
   return <Dialog title={seller?.name || 'Seller details'} onClose={onClose} wide>
-    {error ? <><p role="alert" className="mb-3 text-sm text-red-700">{error}</p>
+    {error ? <><p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-400">{error}</p>
       <Button onClick={() => { setError(''); setRetry(retry + 1) }}>Try again</Button></> :
       !seller ? <p role="status" className="text-sm">Loading application...</p> :
       <>

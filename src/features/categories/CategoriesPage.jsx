@@ -88,7 +88,7 @@ export default function CategoriesPage() {
         <Button disabled={!expanded.size} onClick={() => setExpanded(new Set())}>Collapse all</Button>
       </Toolbar>
       {error && <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
-        <p role="alert" className="text-sm text-red-700">{error}</p><Button disabled={busy} onClick={load}>Reload</Button>
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p><Button disabled={busy} onClick={load}>Reload</Button>
       </div>}
       {!data && !error && <p role="status" className="p-4 text-sm text-muted">Loading categories…</p>}
       {data && <div className="space-y-3 p-3 sm:p-4">

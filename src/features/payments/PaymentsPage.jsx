@@ -58,7 +58,7 @@ export default function PaymentsPage() {
 
   return <>
     <PageHeader title="Payments" action={<Button onClick={reload}>Refresh</Button>} />
-    {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
+    {error && <p role="alert" className="mb-3 text-red-700 dark:text-red-400">{error}</p>}
     <section className="panel overflow-hidden">
       <Toolbar>
         <SearchBox value={query} onChange={(value) => { setQuery(value); setPage(1) }} placeholder="Search order, payment or refund reference" />
@@ -67,7 +67,7 @@ export default function PaymentsPage() {
         <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }} options={statuses} />
       </Toolbar>
       <Table rows={payments} columns={columns} empty={loading ? 'Loading payments…' : 'No matching payments.'} pageSize={Infinity} />
-      {total > pageSize && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-neutral-50/80 px-4 py-3 text-xs font-medium text-muted tabular-nums sm:justify-end">
+      {total > pageSize && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-2 px-4 py-3 text-xs font-medium text-muted tabular-nums sm:justify-end">
         <Button disabled={loading || page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
         <span>Page {page} of {Math.ceil(total / pageSize)}</span>
         <Button disabled={loading || page * pageSize >= total} onClick={() => setPage(page + 1)}>Next</Button>
@@ -88,7 +88,7 @@ export default function PaymentsPage() {
 function PaymentAttempt({ payment, onRefund }) {
   const [editing, setEditing] = useState(false)
   const remaining = payment.refundablePaise
-  return <section className="mt-4 rounded-xl border border-line bg-white p-3.5 sm:p-4">
+  return <section className="mt-4 rounded-xl border border-line bg-surface p-3.5 sm:p-4">
     <Details entries={[
       ['Razorpay payment', payment.razorpayPaymentId], ['Status', <Badge>{statusLabel(payment.status)}</Badge>],
       ['Amount', money(payment.amountPaise / 100)], ['Transaction date', timestamp(payment.createdAt)],

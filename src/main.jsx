@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, ProtectedRoute } from './features/auth/AuthContext'
+import { ThemeProvider } from './services/ThemeContext'
 import LoginPage from './features/auth/LoginPage'
 import DashboardPage from './features/dashboard/DashboardPage'
 import SellersPage from './features/sellers/SellersPage'
@@ -22,8 +23,16 @@ import './index.css'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <AuthProvider>
-        <Toaster position="top-right" toastOptions={{ duration: 2800 }} />
+    <ThemeProvider>
+      <AuthProvider>
+        <Toaster position="top-right" toastOptions={{
+          duration: 2800,
+          style: {
+            background: 'var(--color-surface)',
+            color: 'var(--color-ink)',
+            border: '1px solid var(--color-line)',
+          },
+        }} />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<ProtectedRoute />}>
@@ -48,6 +57,7 @@ createRoot(document.getElementById('root')).render(
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-    </AuthProvider>
+      </AuthProvider>
+    </ThemeProvider>
   </BrowserRouter>,
 )

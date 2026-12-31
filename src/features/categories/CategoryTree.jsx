@@ -55,7 +55,7 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
         const hasDependencies = row.children.length > 0 || count > 0
         const label = levels[row.kind]
         return <li key={row.id}>
-          <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-colors hover:border-ink/25 ${targetId === row.id ? 'border-ink bg-neutral-50' : 'border-line bg-white'}`}
+          <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-colors hover:border-ink/25 ${targetId === row.id ? 'border-ink bg-surface-2' : 'border-line bg-surface'}`}
             onDragOver={(event) => {
               if (!canDrop) return
               event.preventDefault()
@@ -69,7 +69,7 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
               clearDrag()
             }}>
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <span className={`hidden shrink-0 rounded-lg border border-line p-1.5 sm:inline-flex ${canOrder ? 'cursor-grab text-muted' : 'text-neutral-300'}`}
+              <span className={`hidden shrink-0 rounded-lg border border-line p-1.5 sm:inline-flex ${canOrder ? 'cursor-grab text-muted' : 'text-muted/40'}`}
                 draggable={canOrder} title={canOrder ? 'Drag to reorder' : undefined}
                 onDragStart={(event) => {
                   if (!canOrder) return
@@ -85,7 +85,7 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
                     {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                   </Button>
                 : <span className="hidden shrink-0 sm:inline-block sm:w-8" aria-hidden="true" />}
-              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-neutral-50 text-muted">
+              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface-2 text-muted">
                 {row.imageUrl ? <img src={row.imageUrl} alt="" loading="lazy" className="size-full object-cover" /> : <Image size={17} aria-hidden="true" />}
               </span>
               <div className="min-w-0">

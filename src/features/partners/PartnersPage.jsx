@@ -29,7 +29,7 @@ export default function PartnersPage({ applications = false }) {
   return <>
     <PageHeader title={applications ? 'Delivery Partner Applications' : 'Delivery Partners'}
       action={<Button onClick={() => refresh((value) => value + 1)}>Refresh</Button>} />
-    {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
+    {error && <p role="alert" className="mb-3 text-red-700 dark:text-red-400">{error}</p>}
     <section className="panel overflow-hidden">
       <Toolbar>
         <SearchBox value={query} placeholder="Search by name, email or phone" onChange={(value) => {
@@ -51,7 +51,7 @@ export default function PartnersPage({ applications = false }) {
             <Button variant="warning" onClick={() => setSelected(row.id)}>Pending</Button>}
         </div> },
       ]} />
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-neutral-50/80 p-3">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface-2 p-3">
         <Button disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
         <Button disabled={!rows || !hasMore} onClick={() => setPage((value) => value + 1)}>Next</Button>
       </div>
@@ -108,7 +108,7 @@ function ApplicationDetail({ id, onChange }) {
     ]} />
     <section className="space-y-2 border-t border-line pt-4">
       <h3 className="font-semibold">Documents</h3>
-      {error && <p role="alert" className="text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}
       {!record.files.length && <p className="text-sm text-muted">No documents uploaded.</p>}
       <div className="flex flex-wrap gap-2">{record.files.map((file) => <Button key={file.purpose}
         disabled={loadingFile} onClick={() => openFile(file.purpose)}>{labels[file.purpose]}</Button>)}</div>

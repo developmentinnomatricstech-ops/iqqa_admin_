@@ -22,7 +22,7 @@ export default function OrdersPage() {
     <PageHeader title="Orders" action={<Button onClick={() => {
       setFailure(''); setLoading(true); refresh((value) => value + 1)
     }}>Refresh</Button>} />
-    {failure && <p role="alert" className="mb-3 text-red-700">{failure}</p>}
+    {failure && <p role="alert" className="mb-3 text-red-700 dark:text-red-400">{failure}</p>}
     {selected && <Link className="subtle-link mb-3" to="/orders">View all orders</Link>}
     <section className="panel overflow-hidden"><Table rows={selected ? rows.filter((order) => order.id === selected) : rows} empty={loading ? 'Loading orders…' : 'No orders found.'} columns={[
       { key: 'id', label: 'Order', render: (row) => <span className="font-semibold text-ink">{row.orderNumber ? `Order #${row.orderNumber}` : 'Order'}</span> },
