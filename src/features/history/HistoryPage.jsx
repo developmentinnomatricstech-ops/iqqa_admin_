@@ -79,7 +79,9 @@ export default function HistoryPage() {
       ].map(([label, count]) => <div key={label} className="panel p-4">
         <span className="mb-2.5 block h-1 w-7 rounded-full bg-accent" aria-hidden="true" />
         <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
-        <strong className="mt-2 block text-2xl font-extrabold tracking-tight tabular-nums text-ink">{count}</strong>
+        {loading && !state.items.length
+          ? <span className="skeleton mt-3 block h-7 w-14 rounded-md" aria-hidden="true" />
+          : <strong className="mt-2 block text-2xl font-extrabold tracking-tight tabular-nums text-ink">{count}</strong>}
       </div>)}
     </div>
 
@@ -98,8 +100,8 @@ export default function HistoryPage() {
         <Filter label="All categories" value={category} onChange={setCategory} options={categories} />
         <Filter label="All sources" value={source} onChange={setSource} options={['Local log', 'Backend records']} />
       </Toolbar>
-      <Table rows={filtered} pageSize={15} resetKey={`${query}|${category}|${source}`}
-        empty={loading ? 'Loading history…' : 'No history records found.'}
+      <Table rows={filtered} pageSize={15} loading={loading} loadingLabel="Loading history…" resetKey={`${query}|${category}|${source}`}
+        empty="No history records found."
         columns={[
           { key: 'timestamp', label: 'Time (IST)', render: (row) => formatIst(row.timestamp) },
           { key: 'category', label: 'Category', render: (row) => <Badge dot={false}>{row.category}</Badge> },

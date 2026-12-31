@@ -90,7 +90,30 @@ export default function CategoriesPage() {
       {error && <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
         <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p><Button disabled={busy} onClick={load}>Reload</Button>
       </div>}
-      {!data && !error && <p role="status" className="p-4 text-sm text-muted">Loading categories…</p>}
+      {!data && !error && <div role="status" aria-busy="true">
+        <span className="sr-only">Loading categories…</span>
+        <div className="loading-bar" aria-hidden="true" />
+        <div className="space-y-3 p-3 sm:p-4" aria-hidden="true">
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="space-y-2">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
+              <div className="flex items-center gap-3">
+                <span className="skeleton size-10 rounded-lg" />
+                <div className="space-y-2">
+                  <span className="skeleton block h-3.5 w-36 rounded-md" />
+                  <span className="skeleton block h-2.5 w-24 rounded-md" />
+                </div>
+              </div>
+              <span className="skeleton h-8 w-24 rounded-lg" />
+            </div>
+            {i < 2 && <div className="ml-4 border-l border-line pl-4">
+              <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5">
+                <span className="skeleton size-9 rounded-lg" />
+                <span className="skeleton h-3 w-28 rounded-md" />
+              </div>
+            </div>}
+          </div>)}
+        </div>
+      </div>}
       {data && <div className="space-y-3 p-3 sm:p-4">
         {rows.length === 0 ? <p className="py-5 text-center text-sm text-muted">{searching ? 'No matching categories.' : 'Add a group to start your category tree.'}</p> : <>
           <p className="text-xs text-muted">{searching ? 'Clear search to reorder entries.' : 'Drag entries or use the arrow buttons to reorder within the same parent.'}</p>

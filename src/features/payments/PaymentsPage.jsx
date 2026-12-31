@@ -66,7 +66,7 @@ export default function PaymentsPage() {
           options={['COD', 'RAZORPAY'].map((id) => ({ id, name: methodLabel(id) }))} />
         <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }} options={statuses} />
       </Toolbar>
-      <Table rows={payments} columns={columns} empty={loading ? 'Loading payments…' : 'No matching payments.'} pageSize={Infinity} />
+      <Table rows={payments} columns={columns} loading={loading} loadingLabel="Loading payments…" empty="No matching payments." pageSize={Infinity} />
       {total > pageSize && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-2 px-4 py-3 text-xs font-medium text-muted tabular-nums sm:justify-end">
         <Button disabled={loading || page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
         <span>Page {page} of {Math.ceil(total / pageSize)}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button } from '../../components/ui'
+import { Button, InlineLoader } from '../../components/ui'
 import { change, ist, read } from './api'
 
 export default function SellerOperations({ seller, onChange }) {
@@ -33,7 +33,12 @@ export default function SellerOperations({ seller, onChange }) {
         <Button variant={seller.operationalStatus === 'ACTIVE' ? 'danger' : 'success'} disabled={busy} onClick={toggle}>{seller.operationalStatus === 'ACTIVE' ? 'Disable operations' : 'Enable operations'}</Button>}
     </div>
     {error && <div className="space-y-2"><p role="alert" className="text-red-700 dark:text-red-400">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></div>}
-    {!events && !error && <p role="status">Loading activity...</p>}
+    {!events && !error && <div className="space-y-2.5">
+      <InlineLoader label="Loading activity..." />
+      <div className="space-y-2" aria-hidden="true">
+        {Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-4 w-full rounded-md" />)}
+      </div>
+    </div>}
     {events && <>
       <p className="text-sm">{bank ? 'Bank account ending in ' + bank.lastFour : 'No bank account saved.'}</p>
       <ul className="divide-y divide-line">{events.map((event) => <li className="py-2 text-xs" key={event.id}>

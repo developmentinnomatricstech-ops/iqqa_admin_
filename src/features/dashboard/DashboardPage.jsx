@@ -21,11 +21,16 @@ export default function DashboardPage() {
   return <>
     <PageHeader title="Dashboard" description="Live seller, catalog and inventory totals." />
     {error ? <section className="panel space-y-3 p-4 sm:p-5"><p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></section> :
-      !data ? <div role="status" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      !data ? <div role="status" aria-busy="true" className="space-y-3">
         <p className="sr-only">Loading statistics...</p>
-        {cards.map(([, field]) => <div key={field} aria-hidden="true" className="panel animate-pulse p-5">
-          <div className="h-3.5 w-28 rounded bg-line" /><div className="mt-4 h-8 w-16 rounded bg-line" />
-        </div>)}
+        <div className="loading-bar rounded-full" aria-hidden="true" />
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4" aria-hidden="true">
+          {cards.map(([, field]) => <div key={field} className="panel p-5">
+            <div className="skeleton mb-3 h-1 w-7 rounded-full" />
+            <div className="skeleton h-3 w-28 rounded-md" />
+            <div className="skeleton mt-4 h-8 w-16 rounded-md" />
+          </div>)}
+        </div>
       </div> :
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(([label, field, path]) => <Link key={field} to={path} className="panel group flex flex-col justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_10px_24px_-6px_#09090b14] dark:hover:shadow-[0_12px_28px_-6px_#00000090]">

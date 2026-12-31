@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
-import { Badge, Button, Filter, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
+import { Badge, Button, Filter, PageHeader, SearchBox, Table, TableSkeleton, Toolbar } from '../../components/ui'
 import SellerDetail from './SellerDetail'
 import { listSellers } from './sellers.service'
 
@@ -49,7 +49,7 @@ export default function SellersPage({ applications = false }) {
         <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }}
           options={statuses.map((value) => ({ id: value, name: statusName(value) }))} />
       </Toolbar>
-      {loading ? <p role="status" className="p-5 text-sm text-muted">Loading sellers...</p> :
+      {loading ? <TableSkeleton columns={6} rows={6} label="Loading sellers..." /> :
         error ? <div className="p-5"><p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-400">{error}</p><Button onClick={reload}>Try again</Button></div> :
         <>
           <Table rows={result?.data || []} pageSize={Infinity} empty="No sellers match this search." columns={[

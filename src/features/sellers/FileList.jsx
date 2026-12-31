@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button } from '../../components/ui'
+import { Button, InlineLoader } from '../../components/ui'
 
 export const fileNames = {
   LOGO: 'Store logo', STORE_PHOTO: 'Store photograph', GST_CERTIFICATE: 'GST certificate',
@@ -49,7 +49,7 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
         </div>
       </div>
     })}
-    {busy && <p role="status" className="text-sm text-muted">Working on {fileNames[busy]}...</p>}
+    {busy && <InlineLoader label={`Working on ${fileNames[busy]}...`} />}
     {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
     {preview && <div className="rounded-lg border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">

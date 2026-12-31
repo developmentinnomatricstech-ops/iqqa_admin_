@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Badge, Button, Details, Dialog, Field, Filter, Form, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
+import { Badge, Button, DetailSkeleton, Details, Dialog, Field, Filter, Form, InlineLoader, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { timestamp } from '../../services/format'
 import { getApplication, listApplications, previewFile, reviewApplication } from './partners.service'
 
@@ -38,7 +38,7 @@ export default function PartnersPage({ applications = false }) {
         <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }}
           options={['SUBMITTED','PENDING','APPROVED','REJECTED','ACTIVE','INACTIVE','SUSPENDED']} />
       </Toolbar>
-      <Table rows={rows ?? []} pageSize={20} empty={rows || error ? 'No matching applications.' : 'Loading applications…'} columns={[
+      <Table rows={rows ?? []} pageSize={20} loading={rows === null && !error} loadingLabel="Loading applications…" empty="No matching applications." columns={[
         { key: 'name', label: 'Partner', render: (row) => <div><strong className="font-semibold text-ink">{row.name}</strong><p className="text-xs text-muted">{row.email || row.phone}</p></div> },
         { key: 'approvalStatus', label: 'Application', render: (row) => <Badge>
           {row.approvalStatus === 'PENDING' && !row.submittedAt ? 'Draft' : row.approvalStatus}
@@ -85,7 +85,7 @@ function ApplicationDetail({ id, onChange }) {
     finally { setLoadingFile(false) }
   }
 
-  if (!record) return <p role={error ? 'alert' : 'status'}>{error || 'Loading application…'}</p>
+  if (!record) return error ? <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p> : <DetailSkeleton label="Loading application…" />
   const reviewable = record.approvalStatus === 'PENDING' && record.submittedAt
   const approved = record.approvalStatus === 'APPROVED'
   const operational = record.operationalStatus
@@ -112,7 +112,7 @@ function ApplicationDetail({ id, onChange }) {
       {!record.files.length && <p className="text-sm text-muted">No documents uploaded.</p>}
       <div className="flex flex-wrap gap-2">{record.files.map((file) => <Button key={file.purpose}
         disabled={loadingFile} onClick={() => openFile(file.purpose)}>{labels[file.purpose]}</Button>)}</div>
-      {loadingFile && <p role="status">Preparing secure preview…</p>}
+      {loadingFile && <InlineLoader label="Preparing secure preview…" />}
       {preview && <div className="space-y-2 rounded-lg border border-line p-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><strong>{labels[preview.purpose]}</strong>
           <Button onClick={() => setPreview(null)}>Close preview</Button></div>

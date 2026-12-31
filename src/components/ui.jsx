@@ -79,7 +79,78 @@ export function Toolbar({ children }) {
   return <div className="flex flex-col gap-2.5 border-b border-line bg-surface-2 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">{children}</div>
 }
 
-export function Table({ rows, columns, pageSize = 8, empty = 'No matching records.', resetKey }) {
+export function Spinner({ size = 16, className = '' }) {
+  return <span aria-hidden="true" style={{ width: size, height: size }}
+    className={`inline-block shrink-0 animate-spin rounded-full border-2 border-line border-t-accent ${className}`} />
+}
+
+export function InlineLoader({ label = 'Loading…', className = '' }) {
+  return <div role="status" className={`inline-flex items-center gap-2.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-xs font-semibold text-muted ${className}`}>
+    <Spinner size={14} />
+    <span>{label}</span>
+  </div>
+}
+
+const skeletonWidths = ['w-28', 'w-36', 'w-24', 'w-32', 'w-20', 'w-16']
+
+export function TableSkeleton({ columns = 5, rows = 6, label = 'Loading records…' }) {
+  const cols = Math.max(2, Math.min(columns, 8))
+  return <div role="status" aria-busy="true">
+    <span className="sr-only">{label}</span>
+    <div className="loading-bar" aria-hidden="true" />
+    <div className="space-y-2.5 bg-surface-2 p-3 md:hidden" aria-hidden="true">
+      {Array.from({ length: Math.min(rows, 4) }).map((_, rowIndex) => <div key={rowIndex} className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
+        {Array.from({ length: Math.min(cols, 4) }).map((__, colIndex) => <div key={colIndex} className="flex items-center justify-between gap-3">
+          <span className="skeleton h-3 w-16 rounded-md" />
+          <span className={`skeleton h-3.5 rounded-md ${colIndex === 0 ? 'w-32' : 'w-24'}`} />
+        </div>)}
+      </div>)}
+    </div>
+    <div className="hidden overflow-hidden md:block" aria-hidden="true">
+      <div className="grid gap-4 border-b border-line bg-surface-2 px-4 py-3" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+        {Array.from({ length: cols }).map((_, i) => <span key={i} className="skeleton h-3 w-20 rounded-md" />)}
+      </div>
+      <div className="divide-y divide-line">
+        {Array.from({ length: rows }).map((_, r) => <div key={r} className="grid items-center gap-4 px-4 py-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+          {Array.from({ length: cols }).map((__, c) => <span key={c} className={`skeleton h-3.5 rounded-md ${skeletonWidths[(r + c) % skeletonWidths.length]} ${c === cols - 1 ? 'justify-self-end' : ''}`} />)}
+        </div>)}
+      </div>
+    </div>
+  </div>
+}
+
+export function DetailSkeleton({ label = 'Loading details…' }) {
+  return <div role="status" aria-busy="true" className="space-y-4">
+    <span className="sr-only">{label}</span>
+    <div className="loading-bar rounded-full" aria-hidden="true" />
+    <div className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-surface-2 p-4 sm:grid-cols-2" aria-hidden="true">
+      {Array.from({ length: 6 }).map((_, i) => <div key={i} className="space-y-2">
+        <span className="skeleton block h-2.5 w-20 rounded-md" />
+        <span className={`skeleton block h-4 rounded-md ${i % 2 === 0 ? 'w-40' : 'w-32'}`} />
+      </div>)}
+    </div>
+    <div className="space-y-2.5 rounded-xl border border-line p-4" aria-hidden="true">
+      <span className="skeleton block h-3.5 w-32 rounded-md" />
+      <span className="skeleton block h-3 w-full rounded-md" />
+      <span className="skeleton block h-3 w-4/5 rounded-md" />
+    </div>
+  </div>
+}
+
+export function FormSkeleton({ fields = 3, label = 'Loading…' }) {
+  return <div role="status" aria-busy="true" className="space-y-4">
+    <span className="sr-only">{label}</span>
+    <div className="loading-bar rounded-full" aria-hidden="true" />
+    <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
+      {Array.from({ length: fields }).map((_, i) => <div key={i} className="space-y-2">
+        <span className="skeleton block h-3 w-24 rounded-md" />
+        <span className="skeleton block h-10 w-full rounded-xl" />
+      </div>)}
+    </div>
+  </div>
+}
+
+export function Table({ rows, columns, pageSize = 8, empty = 'No matching records.', loading = false, loadingLabel = 'Loading records…', resetKey }) {
   const [page, setPage] = useState(1)
   useEffect(() => { setPage(1) }, [resetKey])
   const pages = Math.max(1, Math.ceil(rows.length / pageSize))
@@ -87,6 +158,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
   const start = Number.isFinite(pageSize) ? (current - 1) * pageSize : 0
   const visibleRows = rows.slice(start, start + pageSize)
 
+  if (loading) return <TableSkeleton columns={columns.length} rows={Math.min(Number.isFinite(pageSize) ? pageSize : 6, 6)} label={loadingLabel} />
   if (!rows.length) return <div className="flex flex-col items-center gap-2.5 px-4 py-14 text-center text-sm text-muted">
     <span className="grid size-11 place-items-center rounded-full border border-line bg-surface-2 text-accent"><Inbox size={20} /></span>
     {empty}
@@ -163,7 +235,7 @@ export function ConfirmDialog({ title, message, action = 'Delete', variant = 'da
         try { await onConfirm(); onClose() }
         catch (failure) { setError(failure.message) }
         finally { setBusy(false) }
-      }}>{action}</Button>
+      }}>{busy && <Spinner size={14} />}{action}</Button>
     </div>
   </Dialog>
 }
@@ -185,7 +257,7 @@ export function Form({ onSave, onClose, children, label = 'Save changes', submit
     {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:border dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-400">{error}</p>}
     <div className="mt-5 flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:flex-wrap sm:justify-end">
       {onClose && <Button onClick={onClose}>Cancel</Button>}
-      <Button variant={submitVariant} type="submit" disabled={saving}>{saving ? "Saving…" : label}</Button>
+      <Button variant={submitVariant} type="submit" disabled={saving}>{saving ? <><Spinner size={14} /> Saving…</> : label}</Button>
     </div>
   </form>
 }

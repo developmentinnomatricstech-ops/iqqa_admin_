@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Filter, SearchBox, Table, Toolbar } from '../../components/ui'
+import { Button, Filter, SearchBox, Table, TableSkeleton, Toolbar } from '../../components/ui'
 import { list } from './api'
 
 export default function RemoteTable({ path, scope, columns, version = 0, filters = [], extra }) {
@@ -43,6 +43,6 @@ export default function RemoteTable({ path, scope, columns, version = 0, filters
               onClick={() => setPage(page + 1)}>Next</Button>
           </div>
         </div>
-      </> : <p role="status" className="p-5 text-sm">Loading records...</p>}
+      </> : <TableSkeleton columns={columns.length} rows={6} label="Loading records..." />}
   </section>
 }

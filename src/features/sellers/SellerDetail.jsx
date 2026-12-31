@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Badge, Button, Details, Dialog, Field, Form } from '../../components/ui'
+import { Badge, Button, DetailSkeleton, Details, Dialog, Field, Form } from '../../components/ui'
 import { ist as timestamp } from '../catalog/api'
 import CoverageEditor from './CoverageEditor'
 import CoverageMap from '../coverage/CoverageMap'
@@ -49,7 +49,7 @@ export default function SellerDetail({ id, onClose, onChange }) {
   return <Dialog title={seller?.name || 'Seller details'} onClose={onClose} wide>
     {error ? <><p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-400">{error}</p>
       <Button onClick={() => { setError(''); setRetry(retry + 1) }}>Try again</Button></> :
-      !seller ? <p role="status" className="text-sm">Loading application...</p> :
+      !seller ? <DetailSkeleton label="Loading application..." /> :
       <>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <Badge>{seller.submittedAt ? statusName(seller.status) : 'Pending submission'}</Badge>

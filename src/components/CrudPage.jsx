@@ -14,7 +14,7 @@ export function RowActions({ onView, onEdit, onDelete }) {
 
 export function CrudPage({
   title, description, noun, rows, columns, searchFields, onDelete, renderForm,
-  renderDetail, filters, filterKey = '', extra, wide = false,
+  renderDetail, filters, filterKey = '', extra, wide = false, loading = false, loadingLabel,
 }) {
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(null)
@@ -34,7 +34,7 @@ export function CrudPage({
     {extra}
     <section className="panel overflow-hidden">
       <Toolbar><SearchBox value={query} onChange={setQuery} placeholder={`Search ${title.toLowerCase()}…`} />{filters}</Toolbar>
-      <Table rows={filtered} columns={[...columns, actions]} resetKey={`${query}|${filterKey}`} />
+      <Table rows={filtered} columns={[...columns, actions]} loading={loading} loadingLabel={loadingLabel} resetKey={`${query}|${filterKey}`} />
     </section>
     {editing && <Dialog title={`${editing.id ? 'Edit' : 'Add'} ${noun}`} onClose={close} wide={wide}>{renderForm(editing, close)}</Dialog>}
     {viewing && <Dialog title={viewing.name || viewing.id} onClose={() => setViewing(null)} wide={wide}>{renderDetail(viewing)}</Dialog>}

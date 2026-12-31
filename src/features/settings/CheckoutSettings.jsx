@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Checkbox, Form } from '../../components/ui'
+import { Button, Checkbox, Form, FormSkeleton } from '../../components/ui'
 import { getCheckoutSettings, saveCheckoutSettings } from './settings.service'
 
 export default function CheckoutSettings() {
@@ -32,6 +32,6 @@ export default function CheckoutSettings() {
       <Checkbox label="Enable cash on delivery" name="codEnabled" defaultChecked={settings.codEnabled} />
       <Checkbox label="Enable online payments" name="onlineEnabled" defaultChecked={settings.onlineEnabled} />
       {!settings.onlineConfigured && <p className="text-sm text-muted sm:col-span-2">Configure the Razorpay credentials on the backend before enabling online payments.</p>}
-    </Form> : <p role="status">Loading payment settings…</p>}
+    </Form> : <FormSkeleton fields={2} label="Loading payment settings…" />}
   </section>
 }

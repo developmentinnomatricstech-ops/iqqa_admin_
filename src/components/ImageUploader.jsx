@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Upload, X } from 'lucide-react'
-import { Button, ImageThumb } from './ui'
+import { Button, ImageThumb, Spinner } from './ui'
 
 export default function ImageUploader({ images, onChange, multiple = false, label = 'Image' }) {
   const [error, setError] = useState('')
@@ -40,7 +40,7 @@ export default function ImageUploader({ images, onChange, multiple = false, labe
           onClick={() => onChange(images.filter((_, item) => item !== index))}><X size={13} /></Button>
       </div>)}
       <label className="relative flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-3 py-3 text-sm hover:bg-surface-2 focus-within:ring-2 focus-within:ring-accent">
-        <Upload size={16} />{reading ? 'Reading image…' : 'Upload image'}
+        {reading ? <Spinner size={15} /> : <Upload size={16} />}{reading ? 'Reading image…' : 'Upload image'}
         <input className="absolute inset-0 w-full cursor-pointer opacity-0" aria-label={`Upload ${label.toLowerCase()}`} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple={multiple} onChange={upload} disabled={reading} />
       </label>
     </div>

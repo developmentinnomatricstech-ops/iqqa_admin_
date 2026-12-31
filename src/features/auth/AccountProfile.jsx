@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Field, Form } from '../../components/ui'
+import { Button, Field, Form, FormSkeleton } from '../../components/ui'
 import { useAuth } from './AuthContext'
 
 export default function AccountProfile() {
@@ -19,7 +19,7 @@ export default function AccountProfile() {
     {error ? <>
       <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-400">{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry profile</Button>
-    </> : !profile ? <p role="status" className="text-sm text-muted">Loading profile…</p> :
+    </> : !profile ? <FormSkeleton fields={3} label="Loading profile…" /> :
       <Form onSave={(values) => auth.updateProfile({
         name: values.get('name').trim(), email: values.get('email').trim(), phone: values.get('phone').trim() || null,
       })}>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CrudPage } from '../../components/CrudPage'
-import { Badge, Button, Field } from '../../components/ui'
+import { Badge, Button, Field, FormSkeleton } from '../../components/ui'
 import { money } from '../../services/format'
 import { deleteZone, listZones } from './deliveryCharges.service'
 import { quoteDelivery, withZoneDefaults } from './deliveryPricing'
@@ -58,8 +58,9 @@ export default function DeliveryChargesPage() {
   return <CrudPage title="Delivery Charges" noun="zone" wide
     description="Set delivery availability and pricing by customer PIN code."
     rows={zones.map(withZoneDefaults)} searchFields={(zone) => [zone.name, ...zone.pinCodes]}
+    loading={loading} loadingLabel="Loading delivery zones…"
     extra={<>
-      {loading && <p role="status">Loading delivery zones…</p>}
+      {loading && <section className="panel mb-4 p-4 sm:p-6"><FormSkeleton fields={2} label="Loading delivery zones…" /></section>}
       {error && <p role="alert">{error} <Button onClick={reload}>Try again</Button></p>}
       {!loading && !error && <>
         <GlobalDeliveryPricing pricing={globalDelivery} onSaved={setGlobalDelivery} />

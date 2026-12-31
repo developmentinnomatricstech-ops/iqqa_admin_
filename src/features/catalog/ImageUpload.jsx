@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button } from '../../components/ui'
+import { Button, InlineLoader } from '../../components/ui'
 
 export default function ImageUpload({ images, onUpload, onRemove }) {
   const [busy, setBusy] = useState(false)
@@ -22,7 +22,7 @@ export default function ImageUpload({ images, onUpload, onRemove }) {
           perform(() => onUpload(file))
         }} />
     </label>
-    {busy && <p role="status" className="text-sm">Updating images...</p>}
+    {busy && <InlineLoader label="Updating images..." />}
     {failure && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{failure}</p>}
     <div className="flex flex-wrap gap-2">
       {images.map((item) => <div key={item.id} className="flex flex-col gap-1">
