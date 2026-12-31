@@ -54,7 +54,7 @@ export default function ZoneForm({ record, close, onSaved }) {
       </div>
       {pinError && <p role="alert" className="mb-2 text-sm text-red-700">{pinError}</p>}
       <ul className="flex flex-wrap gap-2">
-        {pins.map((pin) => <li key={pin} className="inline-flex items-center gap-1 rounded-lg border border-line bg-canvas pl-2.5 text-sm tabular-nums">
+        {pins.map((pin) => <li key={pin} className="inline-flex items-center gap-1 rounded-lg border border-line bg-neutral-50 pl-2.5 text-sm tabular-nums">
           {pin}
           <Button variant="danger" className="p-1.5" aria-label={`Remove PIN ${pin}`}
             onClick={() => setPins((current) => current.filter((item) => item !== pin))}><X size={14} /></Button>

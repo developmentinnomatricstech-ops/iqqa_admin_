@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, PageHeader } from '../../components/ui'
 import { read } from '../catalog/api'
@@ -19,11 +20,23 @@ export default function DashboardPage() {
   }, [version])
   return <>
     <PageHeader title="Dashboard" description="Live seller, catalog and inventory totals." />
-    {error ? <section className="panel space-y-3 p-4 sm:p-5"><p role="alert">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></section> :
-      !data ? <p role="status" className="panel p-4 sm:p-5">Loading statistics...</p> :
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map(([label, field, path]) => <Link key={field} to={path} className="panel p-4 hover:border-accent">
-          <p className="text-sm text-muted">{label}</p><strong className="mt-2 block text-2xl">{data[field]}</strong>
+    {error ? <section className="panel space-y-3 p-4 sm:p-5"><p role="alert" className="text-sm text-red-700">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></section> :
+      !data ? <div role="status" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <p className="sr-only">Loading statistics...</p>
+        {cards.map(([, field]) => <div key={field} aria-hidden="true" className="panel animate-pulse p-5">
+          <div className="h-3.5 w-28 rounded bg-line" /><div className="mt-4 h-8 w-16 rounded bg-line" />
+        </div>)}
+      </div> :
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map(([label, field, path]) => <Link key={field} to={path} className="panel group flex flex-col justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_10px_24px_-6px_#09090b14]">
+          <div>
+            <span className="mb-3 block h-1 w-7 rounded-full bg-accent transition-all group-hover:w-11" aria-hidden="true" />
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
+              <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 text-accent/80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+            </div>
+          </div>
+          <strong className="mt-3 block text-3xl font-bold tracking-tight tabular-nums text-ink">{data[field]}</strong>
         </Link>)}
       </div>}
   </>

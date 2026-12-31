@@ -11,7 +11,7 @@ export default function InventoryPage() {
   const storeId = validId(store) ? store : undefined
   return <>
     <PageHeader title="Inventory" description="View real stock and pricing across seller stores." />
-    <div className="mb-4 grid gap-2 sm:grid-cols-2">
+    <div className="panel mb-4 grid gap-3 p-4 sm:grid-cols-2">
       <Field label="Seller ID (optional)" value={seller} onChange={(event) => setSeller(event.target.value.trim())} />
       <Field label="Store ID (optional)" value={store} onChange={(event) => setStore(event.target.value.trim())} />
     </div>

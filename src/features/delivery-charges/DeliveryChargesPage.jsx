@@ -24,8 +24,8 @@ function ChargeLookup({ zones, globalDelivery }) {
     result = 'Delivery is blocked for this PIN code.'
   }
 
-  return <details className="panel mb-4 px-4 py-3">
-    <summary className="cursor-pointer text-sm font-semibold">Check a delivery charge</summary>
+  return <details className="panel mb-4 px-4 py-3.5 sm:px-5">
+    <summary className="cursor-pointer select-none text-sm font-semibold">Check a delivery charge</summary>
     <form className="mt-3 grid gap-3 sm:flex sm:flex-wrap sm:items-end" onSubmit={(event) => {
       event.preventDefault()
       const values = new FormData(event.currentTarget)

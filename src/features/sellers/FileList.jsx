@@ -26,7 +26,7 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
   return <div className="space-y-3">
     {types.map((purpose) => {
       const file = files.find((item) => item.purpose === purpose)
-      return <div key={purpose} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3">
+      return <div key={purpose} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white p-3.5">
         <div className="text-sm font-semibold">{fileNames[purpose]}
           {required.includes(purpose) && <span className="ml-2 text-xs text-muted">Required</span>}
           <p className="text-xs font-normal text-muted">{file ? Math.ceil(file.size_bytes / 1024) + ' KB uploaded' : 'Awaiting file'}</p>

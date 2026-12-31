@@ -18,7 +18,7 @@ export default function CheckoutSettings() {
   }, [attempt])
 
   return <section className="panel max-w-3xl p-4 sm:p-6">
-    <h2 className="mb-3 font-bold">Payment methods</h2>
+    <h2 className="mb-4 border-b border-line pb-3 text-base font-bold tracking-tight">Payment methods</h2>
     {error ? <div role="alert" className="space-y-2">
       <p>{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Try again</Button>

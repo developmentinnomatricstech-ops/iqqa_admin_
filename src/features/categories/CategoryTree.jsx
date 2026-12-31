@@ -55,7 +55,7 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
         const hasDependencies = row.children.length > 0 || count > 0
         const label = levels[row.kind]
         return <li key={row.id}>
-          <div className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-2.5 sm:px-3 ${targetId === row.id ? 'border-neutral-500 bg-canvas' : 'border-line bg-white'}`}
+          <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-colors hover:border-ink/25 ${targetId === row.id ? 'border-ink bg-neutral-50' : 'border-line bg-white'}`}
             onDragOver={(event) => {
               if (!canDrop) return
               event.preventDefault()
@@ -85,7 +85,7 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
                     {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                   </Button>
                 : <span className="hidden shrink-0 sm:inline-block sm:w-8" aria-hidden="true" />}
-              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-canvas text-muted">
+              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-neutral-50 text-muted">
                 {row.imageUrl ? <img src={row.imageUrl} alt="" loading="lazy" className="size-full object-cover" /> : <Image size={17} aria-hidden="true" />}
               </span>
               <div className="min-w-0">

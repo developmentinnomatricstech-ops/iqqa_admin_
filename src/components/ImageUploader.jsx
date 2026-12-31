@@ -39,7 +39,7 @@ export default function ImageUploader({ images, onChange, multiple = false, labe
         <Button variant="danger" aria-label={`Remove image ${index + 1}`} className="absolute -right-1 -top-1 p-0.5"
           onClick={() => onChange(images.filter((_, item) => item !== index))}><X size={13} /></Button>
       </div>)}
-      <label className="relative flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-3 py-3 text-sm hover:bg-canvas focus-within:ring-2 focus-within:ring-accent">
+      <label className="relative flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-3 py-3 text-sm hover:bg-neutral-50 focus-within:ring-2 focus-within:ring-accent">
         <Upload size={16} />{reading ? 'Reading image…' : 'Upload image'}
         <input className="absolute inset-0 w-full cursor-pointer opacity-0" aria-label={`Upload ${label.toLowerCase()}`} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple={multiple} onChange={upload} disabled={reading} />
       </label>

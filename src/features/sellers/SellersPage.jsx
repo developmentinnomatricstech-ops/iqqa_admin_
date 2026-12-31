@@ -66,7 +66,7 @@ export default function SellersPage({ applications = false }) {
                 <Button variant="warning" onClick={() => setSelected(item.id)}>Pending</Button>}
             </div> },
           ]} />
-          {meta && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted">
+          {meta && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-neutral-50/80 px-4 py-3 text-xs font-medium text-muted tabular-nums">
             <span>{meta.total} sellers · Page {page} of {pages}</span>
             <div className="flex gap-2">
               <Button aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft size={15} /></Button>

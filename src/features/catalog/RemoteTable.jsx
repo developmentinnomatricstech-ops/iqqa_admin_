@@ -35,7 +35,7 @@ export default function RemoteTable({ path, scope, columns, version = 0, filters
     {failure ? <div className="p-5"><p role="alert" className="mb-2 text-red-700">{failure}</p><Button onClick={() => retry(attempt + 1)}>Retry</Button></div> :
       result ? <>
         <Table columns={columns} rows={result.data.map((row) => ({ ...row, id: row.id ?? row.storeId + ':' + row.variantId }))} pageSize={Infinity} />
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-neutral-50/80 px-4 py-3 text-xs font-medium text-muted tabular-nums">
           <span>Page {page} · {result.meta.total} records</span>
           <div className="flex gap-2">
             <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>

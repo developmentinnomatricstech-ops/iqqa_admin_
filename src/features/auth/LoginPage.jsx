@@ -12,12 +12,14 @@ export default function LoginPage() {
   if (session) return <Navigate replace to={destination || '/'} />
 
   return <main className="grid min-h-dvh place-items-center bg-canvas p-4 sm:p-5">
-    <div className="panel w-full max-w-md p-5 sm:p-9">
-      <div className="mb-6 flex items-center gap-3 sm:mb-7">
-        <img className="size-11 rounded-xl" src="/images/iqqa-logo.png" alt="IQQA" />
-        <div><p className="text-sm font-bold">IQQA Admin</p><p className="text-xs text-muted">Commerce workspace</p></div>
+    <div className="panel w-full max-w-md p-6 shadow-[0_12px_32px_-8px_#09090b14] sm:p-9">
+      <div className="mb-6 flex items-center gap-3 border-b border-line pb-5 sm:mb-7">
+        <img className="size-11 rounded-xl ring-1 ring-line" src="/images/iqqa-logo.png" alt="IQQA" />
+        <div><p className="text-sm font-bold tracking-tight">IQQA Admin</p><p className="text-xs text-muted">Commerce workspace</p></div>
       </div>
-      <LockKeyhole size={22} className="mb-3 text-accent" />
+      <div className="mb-4 inline-flex size-10 items-center justify-center rounded-xl bg-ink text-accent shadow-sm">
+        <LockKeyhole size={20} aria-hidden="true" />
+      </div>
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Sign in</h1>
       <p className="mb-6 mt-2 text-sm text-muted">Sign in with your IQQA account.</p>
       <Form onSave={(values) => signIn(values.get('email'), values.get('password'))} label={<>Sign in <ArrowRight size={16} /></>} success="Signed in">

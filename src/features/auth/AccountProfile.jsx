@@ -15,7 +15,7 @@ export default function AccountProfile() {
     return () => { active = false }
   }, [loadProfile, attempt])
 
-  return <section className="panel mb-4 max-w-3xl p-4 sm:p-6">
+  return <section className="panel max-w-3xl p-4 sm:p-6">
     {error ? <>
       <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry profile</Button>
@@ -23,7 +23,7 @@ export default function AccountProfile() {
       <Form onSave={(values) => auth.updateProfile({
         name: values.get('name').trim(), email: values.get('email').trim(), phone: values.get('phone').trim() || null,
       })}>
-        <h2 className="font-bold sm:col-span-2">Account details</h2>
+        <h2 className="border-b border-line pb-3 text-base font-bold tracking-tight sm:col-span-2">Account details</h2>
         <Field label="Display name" name="name" required maxLength={100} defaultValue={profile.name} />
         <Field label="Account email" name="email" type="email" required maxLength={254} defaultValue={profile.email || ''} />
         <Field label="Account phone" name="phone" type="tel" maxLength={24} defaultValue={profile.phone || ''} />

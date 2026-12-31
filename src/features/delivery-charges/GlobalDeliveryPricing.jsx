@@ -5,8 +5,8 @@ import { saveCheckoutSettings } from '../settings/settings.service'
 export default function GlobalDeliveryPricing({ pricing, onSaved }) {
   const [enabled, setEnabled] = useState(pricing != null)
 
-  return <section className="panel mb-4 p-4 sm:p-5">
-    <h2 className="mb-3 font-bold">Global delivery pricing</h2>
+  return <section className="panel mb-4 p-4 sm:p-6">
+    <h2 className="mb-4 border-b border-line pb-3 text-base font-bold tracking-tight">Global delivery pricing</h2>
     <Form onSave={async (values) => {
       const globalDelivery = enabled ? {
         feePaise: Math.round(Number(values.get('deliveryFee')) * 100),

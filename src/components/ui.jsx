@@ -3,33 +3,33 @@ import { ChevronLeft, ChevronRight, Image, Inbox, Search, X } from 'lucide-react
 import toast from 'react-hot-toast'
 
 const buttonStyles = {
-  primary: 'bg-ink text-white hover:bg-neutral-700',
-  secondary: 'border border-line bg-white text-ink hover:bg-canvas',
+  primary: 'bg-ink text-white hover:bg-neutral-800',
+  secondary: 'border border-line bg-white text-ink hover:border-ink/30 hover:bg-neutral-50',
   danger: 'bg-red-700 text-white hover:bg-red-800',
   success: 'bg-green-700 text-white hover:bg-green-800',
   warning: 'border border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200',
-  ghost: 'border border-line text-muted hover:bg-canvas hover:text-ink',
+  ghost: 'border border-line text-muted hover:border-ink/25 hover:bg-neutral-50 hover:text-ink',
 }
 
 export function Button({ variant = 'secondary', className = '', type = 'button', children, ...props }) {
-  return <button type={type} className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
+  return <button type={type} className={`inline-flex min-h-9.5 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold shadow-[0_1px_2px_#09090b0a] transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
 }
 
 export function PageHeader({ title, description, action }) {
-  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6 sm:gap-4">
+  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line/70 pb-4 sm:mb-6 sm:gap-4 sm:pb-5">
     <div className="min-w-0">
-      <h1 className="text-2xl font-bold leading-tight tracking-[-0.045em] sm:text-[34px]">{title}</h1>
-      {description && <p className="mt-1.5 text-sm text-muted">{description}</p>}
+      <h1 className="text-2xl font-bold leading-tight tracking-[-0.03em] sm:text-[32px]">{title}</h1>
+      {description && <p className="mt-1 text-sm text-muted">{description}</p>}
     </div>
     {action && <div className="shrink-0">{action}</div>}
   </div>
 }
 
 export function PanelHeader({ title, subtitle, action }) {
-  return <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+  return <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
     <div>
       <h2 className="text-[15px] font-bold tracking-tight">{title}</h2>
-      {subtitle && <p className="mt-1 text-xs text-muted">{subtitle}</p>}
+      {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
     </div>
     {action}
   </div>
@@ -45,10 +45,10 @@ export function Badge({ children, dot = true }) {
   const matches = (statuses) => statuses.some((status) => status.toLowerCase() === label)
   const tone = matches(success) ? 'bg-[#eaf5ed] text-[#28603b]'
     : matches(warning) ? 'bg-[#fff4dd] text-[#80561e]'
-      : matches(attention) ? 'bg-accent-soft text-[#98451d]'
+      : matches(attention) ? 'bg-accent-soft text-[#c2410c]'
         : matches(danger) ? 'bg-[#fceceb] text-[#9d3029]'
-          : 'bg-[#f1f0ee] text-[#575550]'
-  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${tone}`}>
+          : 'bg-neutral-100 text-neutral-700'
+  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ring-current/15 ${tone}`}>
     {dot && <span className="size-1.5 rounded-full bg-current" />}{children}
   </span>
 }
@@ -71,7 +71,7 @@ export function Filter({ label, value, onChange, options }) {
 }
 
 export function Toolbar({ children }) {
-  return <div className="flex flex-col gap-2 border-b border-line p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">{children}</div>
+  return <div className="flex flex-col gap-2.5 border-b border-line bg-neutral-50/80 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">{children}</div>
 }
 
 export function Table({ rows, columns, pageSize = 8, empty = 'No matching records.', resetKey }) {
@@ -82,19 +82,22 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
   const start = Number.isFinite(pageSize) ? (current - 1) * pageSize : 0
   const visibleRows = rows.slice(start, start + pageSize)
 
-  if (!rows.length) return <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-sm text-muted"><Inbox size={24} />{empty}</div>
+  if (!rows.length) return <div className="flex flex-col items-center gap-2.5 px-4 py-14 text-center text-sm text-muted">
+    <span className="grid size-11 place-items-center rounded-full border border-line bg-neutral-50 text-accent"><Inbox size={20} /></span>
+    {empty}
+  </div>
 
   return <>
-    <div className="divide-y divide-line md:hidden">
-      {visibleRows.map((row) => <div key={row.id} className="space-y-2.5 p-3.5">
+    <div className="space-y-2.5 bg-neutral-50/80 p-3 md:hidden">
+      {visibleRows.map((row) => <div key={row.id} className="space-y-2.5 rounded-xl border border-line bg-white p-3.5 shadow-[0_1px_2px_#09090b06]">
         {columns.map((column) => {
           const content = column.render ? column.render(row) : row[column.key]
           const isActions = column.key === 'actions' || column.key === 'action'
-          return isActions ? <div key={column.key} className="flex flex-wrap items-center justify-end gap-2 border-t border-line/60 pt-2.5">
+          return isActions ? <div key={column.key} className="flex flex-wrap items-center justify-end gap-2 border-t border-line/70 pt-2.5">
             {content}
           </div> : <div key={column.key} className="flex items-start justify-between gap-3 text-sm">
-            <span className="shrink-0 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">{column.label}</span>
-            <div className="min-w-0 flex-1 text-right [overflow-wrap:anywhere]">{content}</div>
+            <span className="shrink-0 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-muted">{column.label}</span>
+            <div className="min-w-0 flex-1 text-right font-medium [overflow-wrap:anywhere] tabular-nums">{content}</div>
           </div>
         })}
       </div>)}
@@ -105,7 +108,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
           <th key={column.key} scope="col" className={`px-4 py-3 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
         )}</tr></thead>
         <tbody className="divide-y divide-line">{visibleRows.map((row) =>
-          <tr key={row.id} className="transition-colors hover:bg-canvas/70">
+          <tr key={row.id} className="transition-colors hover:bg-neutral-50">
             {columns.map((column) => <td key={column.key} className={`table-cell ${column.align === 'right' ? 'text-right' : ''}`}>
               {column.render ? column.render(row) : row[column.key]}
             </td>)}
@@ -113,7 +116,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
         )}</tbody>
       </table>
     </div>
-    {Number.isFinite(pageSize) && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted">
+    {Number.isFinite(pageSize) && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-neutral-50/80 px-4 py-3 text-xs font-medium text-muted tabular-nums">
       <span>{start + 1}–{Math.min(start + pageSize, rows.length)} of {rows.length}</span>
       <div className="flex items-center gap-2">
         <Button aria-label="Previous page" className="p-1.5" disabled={current === 1} onClick={() => setPage(current - 1)}><ChevronLeft size={15} /></Button>
@@ -132,10 +135,10 @@ export function Dialog({ title, onClose, children, wide = false }) {
     return () => { if (element.open) element.close() }
   }, [])
   return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
-    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-auto rounded-2xl border border-line bg-white text-ink shadow-xl backdrop:bg-black/35 sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 sm:px-5">
-      <h2 className="min-w-0 break-words text-base font-bold sm:text-lg">{title}</h2>
-      <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={19} /></Button>
+    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-auto rounded-2xl border border-line bg-white text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/40 backdrop:backdrop-blur-[2px] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white/95 px-4 py-3.5 backdrop-blur-sm sm:px-5">
+      <h2 className="min-w-0 break-words text-base font-bold tracking-tight sm:text-lg">{title}</h2>
+      <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={18} /></Button>
     </div>
     <div className="p-4 sm:p-5">{children}</div>
   </dialog>
@@ -206,7 +209,7 @@ export function Checkbox({ label, name, defaultChecked, value }) {
 
 export function ImageThumb({ src, alt = '', className = 'size-10' }) {
   const [failedSource, setFailedSource] = useState(null)
-  return <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-canvas text-muted ${className}`}>
+  return <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-neutral-50 text-muted ${className}`}>
     {src && failedSource !== src
       ? <img src={src} alt={alt} loading="lazy" onError={() => setFailedSource(src)} className="size-full object-cover" />
       : <Image size={17} aria-label="Image unavailable" />}
@@ -214,10 +217,10 @@ export function ImageThumb({ src, alt = '', className = 'size-10' }) {
 }
 
 export function Details({ entries }) {
-  return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-canvas p-3.5 sm:grid-cols-2 sm:p-4">
+  return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-neutral-50/80 p-3.5 sm:grid-cols-2 sm:p-4">
     {entries.map(([label, value]) => <div key={label} className="min-w-0">
-      <dt className="text-xs font-semibold text-muted">{label}</dt>
-      <dd className="mt-1 [overflow-wrap:anywhere] text-sm">{value || '—'}</dd>
+      <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">{label}</dt>
+      <dd className="mt-1 [overflow-wrap:anywhere] text-sm font-medium text-ink">{value || '—'}</dd>
     </div>)}
   </dl>
 }

@@ -66,7 +66,7 @@ export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint, 
       pin.on('dragend', () => onCenterChange(coordinate(pin.getLatLng().wrap())))
       pin.addTo(layers)
     } else L.circleMarker(position(center), {
-      radius: 7, color: '#fff', weight: 2, fillColor: '#191918', fillOpacity: 1, interactive: false,
+      radius: 7, color: '#fff', weight: 2, fillColor: '#09090b', fillOpacity: 1, interactive: false,
     }).addTo(layers)
     if (draft) {
       const path = draft.points.map(position)

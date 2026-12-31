@@ -2,15 +2,16 @@
 
 @theme {
   --font-sans: "Inter", "Segoe UI", Arial, sans-serif;
-  --color-ink: #191918;
-  --color-muted: #696864;
-  --color-line: #eae8e4;
-  --color-canvas: #faf9f7;
-  --color-accent: #ed712b;
-  --color-accent-soft: #fff0e5;
+  --color-ink: #09090b;
+  --color-muted: #52525b;
+  --color-line: #e4e4e7;
+  --color-canvas: #ffffff;
+  --color-accent: #f97316;
+  --color-accent-soft: #fff7ed;
 }
 
 @layer base {
+  html { scrollbar-width: thin; scrollbar-color: #d4d4d8 transparent; }
   body { @apply m-0 min-w-72 bg-canvas text-ink antialiased; }
   button, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -18,12 +19,12 @@
 }
 
 @layer components {
-  .panel { @apply rounded-2xl border border-line bg-white shadow-[0_2px_8px_#201a1406]; }
-  .control { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-canvas; }
-  .field-label { @apply mb-1.5 block text-sm font-semibold; }
-  .table-head { @apply bg-[#faf9f7] text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted; }
-  .table-cell { @apply px-3 py-3 text-sm sm:px-4 sm:py-3.5; }
-  .subtle-link { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-[#a34216]; }
+  .panel { @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_#09090b08,0_6px_16px_-4px_#09090b0a]; }
+  .control { @apply min-h-10 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-ink shadow-[0_1px_2px_#09090b06] transition-all placeholder:text-muted/80 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-neutral-50 disabled:text-muted; }
+  .field-label { @apply mb-1.5 block text-xs font-semibold tracking-[0.01em] text-ink; }
+  .table-head { @apply border-b border-line bg-neutral-50 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted; }
+  .table-cell { @apply px-3 py-3 text-sm tabular-nums sm:px-4 sm:py-3.5; }
+  .subtle-link { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors hover:text-[#ea580c]; }
 }
 
 @keyframes enter {

@@ -6,8 +6,10 @@ import CheckoutSettings from './CheckoutSettings'
 export default function SettingsPage() {
   return <>
     <PageHeader title="Application Settings" description="Manage your account, staff accounts and checkout." />
-    <AccountProfile />
-    <ProvisionAccount />
-    <CheckoutSettings />
+    <div className="space-y-4">
+      <AccountProfile />
+      <ProvisionAccount />
+      <CheckoutSettings />
+    </div>
   </>
 }
