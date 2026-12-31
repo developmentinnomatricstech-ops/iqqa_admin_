@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { recordHttpActivity } from '../features/history/historyStore'
 
 export const role = 'ADMIN'
 const authContext = { role, client: 'web' }
@@ -44,10 +45,23 @@ apiClient.interceptors.request.use((config) => {
   return config
 })
 
-apiClient.interceptors.response.use((response) => response, async (error) => {
+authClient.interceptors.response.use((response) => {
+  recordHttpActivity({ method: response.config?.method, url: response.config?.url, statusCode: response.status, ok: true })
+  return response
+}, (error) => {
+  recordHttpActivity({ method: error.config?.method, url: error.config?.url, statusCode: error.response?.status, ok: false, errorMessage: apiMessage(error) })
+  throw error
+})
+
+apiClient.interceptors.response.use((response) => {
+  recordHttpActivity({ method: response.config?.method, url: response.config?.url, statusCode: response.status, ok: true })
+  return response
+}, async (error) => {
   const request = error.config
   if (error.response?.status !== 401 || !request || request._retried) {
-    throw Object.assign(new Error(apiMessage(error)), { status: error.response?.status })
+    const message = apiMessage(error)
+    recordHttpActivity({ method: request?.method, url: request?.url, statusCode: error.response?.status, ok: false, errorMessage: message })
+    throw Object.assign(new Error(message), { status: error.response?.status })
   }
   request._retried = true
   const version = sessionVersion
@@ -58,7 +72,9 @@ apiClient.interceptors.response.use((response) => response, async (error) => {
       setAccessToken(null)
       window.dispatchEvent(new Event('iqqa-session-expired'))
     }
-    throw new Error(apiMessage(failure))
+    const message = apiMessage(failure)
+    recordHttpActivity({ method: request?.method, url: request?.url, statusCode: failure.response?.status, ok: false, errorMessage: message })
+    throw new Error(message)
   }
   if (version !== sessionVersion || !accessToken) throw new Error('Your session changed. Sign in again.')
   return apiClient(request)

@@ -17,6 +17,7 @@ import HomepagePage from './features/homepage/HomepagePage'
 import StoresPage from './features/stores/StoresPage'
 import DeliveryChargesPage from './features/delivery-charges/DeliveryChargesPage'
 import PaymentsPage from './features/payments/PaymentsPage'
+import HistoryPage from './features/history/HistoryPage'
 import SettingsPage from './features/settings/SettingsPage'
 import AdminLayout from './layouts/AdminLayout'
 import './index.css'
@@ -52,6 +53,7 @@ createRoot(document.getElementById('root')).render(
               <Route path="stores" element={<StoresPage />} />
               <Route path="delivery-charges" element={<DeliveryChargesPage />} />
               <Route path="payments" element={<PaymentsPage />} />
+              <Route path="history" element={<HistoryPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Route>

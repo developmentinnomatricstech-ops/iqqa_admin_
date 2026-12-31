@@ -3,12 +3,14 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Button } from '../../components/ui'
 import { setAccessToken } from '../../services/apiClient'
+import { setHistoryActor } from '../history/historyStore'
 import { getProfile, login, logout, readSession, saveProfile } from './auth.service'
 
 const AuthContext = createContext(null)
 
 function applySession(value) {
   setAccessToken(value?.accessToken)
+  setHistoryActor(value?.user)
   return value ? { user: value.user } : null
 }
 
@@ -50,6 +52,7 @@ export function AuthProvider({ children }) {
     loadProfile: getProfile,
     updateProfile: async (values) => {
       const user = await saveProfile(values)
+      setHistoryActor(user)
       setSession((current) => current?.user.id === user.id ? { user } : current)
       return user
     },
