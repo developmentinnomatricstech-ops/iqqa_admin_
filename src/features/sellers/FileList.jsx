@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Button, InlineLoader } from '../../components/ui'
 
 export const fileNames = {
-  LOGO: 'Store logo', STORE_PHOTO: 'Store photograph', GST_CERTIFICATE: 'GST certificate',
-  PAN_CARD: 'PAN card', MASKED_AADHAAR: 'Masked Aadhaar', ALTERNATIVE_ID: 'Alternative identity document',
+  STORE_PHOTO: 'Store photograph', GST_CERTIFICATE: 'GST certificate',
+  PAN_CARD: 'PAN card', MASKED_AADHAAR: 'Masked Aadhaar',
 }
-export const isStoreImage = (type) => type === 'LOGO' || type === 'STORE_PHOTO'
+export const isStoreImage = (type) => type === 'STORE_PHOTO'
 
 export default function FileList({ files, onPreview, onUpload, required = [], onBusy = () => {} }) {
   const [error, setError] = useState('')
@@ -20,7 +20,8 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
     catch (failure) { setError(failure.message) }
     finally { setBusy(''); onBusy(false) }
   }
-  const types = onUpload ? Object.keys(fileNames) : files.map(({ purpose }) => purpose)
+  const types = (onUpload ? Object.keys(fileNames) : files.map(({ purpose }) => purpose))
+    .filter((purpose) => purpose in fileNames)
   if (!types.length) return <p className="text-sm text-muted">No files uploaded.</p>
 
   return <div className="space-y-3">
