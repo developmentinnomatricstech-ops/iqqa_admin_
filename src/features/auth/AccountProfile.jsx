@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { UserCog } from 'lucide-react'
 import { Button, Field, Form, FormSkeleton } from '../../components/ui'
 import { useAuth } from './AuthContext'
 
@@ -15,7 +16,7 @@ export default function AccountProfile() {
     return () => { active = false }
   }, [loadProfile, attempt])
 
-  return <section className="panel max-w-3xl p-4 sm:p-6">
+  return <section className="panel p-5 sm:p-6">
     {error ? <>
       <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-400">{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry profile</Button>
@@ -23,10 +24,15 @@ export default function AccountProfile() {
       <Form onSave={(values) => auth.updateProfile({
         name: values.get('name').trim(), email: values.get('email').trim(), phone: values.get('phone').trim() || null,
       })}>
-        <h2 className="border-b border-line pb-3 text-base font-bold tracking-tight sm:col-span-2">Account details</h2>
+        <div className="flex items-center gap-3 border-b border-line pb-4 sm:col-span-2">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent ring-1 ring-accent/20">
+            <UserCog size={18} aria-hidden="true" />
+          </span>
+          <h2 className="text-base font-bold tracking-tight text-ink">Account details</h2>
+        </div>
         <Field label="Display name" name="name" required maxLength={100} defaultValue={profile.name} />
         <Field label="Account email" name="email" type="email" required maxLength={254} defaultValue={profile.email || ''} />
-        <Field label="Account phone" name="phone" type="tel" maxLength={24} defaultValue={profile.phone || ''} />
+        <Field full label="Account phone" name="phone" type="tel" maxLength={24} defaultValue={profile.phone || ''} />
       </Form>}
   </section>
 }

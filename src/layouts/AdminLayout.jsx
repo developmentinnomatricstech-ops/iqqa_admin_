@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Button } from '../components/ui'
+import { Button, ConfirmDialog } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
 import { ThemeToggle } from '../services/ThemeContext'
 import { navigation } from './navigation'
@@ -46,6 +46,7 @@ function Sidebar({ collapsed = false, onNavigate }) {
 export default function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [confirmLogout, setConfirmLogout] = useState(false)
   const { session, signOut } = useAuth()
   const { pathname } = useLocation()
   const page = navigation.flatMap((group) => group.items).find((item) => item.path === pathname)
@@ -75,10 +76,18 @@ export default function AdminLayout() {
             <div className="grid size-8 place-items-center rounded-full bg-[#09090b] text-xs font-extrabold tracking-tight text-[#f97316] dark:bg-surface-3 dark:text-accent dark:ring-1 dark:ring-accent/40">IA</div>
             <div className="hidden leading-tight sm:block"><p className="text-xs font-bold tracking-tight text-ink">{session.user.name}</p><p className="text-[11px] font-medium text-muted">Administrator</p></div>
           </div>
-          <Button variant="ghost" aria-label="Log out" title="Log out" className="p-2" onClick={signOut}><LogOut size={17} /></Button>
+          <Button variant="ghost" aria-label="Log out" title="Log out" className="p-2" onClick={() => setConfirmLogout(true)}><LogOut size={17} /></Button>
         </div>
       </header>
       <main key={pathname} className="enter mx-auto max-w-[1550px] px-3 py-4 sm:px-6 sm:py-6"><Outlet /></main>
     </div>
+    {confirmLogout && <ConfirmDialog
+      title="Log out?"
+      message="Are you sure you want to log out of your admin session?"
+      action="Okay"
+      variant="primary"
+      onClose={() => setConfirmLogout(false)}
+      onConfirm={signOut}
+    />}
   </div>
 }

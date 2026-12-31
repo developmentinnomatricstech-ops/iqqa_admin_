@@ -1,5 +1,5 @@
 import {
-  Banknote, Boxes, ChartNoAxesColumnIncreasing, History, House, LayoutGrid, MapPinned, Store, ClipboardCheck,
+  Banknote, Boxes, ChartNoAxesColumnIncreasing, History, Image as BannerIcon, LayoutGrid, MapPinned, Store, ClipboardCheck,
   Package, Settings, ShoppingBag, Tag, Truck, Users,
 } from 'lucide-react'
 
@@ -17,8 +17,8 @@ export const navigation = [
     { path: '/customers', name: 'Customers', icon: Users },
   ] },
   { title: 'Storefront', items: [
-    { path: '/offers', name: 'Offers & Coupons', icon: Tag },
-    { path: '/homepage', name: 'Homepage', icon: House },
+    { path: '/offers', name: 'Coupons', icon: Tag },
+    { path: '/homepage', name: 'Banner', icon: BannerIcon },
     { path: '/stores', name: 'Stores', icon: Store },
     { path: '/delivery-charges', name: 'Delivery Charges', icon: MapPinned },
   ] },

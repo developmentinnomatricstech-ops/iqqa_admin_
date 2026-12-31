@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { Button, Checkbox, Dialog, Field, Form, PageHeader, SearchBox, Toolbar } from '../../components/ui'
-import { change, create, image, read, remove, update } from '../catalog/api'
+import { Badge, Button, Checkbox, Dialog, Field, Form, ImageThumb, PageHeader, SearchBox, TableSkeleton, Toolbar } from '../../components/ui'
+import { matches } from '../../services/format'
+import { change, create, image, inr, ist, remove, update } from '../catalog/api'
 import ImageUpload from '../catalog/ImageUpload'
+import { fetchEntryProducts, fetchTaxonomy } from './categories.service'
 import CategoryTree, { childLevel, levels, makeTree, searchTree } from './CategoryTree'
 
 const pathFor = ({ kind, id }) => `taxonomy/${kind}${id ? '/' + id : ''}`
@@ -19,15 +22,16 @@ export default function CategoriesPage() {
   const [editor, setEditor] = useState(null)
   const [media, setMedia] = useState(null)
   const [deleting, setDeleting] = useState(null)
+  const [productsTarget, setProductsTarget] = useState(null)
 
   function load() {
     setError('')
-    return read('taxonomy').then(setData).catch((failure) => setError(failure.message))
+    return fetchTaxonomy().then(setData).catch((failure) => setError(failure.message))
   }
 
   useEffect(() => {
     let active = true
-    read('taxonomy').then((result) => {
+    fetchTaxonomy().then((result) => {
       if (!active) return
       setData(result)
       setExpanded(new Set(result.groups.map(({ id }) => id)))
@@ -115,7 +119,7 @@ export default function CategoriesPage() {
         {rows.length === 0 ? <p className="py-5 text-center text-sm text-muted">{searching ? 'No matching categories.' : 'Add a group to start your category tree.'}</p> : <>
           <p className="text-xs text-muted">{searching ? 'Clear search to reorder entries.' : 'Drag entries or use the arrow buttons to reorder within the same parent.'}</p>
           <CategoryTree rows={rows} expanded={expanded} onExpand={toggleBranch} onAdd={add} onEdit={setEditor}
-            onMedia={setMedia} onDelete={setDeleting} onMove={move} busy={busy} searching={Boolean(searching)}
+            onMedia={setMedia} onDelete={setDeleting} onMove={move} onViewProducts={setProductsTarget} busy={busy} searching={Boolean(searching)}
             onToggle={(row) => run(() => update(pathFor(row), formValues({ ...row, active: !row.active })), row.active ? 'Entry deactivated' : 'Entry activated')} />
         </>}
       </div>}
@@ -152,5 +156,94 @@ export default function CategoriesPage() {
         await load()
       }} />
     </Dialog>}
+    {productsTarget && <CategoryProductsDialog entry={productsTarget} taxonomy={data} onChanged={load} onClose={() => setProductsTarget(null)} />}
   </>
+}
+
+function CategoryProductsDialog({ entry, taxonomy, onChanged, onClose }) {
+  const [products, setProducts] = useState(null)
+  const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [deletingProduct, setDeletingProduct] = useState(null)
+  const latestTaxonomy = useRef(taxonomy)
+  latestTaxonomy.current = taxonomy
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setProducts(null)
+    setError('')
+    setDeletingProduct(null)
+    fetchEntryProducts(entry, latestTaxonomy.current, controller.signal)
+      .then((items) => { if (!controller.signal.aborted) setProducts(items) })
+      .catch((failure) => { if (!controller.signal.aborted) setError(failure.message) })
+    return () => controller.abort()
+  }, [entry, attempt])
+
+  const filtered = useMemo(() => (products || []).filter((item) =>
+    matches(query, item.name, item.brand, item.sellerName, item.categoryName, item.subcategoryName, item.status),
+  ), [products, query])
+
+  const count = products ? products.length : (entry.productCount ?? 0)
+
+  return <Dialog title={`${entry.name} · Products`} onClose={onClose} wide>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-xs font-medium text-muted">
+        <span>
+          {levels[entry.kind]} · {count} {count === 1 ? 'product' : 'products'}
+        </span>
+        <Link to="/products" className="subtle-link text-xs" onClick={onClose}>Open Products page</Link>
+      </div>
+
+      {deletingProduct ? <Form onClose={() => setDeletingProduct(null)} submitVariant="danger" label="Delete product" success="Product deleted"
+        onSave={async () => {
+          await remove('products/' + deletingProduct.id)
+          setProducts((current) => (current || []).filter((item) => item.id !== deletingProduct.id))
+          setDeletingProduct(null)
+          await onChanged()
+        }}>
+        <p className="rounded-xl border border-line bg-surface-2 p-4 text-sm font-medium text-ink sm:col-span-2">
+          Delete {deletingProduct.name} from both panels and the customer catalog? Historical records are retained.
+        </p>
+      </Form> : error ? <div className="space-y-3 rounded-xl border border-line p-4">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>
+        <Button size="sm" onClick={() => setAttempt((v) => v + 1)}>Retry</Button>
+      </div> : !products ? <div className="overflow-hidden rounded-xl border border-line">
+        <TableSkeleton columns={4} rows={4} label="Loading products…" />
+      </div> : <>
+        {products.length > 0 && <SearchBox value={query} onChange={setQuery} placeholder="Search products in this category…" className="w-full" />}
+        {filtered.length === 0 ? <p className="rounded-xl border border-line bg-surface-2 px-4 py-8 text-center text-sm text-muted">
+          {products.length === 0 ? `No products found in ${entry.name}.` : 'No matching products.'}
+        </p> : <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          {filtered.map((product) => <li key={product.id} className="flex flex-wrap items-start justify-between gap-3 p-3.5 transition-colors hover:bg-surface-2">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <ImageThumb src={product.images?.[0]?.url} alt={product.name} className="size-12 rounded-xl" />
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="break-words text-sm font-bold text-ink">{product.name}</strong>
+                  {product.brand && <span className="text-xs font-medium text-muted">· {product.brand}</span>}
+                </div>
+                <p className="text-xs text-muted">
+                  {[product.sellerName, product.categoryName, product.subcategoryName].filter(Boolean).join(' · ')}
+                </p>
+                {Array.isArray(product.variants) && product.variants.length > 0 && <p className="text-xs text-muted tabular-nums">
+                  {product.variants.map((v) => `${v.label}${v.unit ? ` (${v.unit})` : ''}: ${inr(v.pricePaise)}`).join(' · ')}
+                </p>}
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                <Badge>{product.status}</Badge>
+                <Badge>{product.available ? 'Available' : 'Unavailable'}</Badge>
+                <Button size="sm" variant="danger" onClick={() => setDeletingProduct(product)}>
+                  <Trash2 size={14} aria-hidden="true" /> Delete
+                </Button>
+              </div>
+              {product.updatedAt && <span className="text-[11px] text-muted tabular-nums">{ist(product.updatedAt)}</span>}
+            </div>
+          </li>)}
+        </ul>}
+      </>}
+    </div>
+  </Dialog>
 }

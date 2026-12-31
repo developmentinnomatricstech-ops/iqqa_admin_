@@ -35,7 +35,7 @@ export function searchTree(rows, query) {
   })
 }
 
-export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, onMedia, onToggle, onDelete, onMove, busy, searching }) {
+export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, onMedia, onToggle, onDelete, onMove, onViewProducts, busy, searching }) {
   const [dragged, setDragged] = useState(null)
   const [targetId, setTargetId] = useState(null)
   function clearDrag() {
@@ -93,7 +93,15 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
                   <span className="break-words text-sm font-bold tracking-[-0.01em] text-ink">{row.name}</span>
                   <Badge>{row.active ? 'Active' : 'Inactive'}</Badge>
                 </div>
-                <div className="mt-0.5 text-xs font-medium text-muted tabular-nums">{label} · {count == null ? 'Product count unavailable' : `${count} ${count === 1 ? 'product' : 'products'}`}</div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1 text-xs font-medium text-muted tabular-nums">
+                  <span>{label} ·</span>
+                  {count == null
+                    ? <span>Product count unavailable</span>
+                    : <button type="button" onClick={() => onViewProducts(row)}
+                        className="rounded-md px-1.5 py-0.5 font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:bg-accent-soft hover:text-[#ea580c] hover:decoration-accent dark:hover:bg-surface-3 dark:hover:text-accent">
+                        {count} {count === 1 ? 'product' : 'products'}
+                      </button>}
+                </div>
               </div>
             </div>
             <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
