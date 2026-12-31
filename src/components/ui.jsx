@@ -3,12 +3,12 @@ import { ChevronLeft, ChevronRight, Image, Inbox, Search, X } from 'lucide-react
 import toast from 'react-hot-toast'
 
 const buttonStyles = {
-  primary: 'bg-[#09090b] text-white hover:bg-neutral-800 dark:bg-accent dark:text-neutral-950 dark:hover:bg-orange-400',
-  secondary: 'border border-line bg-surface text-ink hover:border-ink/30 hover:bg-surface-2',
-  danger: 'bg-red-700 text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-500',
-  success: 'bg-green-700 text-white hover:bg-green-800 dark:bg-green-600 dark:hover:bg-green-500',
-  warning: 'border border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200 dark:border-amber-800/70 dark:bg-amber-950/70 dark:text-amber-200 dark:hover:bg-amber-900/70',
-  ghost: 'border border-line text-muted hover:border-ink/25 hover:bg-surface-2 hover:text-ink',
+  primary: 'bg-[#09090b] text-white hover:bg-neutral-800 dark:bg-[#c2410c] dark:text-[#f5f5f5] dark:hover:bg-[#ea580c]',
+  secondary: 'border border-line bg-surface text-ink hover:border-ink/30 hover:bg-surface-2 dark:text-[#f5f5f5]',
+  danger: 'bg-red-700 text-white hover:bg-red-800 dark:bg-red-700 dark:text-[#f5f5f5] dark:hover:bg-red-600',
+  success: 'bg-green-700 text-white hover:bg-green-800 dark:bg-green-700 dark:text-[#f5f5f5] dark:hover:bg-green-600',
+  warning: 'border border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200 dark:border-amber-600/60 dark:bg-amber-900/60 dark:text-[#f5f5f5] dark:hover:bg-amber-800/70',
+  ghost: 'border border-line text-muted hover:border-ink/25 hover:bg-surface-2 hover:text-ink dark:text-[#f5f5f5]',
 }
 
 export function Button({ variant = 'secondary', className = '', type = 'button', children, ...props }) {
@@ -43,13 +43,18 @@ const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended']
 export function Badge({ children, dot = true }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
   const matches = (statuses) => statuses.some((status) => status.toLowerCase() === label)
-  const tone = matches(success) ? 'bg-[#eaf5ed] text-[#28603b] dark:bg-emerald-950/70 dark:text-emerald-300'
-    : matches(warning) ? 'bg-[#fff4dd] text-[#80561e] dark:bg-amber-950/70 dark:text-amber-300'
-      : matches(attention) ? 'bg-accent-soft text-[#c2410c] dark:text-orange-300'
-        : matches(danger) ? 'bg-[#fceceb] text-[#9d3029] dark:bg-red-950/70 dark:text-red-300'
-          : 'bg-surface-3 text-muted'
+  const tone = matches(success) ? 'bg-[#eaf5ed] text-[#28603b] dark:bg-emerald-950/80 dark:text-[#f5f5f5] dark:ring-emerald-500/40'
+    : matches(warning) ? 'bg-[#fff4dd] text-[#80561e] dark:bg-amber-950/80 dark:text-[#f5f5f5] dark:ring-amber-500/40'
+      : matches(attention) ? 'bg-accent-soft text-[#c2410c] dark:text-[#f5f5f5] dark:ring-accent/50'
+        : matches(danger) ? 'bg-[#fceceb] text-[#9d3029] dark:bg-red-950/80 dark:text-[#f5f5f5] dark:ring-red-500/40'
+          : 'bg-surface-3 text-muted dark:text-[#f5f5f5]'
+  const dotTone = matches(success) ? 'dark:bg-emerald-400'
+    : matches(warning) ? 'dark:bg-amber-400'
+      : matches(attention) ? 'dark:bg-accent'
+        : matches(danger) ? 'dark:bg-red-400'
+          : ''
   return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.01em] ring-1 ring-inset ring-current/15 ${tone}`}>
-    {dot && <span className="size-1.5 rounded-full bg-current" />}{children}
+    {dot && <span className={`size-1.5 rounded-full bg-current ${dotTone}`} />}{children}
   </span>
 }
 

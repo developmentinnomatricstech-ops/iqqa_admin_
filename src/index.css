@@ -16,8 +16,8 @@
 
 .dark {
   color-scheme: dark;
-  --color-ink: #fafafa;
-  --color-muted: #a1a1aa;
+  --color-ink: #f5f5f5;
+  --color-muted: #e4e4e7;
   --color-line: #27272a;
   --color-canvas: #09090b;
   --color-surface: #111114;
@@ -47,6 +47,7 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   h1, h2, h3, h4 { @apply tracking-tight text-ink; }
+  option { background-color: var(--color-surface); color: var(--color-ink); }
   button, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
@@ -54,11 +55,11 @@
 
 @layer components {
   .panel { @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_#09090b08,0_6px_18px_-4px_#09090b0a] dark:shadow-[0_1px_2px_#00000060,0_8px_24px_-4px_#00000080]; }
-  .control { @apply min-h-10 w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-[13.5px] font-medium text-ink shadow-[0_1px_2px_#09090b06] transition-all placeholder:font-normal placeholder:text-muted/75 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-surface-2 disabled:text-muted dark:shadow-none; }
+  .control { @apply min-h-10 w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-[13.5px] font-medium text-ink shadow-[0_1px_2px_#09090b06] transition-all placeholder:font-normal placeholder:text-muted/75 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-surface-2 disabled:text-muted dark:shadow-none dark:placeholder:text-[#f5f5f5]/60; }
   .field-label { @apply mb-1.5 block text-[12.5px] font-semibold tracking-[-0.005em] text-ink; }
-  .table-head { @apply border-b border-line bg-surface-2 text-left text-[11px] font-bold uppercase tracking-[0.09em] text-muted; }
-  .table-cell { @apply px-3 py-3 text-[13.5px] leading-snug text-ink/90 tabular-nums sm:px-4 sm:py-3.5; }
-  .subtle-link { @apply inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-[#ea580c] hover:decoration-accent dark:hover:text-accent; }
+  .table-head { @apply border-b border-line bg-surface-2 text-left text-[11px] font-bold uppercase tracking-[0.09em] text-muted dark:text-[#f5f5f5]/85; }
+  .table-cell { @apply px-3 py-3 text-[13.5px] leading-snug text-ink/90 tabular-nums dark:text-[#f5f5f5] sm:px-4 sm:py-3.5; }
+  .subtle-link { @apply inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-[#ea580c] hover:decoration-accent dark:text-[#f5f5f5] dark:hover:text-accent; }
 }
 
 @keyframes enter {

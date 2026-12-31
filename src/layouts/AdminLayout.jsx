@@ -21,11 +21,11 @@ function Sidebar({ collapsed = false, onNavigate }) {
     <nav aria-label="Main" className={`flex-1 overflow-y-auto py-4 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
       {navigation.map((group) => <div key={group.title} className="mb-5 last:mb-0">
         {collapsed ? <div className="mx-2 mb-2.5 border-t border-line" /> : <div className="mb-2 flex items-center gap-2 px-2.5">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted/80">{group.title}</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted/80 dark:text-[#f5f5f5]/75">{group.title}</p>
           <span className="h-px flex-1 bg-line/80" aria-hidden="true" />
         </div>}
         {group.items.map(({ path, name, icon: Icon }) => <NavLink key={path} to={path} end onClick={onNavigate} title={collapsed ? name : undefined}
-          className={({ isActive }) => `group relative mb-1 flex min-h-10 items-center gap-3 rounded-xl text-[13px] tracking-[-0.005em] transition-all ${collapsed ? 'justify-center px-0' : 'px-3'} ${isActive ? 'bg-[#09090b] font-semibold text-white shadow-[0_4px_12px_-4px_#09090b45] dark:bg-surface-3 dark:text-ink dark:ring-1 dark:ring-accent/35 dark:shadow-none' : 'font-medium text-muted hover:bg-surface-3/80 hover:text-ink'}`}>
+          className={({ isActive }) => `group relative mb-1 flex min-h-10 items-center gap-3 rounded-xl text-[13px] tracking-[-0.005em] transition-all ${collapsed ? 'justify-center px-0' : 'px-3'} ${isActive ? 'bg-[#09090b] font-semibold text-white shadow-[0_4px_12px_-4px_#09090b45] dark:bg-surface-3 dark:text-[#f5f5f5] dark:ring-1 dark:ring-accent/35 dark:shadow-none' : 'font-medium text-muted hover:bg-surface-3/80 hover:text-ink dark:text-[#f5f5f5]/90 dark:hover:text-[#f5f5f5]'}`}>
           {({ isActive }) => <>
             {isActive && !collapsed && <span className="absolute left-1 h-4 w-1 rounded-full bg-accent" aria-hidden="true" />}
             <Icon size={17} strokeWidth={isActive ? 2.1 : 1.8} aria-hidden="true" className={`shrink-0 transition-colors ${isActive ? 'text-accent' : 'text-muted group-hover:text-accent'}`} />
