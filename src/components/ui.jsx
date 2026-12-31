@@ -12,14 +12,14 @@ const buttonStyles = {
 }
 
 export function Button({ variant = 'secondary', className = '', type = 'button', children, ...props }) {
-  return <button type={type} className={`inline-flex min-h-9.5 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold shadow-[0_1px_2px_#09090b0a] transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
+  return <button type={type} className={`inline-flex min-h-9.5 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold tracking-[-0.005em] shadow-[0_1px_2px_#09090b0a] transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
 }
 
 export function PageHeader({ title, description, action }) {
-  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line/70 pb-4 sm:mb-6 sm:gap-4 sm:pb-5">
+  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line/80 pb-4 sm:mb-6 sm:gap-4 sm:pb-5">
     <div className="min-w-0">
-      <h1 className="text-2xl font-bold leading-tight tracking-[-0.03em] sm:text-[32px]">{title}</h1>
-      {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+      <h1 className="text-[26px] font-extrabold leading-[1.15] tracking-[-0.035em] text-ink sm:text-[32px]">{title}</h1>
+      {description && <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-muted sm:text-sm">{description}</p>}
     </div>
     {action && <div className="shrink-0">{action}</div>}
   </div>
@@ -28,8 +28,8 @@ export function PageHeader({ title, description, action }) {
 export function PanelHeader({ title, subtitle, action }) {
   return <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
     <div>
-      <h2 className="text-[15px] font-bold tracking-tight">{title}</h2>
-      {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+      <h2 className="text-[15px] font-bold tracking-[-0.015em] text-ink">{title}</h2>
+      {subtitle && <p className="mt-0.5 text-xs leading-relaxed text-muted">{subtitle}</p>}
     </div>
     {action}
   </div>
@@ -48,7 +48,7 @@ export function Badge({ children, dot = true }) {
       : matches(attention) ? 'bg-accent-soft text-[#c2410c]'
         : matches(danger) ? 'bg-[#fceceb] text-[#9d3029]'
           : 'bg-neutral-100 text-neutral-700'
-  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ring-current/15 ${tone}`}>
+  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.01em] ring-1 ring-inset ring-current/15 ${tone}`}>
     {dot && <span className="size-1.5 rounded-full bg-current" />}{children}
   </span>
 }
@@ -137,7 +137,7 @@ export function Dialog({ title, onClose, children, wide = false }) {
   return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
     className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-auto rounded-2xl border border-line bg-white text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/40 backdrop:backdrop-blur-[2px] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
     <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white/95 px-4 py-3.5 backdrop-blur-sm sm:px-5">
-      <h2 className="min-w-0 break-words text-base font-bold tracking-tight sm:text-lg">{title}</h2>
+      <h2 className="min-w-0 break-words text-base font-bold tracking-[-0.02em] text-ink sm:text-lg">{title}</h2>
       <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={18} /></Button>
     </div>
     <div className="p-4 sm:p-5">{children}</div>
@@ -219,8 +219,8 @@ export function ImageThumb({ src, alt = '', className = 'size-10' }) {
 export function Details({ entries }) {
   return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-neutral-50/80 p-3.5 sm:grid-cols-2 sm:p-4">
     {entries.map(([label, value]) => <div key={label} className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">{label}</dt>
-      <dd className="mt-1 [overflow-wrap:anywhere] text-sm font-medium text-ink">{value || '—'}</dd>
+      <dt className="text-[11px] font-bold uppercase tracking-[0.07em] text-muted">{label}</dt>
+      <dd className="mt-1 [overflow-wrap:anywhere] text-[13.5px] font-medium leading-relaxed text-ink">{value || '—'}</dd>
     </div>)}
   </dl>
 }

@@ -25,7 +25,7 @@ export default function OrdersPage() {
     {failure && <p role="alert" className="mb-3 text-red-700">{failure}</p>}
     {selected && <Link className="subtle-link mb-3" to="/orders">View all orders</Link>}
     <section className="panel overflow-hidden"><Table rows={selected ? rows.filter((order) => order.id === selected) : rows} empty={loading ? 'Loading orders…' : 'No orders found.'} columns={[
-      { key: 'id', label: 'Order', render: (row) => row.orderNumber ? `Order #${row.orderNumber}` : 'Order' },
+      { key: 'id', label: 'Order', render: (row) => <span className="font-semibold text-ink">{row.orderNumber ? `Order #${row.orderNumber}` : 'Order'}</span> },
       { key: 'status', label: 'Status', render: (row) => <Badge>{row.status.replaceAll('_', ' ')}</Badge> },
       { key: 'stores', label: 'Store orders', render: (row) => <details className="text-left">
         <summary className="cursor-pointer md:text-left">{row.stores.length} stores</summary>
@@ -37,8 +37,8 @@ export default function OrdersPage() {
         </div>)}
       </details> },
       { key: 'totalPaise', label: 'Total', render: (row) => <div>
-        {money(row.totalPaise / 100)}
-        <div className="text-xs text-muted">{['COLLECTED', 'CAPTURED'].includes(row.paymentStatus) ? 'Total Paid' : 'Total Payable'}</div>
+        <span className="font-semibold text-ink">{money(row.totalPaise / 100)}</span>
+        <div className="text-xs font-medium text-muted">{['COLLECTED', 'CAPTURED'].includes(row.paymentStatus) ? 'Total Paid' : 'Total Payable'}</div>
       </div> },
       { key: 'paymentStatus', label: 'Payment', render: (row) => <div>
         {row.paymentMethod === 'RAZORPAY' ? 'Online payment' : 'Cash on delivery'} <Badge>{row.paymentStatus}</Badge>

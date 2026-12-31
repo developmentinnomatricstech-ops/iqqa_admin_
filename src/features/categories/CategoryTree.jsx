@@ -90,10 +90,10 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="break-words text-sm font-bold">{row.name}</span>
+                  <span className="break-words text-sm font-bold tracking-[-0.01em] text-ink">{row.name}</span>
                   <Badge>{row.active ? 'Active' : 'Inactive'}</Badge>
                 </div>
-                <div className="text-xs text-muted">{label} · {count == null ? 'Product count unavailable' : `${count} ${count === 1 ? 'product' : 'products'}`}</div>
+                <div className="mt-0.5 text-xs font-medium text-muted tabular-nums">{label} · {count == null ? 'Product count unavailable' : `${count} ${count === 1 ? 'product' : 'products'}`}</div>
               </div>
             </div>
             <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">

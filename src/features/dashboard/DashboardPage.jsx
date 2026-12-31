@@ -32,11 +32,11 @@ export default function DashboardPage() {
           <div>
             <span className="mb-3 block h-1 w-7 rounded-full bg-accent transition-all group-hover:w-11" aria-hidden="true" />
             <div className="flex items-start justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
               <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 text-accent/80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
             </div>
           </div>
-          <strong className="mt-3 block text-3xl font-bold tracking-tight tabular-nums text-ink">{data[field]}</strong>
+          <strong className="mt-3.5 block text-[32px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink">{data[field]}</strong>
         </Link>)}
       </div>}
   </>

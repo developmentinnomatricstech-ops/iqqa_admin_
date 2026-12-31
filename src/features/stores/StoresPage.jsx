@@ -10,7 +10,7 @@ export default function StoresPage() {
   return <>
     <PageHeader title="Stores" description="Manage seller store details, hours and delivery coverage." />
     <RemoteTable path="stores" version={version} columns={[
-      { key: 'name', label: 'Store', render: (row) => <strong>{row.store.name}</strong> },
+      { key: 'name', label: 'Store', render: (row) => <strong className="font-semibold text-ink">{row.store.name}</strong> },
       { key: 'sellerName', label: 'Seller' },
       { key: 'city', label: 'City', render: (row) => row.store.address.city },
       { key: 'pin', label: 'PIN code', render: (row) => row.store.address.pinCode },

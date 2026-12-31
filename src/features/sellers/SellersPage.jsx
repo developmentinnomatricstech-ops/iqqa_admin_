@@ -53,7 +53,7 @@ export default function SellersPage({ applications = false }) {
         error ? <div className="p-5"><p role="alert" className="mb-3 text-sm text-red-700">{error}</p><Button onClick={reload}>Try again</Button></div> :
         <>
           <Table rows={result?.data || []} pageSize={Infinity} empty="No sellers match this search." columns={[
-            { key: 'name', label: 'Seller', render: (item) => <strong>{item.name}</strong> },
+            { key: 'name', label: 'Seller', render: (item) => <strong className="font-semibold text-ink">{item.name}</strong> },
             { key: 'storeName', label: 'Store', render: (item) => item.storeName || 'Not submitted' },
             { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' },
             { key: 'status', label: 'Status', render: (item) => <div className="flex flex-wrap gap-1">

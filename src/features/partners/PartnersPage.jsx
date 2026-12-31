@@ -39,7 +39,7 @@ export default function PartnersPage({ applications = false }) {
           options={['SUBMITTED','PENDING','APPROVED','REJECTED','ACTIVE','INACTIVE','SUSPENDED']} />
       </Toolbar>
       <Table rows={rows ?? []} pageSize={20} empty={rows || error ? 'No matching applications.' : 'Loading applications…'} columns={[
-        { key: 'name', label: 'Partner', render: (row) => <div><strong>{row.name}</strong><p className="text-muted">{row.email || row.phone}</p></div> },
+        { key: 'name', label: 'Partner', render: (row) => <div><strong className="font-semibold text-ink">{row.name}</strong><p className="text-xs text-muted">{row.email || row.phone}</p></div> },
         { key: 'approvalStatus', label: 'Application', render: (row) => <Badge>
           {row.approvalStatus === 'PENDING' && !row.submittedAt ? 'Draft' : row.approvalStatus}
         </Badge> },

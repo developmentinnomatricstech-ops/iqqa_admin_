@@ -11,7 +11,7 @@ export default function ProductsPage() {
   return <>
     <PageHeader title="Products" description="Review seller products and control customer visibility." />
     <RemoteTable path="products" version={version} filters={['PENDING','APPROVED','REJECTED','INACTIVE']} columns={[
-      { key: 'name', label: 'Product' }, { key: 'sellerName', label: 'Seller' }, { key: 'categoryName', label: 'Category' },
+      { key: 'name', label: 'Product', render: (row) => <strong className="font-semibold text-ink">{row.name}</strong> }, { key: 'sellerName', label: 'Seller' }, { key: 'categoryName', label: 'Category' },
       { key: 'status', label: 'Approval', render: (row) => <Badge>{row.status}</Badge> },
       { key: 'updatedAt', label: 'Updated (IST)', render: (row) => ist(row.updatedAt) },
       { key: 'actions', label: 'Actions', render: (row) => <div className="flex flex-wrap gap-2">
