@@ -1,74 +1,53 @@
 import { apiClient } from '../../services/apiClient'
 
-const STORAGE_KEY = 'iqqa-admin-banners-v1'
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
-function readLocalBanners() {
+function isValidHttpsUrl(value) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed : []
+    return new URL(value).protocol === 'https:'
   } catch {
-    return []
+    return false
   }
 }
 
-function writeLocalBanners(banners) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(banners))
-  } catch {
-    throw new Error('Browser storage is full or unavailable. Try a smaller banner image.')
-  }
+function isSupportedBase64Image(value) {
+  const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/i.exec(value)
+  if (!match) return false
+  const padding = match[2].endsWith('==') ? 2 : match[2].endsWith('=') ? 1 : 0
+  const bytes = Math.floor((match[2].length * 3) / 4) - padding
+  return bytes <= MAX_IMAGE_BYTES
 }
 
 export async function listBanners() {
-  try {
-    const response = await apiClient.get('/admin/banners')
-    const data = response.data?.data
-    return { items: Array.isArray(data) ? data : [], mode: 'remote' }
-  } catch (error) {
-    if (error.status === 404) {
-      return { items: readLocalBanners(), mode: 'local' }
-    }
-    throw error
-  }
+  const response = await apiClient.get('/admin/banners')
+  const data = response.data?.data
+  return Array.isArray(data) ? data : []
 }
 
-export async function saveBanner(banner, mode = 'local') {
-  if (!banner.name?.trim() || !banner.imageUrl) {
+export async function saveBanner(banner) {
+  const name = banner.name?.trim()
+  const imageUrl = typeof banner.imageUrl === 'string' ? banner.imageUrl.trim() : ''
+  if (!name || !imageUrl) {
     throw new Error('Provide a banner title and image.')
+  }
+  if (!isValidHttpsUrl(imageUrl) && !isSupportedBase64Image(imageUrl)) {
+    throw new Error('Provide an HTTPS image URL or a JPEG, PNG or WebP image up to 4 MiB.')
   }
 
   const payload = {
-    name: banner.name.trim(),
+    name,
     subtitle: banner.subtitle?.trim() || '',
-    imageUrl: banner.imageUrl,
+    imageUrl,
     target: banner.target || '',
     sortOrder: Number.isFinite(Number(banner.sortOrder)) ? Number(banner.sortOrder) : 0,
     isActive: Boolean(banner.isActive),
   }
 
-  if (mode === 'remote') {
-    if (banner.id) return (await apiClient.put(`/admin/banners/${banner.id}`, payload)).data.data
-    return (await apiClient.post('/admin/banners', payload)).data.data
-  }
-
-  const current = readLocalBanners()
-  const now = new Date().toISOString()
-  if (banner.id) {
-    const updated = current.map((item) => item.id === banner.id ? { ...item, ...payload, updatedAt: now } : item)
-    writeLocalBanners(updated)
-    return updated.find((item) => item.id === banner.id)
-  }
-
-  const created = { ...payload, id: `BAN-${crypto.randomUUID().slice(0, 8)}`, createdAt: now, updatedAt: now }
-  writeLocalBanners([...current, created])
-  return created
+  const config = imageUrl.startsWith('data:') ? { timeout: 30000 } : undefined
+  if (banner.id) return (await apiClient.put(`/admin/banners/${banner.id}`, payload, config)).data.data
+  return (await apiClient.post('/admin/banners', payload, config)).data.data
 }
 
-export async function deleteBanner(id, mode = 'local') {
-  if (mode === 'remote') {
-    await apiClient.delete(`/admin/banners/${id}`)
-    return
-  }
-  writeLocalBanners(readLocalBanners().filter((item) => item.id !== id))
+export async function deleteBanner(id) {
+  await apiClient.delete(`/admin/banners/${id}`)
 }

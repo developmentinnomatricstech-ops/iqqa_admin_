@@ -8,19 +8,39 @@ import { matches } from '../../services/format'
 import { fetchTaxonomy } from '../categories/categories.service'
 import { deleteBanner, listBanners, saveBanner } from './homepage.service'
 
-function BannerForm({ banner, categories, mode, onSaved, onClose }) {
+function BannerForm({ banner, categories, onSaved, onClose }) {
+  const initialUrl = banner.imageUrl && /^https:\/\//i.test(banner.imageUrl) ? banner.imageUrl : ''
   const [images, setImages] = useState(banner.imageUrl ? [banner.imageUrl] : [])
+  const [imageUrlInput, setImageUrlInput] = useState(initialUrl)
+
+  function handleImagesChange(next) {
+    setImages(next)
+    const first = next[0] || ''
+    setImageUrlInput(/^https:\/\//i.test(first) ? first : '')
+  }
+
+  function handleUrlChange(event) {
+    const value = event.target.value
+    setImageUrlInput(value)
+    const trimmed = value.trim()
+    if (!trimmed) {
+      setImages([])
+    } else if (/^https:\/\/\S+$/i.test(trimmed)) {
+      setImages([trimmed])
+    }
+  }
+
   return <Form onClose={onClose} label={banner.id ? 'Save banner' : 'Add banner'} success={banner.id ? 'Banner updated' : 'Banner added'}
     onSave={async (values) => {
       await saveBanner({
         ...banner,
         name: values.get('name').trim(),
         subtitle: values.get('subtitle')?.trim() || '',
-        imageUrl: images[0],
+        imageUrl: images[0] || imageUrlInput.trim(),
         target: values.get('target'),
         sortOrder: Number(values.get('sortOrder')),
         isActive: values.has('isActive'),
-      }, mode)
+      })
       await onSaved()
       onClose()
     }}>
@@ -29,14 +49,23 @@ function BannerForm({ banner, categories, mode, onSaved, onClose }) {
     <Field full label="Subtitle (optional)" name="subtitle" maxLength={140} defaultValue={banner.subtitle || ''} />
     <SelectField label="Target category" name="target" options={categories} placeholder="No category link" defaultValue={banner.target || ''} />
     <Checkbox label="Visible on homepage" name="isActive" defaultChecked={banner.isActive ?? true} />
-    <ImageUploader label="Banner image" images={images} onChange={setImages} />
+    <Field full label="Image HTTPS URL (optional if uploading)" type="url" placeholder="https://ik.imagekit.io/..."
+      value={imageUrlInput} onChange={handleUrlChange} />
+    <ImageUploader
+      label="Banner image (JPEG, PNG or WebP, max 4 MiB)"
+      images={images}
+      onChange={handleImagesChange}
+      maxSize={4 * 1024 * 1024}
+      maxLabel="4 MiB"
+      allowedTypes={['image/jpeg', 'image/png', 'image/webp']}
+      typeLabel="JPEG, PNG or WebP"
+    />
   </Form>
 }
 
 export default function HomepagePage() {
   const [tab, setTab] = useState('banners')
   const [banners, setBanners] = useState([])
-  const [mode, setMode] = useState('local')
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -52,10 +81,9 @@ export default function HomepagePage() {
     Promise.all([
       listBanners(),
       fetchTaxonomy().catch(() => ({ groups: [], categories: [], subcategories: [] })),
-    ]).then(([bannerResult, taxonomy]) => {
+    ]).then(([bannerList, taxonomy]) => {
       if (!active) return
-      setBanners(bannerResult.items)
-      setMode(bannerResult.mode)
+      setBanners(bannerList)
       const list = (taxonomy?.categories || []).map((c) => ({ id: c.id, name: c.name }))
       setCategories(list)
     }).catch((failure) => {
@@ -84,7 +112,7 @@ export default function HomepagePage() {
 
   async function toggleVisibility(row) {
     try {
-      await saveBanner({ ...row, isActive: !row.isActive }, mode)
+      await saveBanner({ ...row, isActive: !row.isActive })
       toast.success(row.isActive ? 'Banner hidden' : 'Banner visible on homepage')
       load()
     } catch (failure) {
@@ -96,11 +124,7 @@ export default function HomepagePage() {
     <PageHeader title="Banners" description="Manage storefront banners and display order for the customer homepage."
       action={<Button variant="primary" onClick={() => setEditing({})}><Plus size={16} /> Add banner</Button>} />
 
-    <Tabs items={[['banners', 'Banners'], ['preview', 'Customer preview']]} value={tab} onChange={setTab} label="Homepage content" />
-
-    {mode === 'local' && !loading && <div role="status" className="panel mb-4 border-accent/30 bg-accent-soft/40 px-4 py-3 text-xs font-medium text-ink dark:bg-surface-2">
-      Banners are saved locally in this browser because the backend banner API (<code>/api/v1/admin/banners</code>) is not deployed yet. To show updated banners on the live customer application, deploy the banner API on the backend.
-    </div>}
+    <Tabs items={[['banners', 'Banners'], ['preview', 'Customer preview']]} value={tab} onChange={setTab} label="Banners content" />
 
     {error && <div className="panel mb-4 flex flex-wrap items-center justify-between gap-3 p-4">
       <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>
@@ -170,12 +194,12 @@ export default function HomepagePage() {
     </section>}
 
     {editing && <Dialog title={editing.id ? 'Edit banner' : 'Add banner'} onClose={() => setEditing(null)}>
-      <BannerForm banner={editing} categories={categories} mode={mode} onSaved={load} onClose={() => setEditing(null)} />
+      <BannerForm banner={editing} categories={categories} onSaved={load} onClose={() => setEditing(null)} />
     </Dialog>}
 
-    {deleting && <ConfirmDialog title="Delete banner?" message={`Remove "${deleting.name}" from Homepage Management?`}
+    {deleting && <ConfirmDialog title="Delete banner?" message={`Remove "${deleting.name}" from Banners?`}
       onClose={() => setDeleting(null)} onConfirm={async () => {
-        await deleteBanner(deleting.id, mode)
+        await deleteBanner(deleting.id)
         toast.success('Banner deleted')
         load()
       }} />}
