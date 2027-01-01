@@ -1,8 +1,6 @@
 import { apiClient } from '../../services/apiClient'
 import { money } from '../../services/format'
 
-const STORAGE_KEY = 'iqqa-admin-coupons-v1'
-
 function todayIso(offsetDays = 0) {
   const date = new Date()
   date.setDate(date.getDate() + offsetDays)
@@ -13,33 +11,31 @@ function todayIso(offsetDays = 0) {
   ].join('-')
 }
 
+function toDateOnly(value) {
+  if (!value) return ''
+  return String(value).slice(0, 10)
+}
+
+function normalizeCoupon(coupon) {
+  if (!coupon) return coupon
+  return {
+    ...coupon,
+    startsOn: toDateOnly(coupon.startsOn),
+    endsOn: toDateOnly(coupon.endsOn),
+  }
+}
+
 export function defaultCouponDates() {
   return { startsOn: todayIso(0), endsOn: todayIso(30) }
-}
-
-function readLocalCoupons() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function writeLocalCoupons(coupons) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(coupons))
-  } catch {
-    throw new Error('Browser storage is full or unavailable.')
-  }
 }
 
 export function couponStatus(coupon) {
   if (!coupon?.isActive) return 'Inactive'
   const today = todayIso(0)
-  if (coupon.endsOn && coupon.endsOn < today) return 'Expired'
-  if (coupon.startsOn && coupon.startsOn > today) return 'Scheduled'
+  const startsOn = toDateOnly(coupon.startsOn)
+  const endsOn = toDateOnly(coupon.endsOn)
+  if (endsOn && endsOn < today) return 'Expired'
+  if (startsOn && startsOn > today) return 'Scheduled'
   return 'Active'
 }
 
@@ -102,19 +98,12 @@ export function calculateCouponDiscount(coupon, rawOrderAmount, { ignoreSchedule
 }
 
 export async function listCoupons() {
-  try {
-    const response = await apiClient.get('/admin/coupons')
-    const data = response.data?.data
-    return { items: Array.isArray(data) ? data : [], mode: 'remote' }
-  } catch (error) {
-    if (error.status === 404) {
-      return { items: readLocalCoupons(), mode: 'local' }
-    }
-    throw error
-  }
+  const response = await apiClient.get('/admin/coupons')
+  const data = response.data?.data
+  return Array.isArray(data) ? data.map(normalizeCoupon) : []
 }
 
-export async function saveCoupon(coupon, mode = 'local') {
+export async function saveCoupon(coupon) {
   const name = coupon.name?.trim()
   const code = coupon.code?.trim().toUpperCase()
   const discountType = coupon.discountType === 'Percentage' ? 'Percentage' : 'Fixed'
@@ -125,6 +114,8 @@ export async function saveCoupon(coupon, mode = 'local') {
     ? Number(coupon.maxDiscount)
     : null
   const usageLimit = coupon.usageLimit === '' || coupon.usageLimit == null ? null : Number(coupon.usageLimit)
+  const startsOn = toDateOnly(coupon.startsOn)
+  const endsOn = toDateOnly(coupon.endsOn)
 
   if (!name) throw new Error('Enter a coupon title.')
   if (!code || !/^[A-Z0-9_-]{3,24}$/.test(code)) {
@@ -148,10 +139,10 @@ export async function saveCoupon(coupon, mode = 'local') {
   if (usageLimit != null && (!Number.isInteger(usageLimit) || usageLimit < 1)) {
     throw new Error('Usage limit must be a whole number of at least 1.')
   }
-  if (!coupon.startsOn || !coupon.endsOn) {
+  if (!startsOn || !endsOn) {
     throw new Error('Provide start and end dates.')
   }
-  if (coupon.startsOn > coupon.endsOn) {
+  if (startsOn > endsOn) {
     throw new Error('End date must be on or after the start date.')
   }
 
@@ -165,36 +156,15 @@ export async function saveCoupon(coupon, mode = 'local') {
     minimumOrder,
     maximumOrder,
     usageLimit,
-    startsOn: coupon.startsOn,
-    endsOn: coupon.endsOn,
+    startsOn,
+    endsOn,
     isActive: Boolean(coupon.isActive),
   }
 
-  if (mode === 'remote') {
-    if (coupon.id) return (await apiClient.put(`/admin/coupons/${coupon.id}`, payload)).data.data
-    return (await apiClient.post('/admin/coupons', payload)).data.data
-  }
-
-  const current = readLocalCoupons()
-  if (current.some((item) => item.id !== coupon.id && item.code === code)) {
-    throw new Error(`Coupon code "${code}" already exists.`)
-  }
-  const now = new Date().toISOString()
-  if (coupon.id) {
-    const updated = current.map((item) => item.id === coupon.id ? { ...item, ...payload, updatedAt: now } : item)
-    writeLocalCoupons(updated)
-    return updated.find((item) => item.id === coupon.id)
-  }
-
-  const created = { ...payload, id: `CPN-${crypto.randomUUID().slice(0, 8)}`, usedCount: 0, createdAt: now, updatedAt: now }
-  writeLocalCoupons([created, ...current])
-  return created
+  if (coupon.id) return normalizeCoupon((await apiClient.put(`/admin/coupons/${coupon.id}`, payload)).data.data)
+  return normalizeCoupon((await apiClient.post('/admin/coupons', payload)).data.data)
 }
 
-export async function deleteCoupon(id, mode = 'local') {
-  if (mode === 'remote') {
-    await apiClient.delete(`/admin/coupons/${id}`)
-    return
-  }
-  writeLocalCoupons(readLocalCoupons().filter((item) => item.id !== id))
+export async function deleteCoupon(id) {
+  await apiClient.delete(`/admin/coupons/${id}`)
 }

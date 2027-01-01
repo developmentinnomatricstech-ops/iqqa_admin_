@@ -31,7 +31,7 @@ function formatDiscountSummary(coupon) {
   return `${money(coupon.amount)} off`
 }
 
-function CouponForm({ coupon, mode, onSaved, onClose }) {
+function CouponForm({ coupon, onSaved, onClose }) {
   const defaults = useMemo(() => defaultCouponDates(), [])
   const [code, setCode] = useState(coupon.code || '')
   const [discountType, setDiscountType] = useState(coupon.discountType || 'Fixed')
@@ -69,7 +69,7 @@ function CouponForm({ coupon, mode, onSaved, onClose }) {
         startsOn: values.get('startsOn'),
         endsOn: values.get('endsOn'),
         isActive: values.has('isActive'),
-      }, mode)
+      })
       await onSaved()
       onClose()
     }}
@@ -198,7 +198,6 @@ function CouponForm({ coupon, mode, onSaved, onClose }) {
 export default function OffersPage() {
   const [tab, setTab] = useState('coupons')
   const [coupons, setCoupons] = useState([])
-  const [mode, setMode] = useState('local')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
@@ -214,10 +213,9 @@ export default function OffersPage() {
       setLoading(true)
       setError('')
     }
-    listCoupons().then((result) => {
+    listCoupons().then((items) => {
       if (!active) return
-      setCoupons(result.items)
-      setMode(result.mode)
+      setCoupons(items)
       if (silent) setError('')
     }).catch((failure) => {
       if (active && !silent) setError(failure.message)
@@ -229,12 +227,6 @@ export default function OffersPage() {
 
   useEffect(() => load(), [load])
   useRealtimeRefresh(['coupons'], () => load({ silent: true }))
-
-  useEffect(() => {
-    const syncStorage = () => load({ silent: true })
-    window.addEventListener('storage', syncStorage)
-    return () => window.removeEventListener('storage', syncStorage)
-  }, [load])
 
   const filtered = useMemo(() => coupons.filter((row) => {
     const status = couponStatus(row)
@@ -250,7 +242,7 @@ export default function OffersPage() {
 
   async function toggleActive(row) {
     try {
-      await saveCoupon({ ...row, isActive: !row.isActive }, mode)
+      await saveCoupon({ ...row, isActive: !row.isActive })
       toast.success(row.isActive ? 'Coupon disabled' : 'Coupon enabled')
       load()
     } catch (failure) {
@@ -272,10 +264,6 @@ export default function OffersPage() {
     />
 
     <Tabs items={[['coupons', 'Coupons'], ['simulator', 'Price calculator']]} value={tab} onChange={setTab} label="Coupon views" />
-
-    {mode === 'local' && !loading && <div role="status" className="panel mb-4 border-accent/30 bg-accent-soft/40 px-4 py-3 text-xs font-medium text-ink dark:bg-surface-2">
-      Coupons are saved locally in this browser because the backend coupon API (<code>/api/v1/admin/coupons</code>) is not deployed yet.
-    </div>}
 
     {error && <div className="panel mb-4 flex flex-wrap items-center justify-between gap-3 p-4">
       <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>
@@ -412,7 +400,7 @@ export default function OffersPage() {
     </section>}
 
     {editing && <Dialog wide title={editing.id ? `Edit coupon · ${editing.code}` : 'Add price-based coupon'} onClose={() => setEditing(null)}>
-      <CouponForm coupon={editing} mode={mode} onSaved={load} onClose={() => setEditing(null)} />
+      <CouponForm coupon={editing} onSaved={load} onClose={() => setEditing(null)} />
     </Dialog>}
 
     {deleting && <ConfirmDialog
@@ -420,7 +408,7 @@ export default function OffersPage() {
       message={`Remove coupon "${deleting.code}" (${deleting.name})?`}
       onClose={() => setDeleting(null)}
       onConfirm={async () => {
-        await deleteCoupon(deleting.id, mode)
+        await deleteCoupon(deleting.id)
         toast.success('Coupon deleted')
         load()
       }}
