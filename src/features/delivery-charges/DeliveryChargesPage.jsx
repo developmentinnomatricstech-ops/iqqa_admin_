@@ -48,7 +48,7 @@ function ChargeLookup({ zones, globalDelivery }) {
       }}>
         <Field label="Customer PIN code" name="pinCode" inputMode="numeric" required maxLength={6} />
         <Field label="Eligible cart subtotal (₹)" name="subtotal" type="number" min="0" step="0.01" required />
-        <Button variant="primary" type="submit">Check charge</Button>
+        <Button variant="primary" type="submit" className="w-full sm:w-auto">Check charge</Button>
       </form>
       <p role="status" className={result ? `mt-3 rounded-xl border px-3.5 py-2.5 text-sm font-medium ${tone}` : 'sr-only'}>{result}</p>
     </div>
@@ -115,7 +115,7 @@ export default function DeliveryChargesPage() {
       {
         key: 'pinCodes',
         label: 'PIN codes',
-        render: (zone) => <div className="flex max-w-sm flex-wrap gap-1.5 tabular-nums">
+        render: (zone) => <div className="flex max-w-sm flex-wrap justify-end gap-1.5 tabular-nums md:justify-start">
           {zone.pinCodes.map((pin) => <span key={pin} className="rounded-md border border-line bg-surface-2 px-2 py-0.5 text-xs font-medium text-ink">{pin}</span>)}
         </div>,
       },

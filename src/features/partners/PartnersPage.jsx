@@ -66,7 +66,7 @@ export default function PartnersPage({ applications = false }) {
             <Button size="sm" variant="warning" onClick={() => setSelected(row.id)}>Pending</Button>}
         </div> },
       ]} />
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface-2 px-3.5 py-3 sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-3.5 py-3 sm:justify-end sm:px-4">
         <Button disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
         <Button disabled={!rows || !hasMore} onClick={() => setPage((value) => value + 1)}>Next</Button>
       </div>

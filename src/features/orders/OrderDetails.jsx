@@ -51,7 +51,7 @@ export default function OrderDetails({ order, onClose, onRefresh, refreshing = f
         <span>Order ended with status: <strong>{formatLabel(order.status)}</strong>.</span>
       </div> : <div className="rounded-xl border border-line bg-surface p-4">
         <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Order progress</p>
-        <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-6">
+        <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
           {lifecycle.map((step, index) => {
             const Icon = step.icon
             const done = currentStep >= index

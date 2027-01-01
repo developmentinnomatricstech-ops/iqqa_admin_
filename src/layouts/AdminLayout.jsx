@@ -26,7 +26,7 @@ function Sidebar({ collapsed = false, onNavigate }) {
           <span className="h-px flex-1 bg-line/80" aria-hidden="true" />
         </div>}
         {group.items.map(({ path, name, icon: Icon }) => <NavLink key={path} to={path} end onClick={onNavigate} title={collapsed ? name : undefined}
-          className={({ isActive }) => `group relative mb-0.5 flex min-h-9.5 items-center gap-3 rounded-xl text-[13px] tracking-[-0.005em] transition-all focus-visible:outline-offset-1 ${collapsed ? 'justify-center px-0' : 'px-3'} ${isActive ? 'bg-[#09090b] font-semibold text-white shadow-[0_4px_12px_-4px_#09090b45] dark:bg-surface-3 dark:text-[#f5f5f5] dark:ring-1 dark:ring-accent/35 dark:shadow-none' : 'font-medium text-muted hover:bg-surface-3/80 hover:text-ink dark:text-[#f5f5f5]/90 dark:hover:text-[#f5f5f5]'}`}>
+          className={({ isActive }) => `group relative mb-0.5 flex min-h-10.5 items-center gap-3 rounded-xl text-[13px] tracking-[-0.005em] transition-all focus-visible:outline-offset-1 lg:min-h-9.5 ${collapsed ? 'justify-center px-0' : 'px-3'} ${isActive ? 'bg-[#09090b] font-semibold text-white shadow-[0_4px_14px_-4px_#09090b55] dark:bg-surface-3 dark:text-[#f5f5f5] dark:ring-1 dark:ring-accent/45 dark:shadow-none' : 'font-medium text-muted hover:bg-surface-3/80 hover:text-ink dark:text-[#f5f5f5]/90 dark:hover:text-[#f5f5f5]'}`}>
           {({ isActive }) => <>
             {isActive && !collapsed && <span className="absolute left-1 h-4 w-1 rounded-full bg-accent" aria-hidden="true" />}
             <Icon size={17} strokeWidth={isActive ? 2.1 : 1.8} aria-hidden="true" className={`shrink-0 transition-colors ${isActive ? 'text-accent' : 'text-muted group-hover:text-accent'}`} />
@@ -62,33 +62,34 @@ export default function AdminLayout() {
       </aside>
     </div>}
     <div className="min-w-0 flex-1">
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line border-t-2 border-t-accent bg-surface/95 px-3 backdrop-blur-md sm:px-7">
-        <div className="flex min-w-0 items-center gap-2 text-sm sm:gap-2.5">
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-line border-t-2 border-t-accent bg-surface/95 px-2.5 backdrop-blur-md sm:h-16 sm:gap-3 sm:px-7">
+        <div className="flex min-w-0 items-center gap-1.5 text-sm sm:gap-2.5">
           <Button variant="ghost" aria-label="Open navigation" aria-expanded={mobileOpen} className="p-2 lg:hidden" onClick={() => setMobileOpen(true)}><Menu size={19} /></Button>
           <Button variant="ghost" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} className="hidden p-2 lg:inline-flex" onClick={() => setCollapsed(!collapsed)}>
             {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
           </Button>
           <span className="hidden rounded-full border border-accent/25 bg-accent-soft/75 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.07em] text-[#c2410c] dark:border-accent/40 dark:bg-accent-soft/45 dark:text-[#f5f5f5] sm:inline">Workspace</span>
           <ChevronRight className="hidden shrink-0 text-accent sm:block" size={14} />
-          <span className="truncate text-[15px] font-bold tracking-[-0.015em] text-ink">{page?.name || 'Admin'}</span>
+          <span className="truncate text-[14px] font-bold tracking-[-0.015em] text-ink sm:text-[15px]">{page?.name || 'Admin'}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {realtime && realtime.status !== 'idle' && <button type="button" onClick={realtime.refreshNow}
-            title={realtime.status === 'live' ? 'Socket.IO connected · Click to sync now' : 'Auto-sync active (Socket.IO endpoint offline) · Click to sync & reconnect'}
-            className="hidden items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-accent/50 hover:bg-surface-3 sm:inline-flex">
+            aria-label={realtime.status === 'live' ? 'Live sync connected. Refresh now' : 'Auto-sync active. Refresh and reconnect'}
+            title={realtime.status === 'live' ? 'Socket.IO connected · Click to sync now' : 'Auto-sync active · Click to sync & reconnect'}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-accent/50 hover:bg-surface-3 sm:min-h-0">
             <span className={`size-2 rounded-full ${realtime.status === 'live' ? 'animate-pulse bg-emerald-500' : realtime.status === 'connecting' ? 'animate-pulse bg-amber-500' : 'bg-accent'}`} aria-hidden="true" />
-            <span>{realtime.status === 'live' ? 'Live' : realtime.status === 'connecting' ? 'Connecting' : 'Auto-sync'}</span>
+            <span className="hidden sm:inline">{realtime.status === 'live' ? 'Live' : realtime.status === 'connecting' ? 'Connecting' : 'Auto-sync'}</span>
             <RefreshCw size={11} className="text-muted" aria-hidden="true" />
           </button>}
           <ThemeToggle />
-          <div className="flex items-center gap-2.5 rounded-full border border-line bg-surface-2 p-1 sm:pr-3">
+          <div className="flex items-center gap-2 rounded-full border border-line bg-surface-2 p-1 sm:gap-2.5 sm:pr-3">
             <div className="grid size-8 place-items-center rounded-full bg-[#09090b] text-xs font-extrabold tracking-tight text-[#f97316] dark:bg-surface-3 dark:text-accent dark:ring-1 dark:ring-accent/40">IA</div>
             <div className="hidden leading-tight sm:block"><p className="text-xs font-bold tracking-tight text-ink">{session.user.name}</p><p className="text-[11px] font-medium text-muted">Administrator</p></div>
           </div>
           <Button variant="ghost" aria-label="Log out" title="Log out" className="p-2" onClick={() => setConfirmLogout(true)}><LogOut size={17} /></Button>
         </div>
       </header>
-      <main key={pathname} className="enter mx-auto max-w-[1550px] px-3 py-4 sm:px-6 sm:py-6"><Outlet /></main>
+      <main key={pathname} className="enter mx-auto max-w-[1550px] overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6"><Outlet /></main>
     </div>
     {confirmLogout && <ConfirmDialog
       title="Log out?"

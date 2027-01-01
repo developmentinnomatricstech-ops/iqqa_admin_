@@ -13,7 +13,7 @@ const buttonStyles = {
 
 const buttonSizes = {
   md: 'min-h-10 px-3.5 py-2 text-[13px]',
-  sm: 'min-h-8 px-3 py-1.5 text-xs',
+  sm: 'min-h-9 px-3 py-1.5 text-xs md:min-h-8',
 }
 
 export function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', children, ...props }) {
@@ -27,7 +27,7 @@ export function PageHeader({ title, description, action }) {
       {description && <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-muted sm:text-sm">{description}</p>}
       <span className="mt-3 block h-1 w-10 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c]" aria-hidden="true" />
     </div>
-    {action && <div className="shrink-0">{action}</div>}
+    {action && <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0">{action}</div>}
   </div>
 }
 
@@ -174,14 +174,14 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
   </div>
 
   return <>
-    <div className="space-y-2.5 bg-surface-2 p-3 md:hidden">
-      {visibleRows.map((row) => <div key={row.id} className="space-y-2.5 rounded-xl border border-line bg-surface p-3.5 shadow-[0_1px_2px_#09090b06] dark:shadow-none">
+    <div className="space-y-2.5 bg-surface-2 p-2.5 md:hidden">
+      {visibleRows.map((row) => <div key={row.id} className="min-w-0 space-y-2.5 overflow-hidden rounded-xl border border-line bg-surface p-3.5 shadow-[0_1px_2px_#09090b06] dark:shadow-none">
         {columns.map((column) => {
           const content = column.render ? column.render(row) : row[column.key]
           const isActions = column.key === 'actions' || column.key === 'action'
           return isActions ? <div key={column.key} className="flex flex-wrap items-center justify-end gap-2 border-t border-line/70 pt-2.5">
             {content}
-          </div> : <div key={column.key} className="flex items-start justify-between gap-3 text-sm">
+          </div> : <div key={column.key} className="flex items-start justify-between gap-2.5 text-sm">
             <span className="shrink-0 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-muted">{column.label}</span>
             <div className="min-w-0 flex-1 text-right font-medium [overflow-wrap:anywhere] tabular-nums">{content}</div>
           </div>
@@ -224,12 +224,12 @@ export function Dialog({ title, onClose, children, wide = false }) {
     return () => { if (element.open) element.close() }
   }, [])
   return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
-    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/45 backdrop:backdrop-blur-[2px] focus:outline-none open:flex open:flex-col dark:shadow-[0_24px_60px_-12px_#00000090] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3.5 sm:px-5">
+    className={`fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-0.75rem)] overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/45 backdrop:backdrop-blur-[2px] focus:outline-none open:flex open:flex-col dark:shadow-[0_24px_60px_-12px_#00000090] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-3.5 py-3 sm:px-5 sm:py-3.5">
       <h2 className="min-w-0 break-words text-base font-bold tracking-[-0.02em] text-ink sm:text-lg">{title}</h2>
       <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={18} /></Button>
     </div>
-    <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">{children}</div>
+    <div className="min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-5">{children}</div>
   </dialog>
 }
 

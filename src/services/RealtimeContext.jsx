@@ -57,7 +57,11 @@ function resolveSocketConfig() {
   if (/^https?:\/\//i.test(apiBase)) {
     return { url: new URL(apiBase).origin, path }
   }
-  return { url: undefined, path }
+  /* global __IQQA_SOCKET_URL__ */
+  const fallback = typeof __IQQA_SOCKET_URL__ !== 'undefined' && __IQQA_SOCKET_URL__
+    ? __IQQA_SOCKET_URL__
+    : 'https://iqqabackend-production.up.railway.app'
+  return { url: fallback, path }
 }
 
 function resolveTopics(eventName, payload) {
@@ -96,7 +100,7 @@ export function RealtimeProvider({ children }) {
   const { session } = useAuth()
   const [status, setStatus] = useState('idle') // 'idle' | 'connecting' | 'live' | 'auto-sync'
   const [lastSyncedAt, setLastSyncedAt] = useState(null)
-  const [probeVersion, setProbeVersion] = useState(0)
+  const [reconnectTick, setReconnectTick] = useState(0)
   const listenersRef = useRef(new Set())
   const socketRef = useRef(null)
 
@@ -115,104 +119,82 @@ export function RealtimeProvider({ children }) {
     }
 
     let cancelled = false
-    let socket = null
     let connectedOnce = false
     let hadDisconnectOrError = false
     let authRetryExhausted = false
     let refreshingToken = false
-    const controller = new AbortController()
     const { url, path } = resolveSocketConfig()
-    const probeOrigin = url || window.location.origin
-    const probeUrl = `${probeOrigin.replace(/\/$/, '')}${path}/?EIO=4&transport=polling`
 
-    async function connectSocket() {
-      setStatus('connecting')
-      try {
-        const timeout = setTimeout(() => controller.abort(), 4000)
-        const probe = await fetch(probeUrl, { method: 'GET', credentials: 'include', signal: controller.signal })
-        clearTimeout(timeout)
-        if (cancelled) return
-        if (probe.status === 404 || probe.status === 501) {
-          setStatus('auto-sync')
-          return
-        }
-      } catch {
-        if (cancelled) return
-        setStatus('auto-sync')
-        return
+    setStatus('connecting')
+
+    const socket = io(url, {
+      path,
+      withCredentials: true,
+      transports: ['polling', 'websocket'],
+      upgrade: true,
+      auth: (cb) => cb({ token: getAccessToken(), role: 'ADMIN' }),
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 15000,
+    })
+    socketRef.current = socket
+
+    socket.on('connect', () => {
+      if (cancelled) return
+      authRetryExhausted = false
+      setStatus('live')
+      if (connectedOnce || hadDisconnectOrError) {
+        hadDisconnectOrError = false
+        emitTopics(['*'])
+      } else {
+        setLastSyncedAt(new Date().toISOString())
       }
+      connectedOnce = true
+    })
 
-      socket = io(url, {
-        path,
-        withCredentials: true,
-        transports: ['polling', 'websocket'],
-        upgrade: true,
-        auth: (cb) => cb({ token: getAccessToken(), role: 'ADMIN' }),
-        reconnection: true,
-        reconnectionAttempts: Infinity,
-        reconnectionDelay: 2000,
-        reconnectionDelayMax: 15000,
-      })
-      socketRef.current = socket
+    socket.on('disconnect', () => {
+      if (cancelled) return
+      hadDisconnectOrError = true
+      setStatus('auto-sync')
+    })
 
-      socket.on('connect', () => {
+    socket.on('connect_error', async (error) => {
+      if (cancelled) return
+      hadDisconnectOrError = true
+      setStatus('auto-sync')
+
+      if (!isAuthHandshakeError(error) || refreshingToken || authRetryExhausted) return
+
+      refreshingToken = true
+      authRetryExhausted = true
+      try {
+        const refreshed = await refreshSession()
         if (cancelled) return
-        authRetryExhausted = false
-        setStatus('live')
-        if (connectedOnce || hadDisconnectOrError) {
-          hadDisconnectOrError = false
-          emitTopics(['*'])
-        } else {
-          setLastSyncedAt(new Date().toISOString())
+        if (refreshed?.accessToken) {
+          socket.connect()
         }
-        connectedOnce = true
-      })
-
-      socket.on('disconnect', () => {
+      } catch (failure) {
         if (cancelled) return
-        hadDisconnectOrError = true
-        setStatus('auto-sync')
-      })
-
-      socket.on('connect_error', async (error) => {
-        if (cancelled) return
-        hadDisconnectOrError = true
-        setStatus('auto-sync')
-
-        if (!isAuthHandshakeError(error) || refreshingToken || authRetryExhausted) return
-
-        refreshingToken = true
-        authRetryExhausted = true
-        try {
-          const refreshed = await refreshSession()
-          if (cancelled) return
-          if (refreshed?.accessToken && socket) {
-            socket.connect()
-          }
-        } catch (failure) {
-          if (cancelled) return
-          if (failure?.response?.status === 401) {
-            setAccessToken(null)
-            window.dispatchEvent(new Event('iqqa-session-expired'))
-            socket?.disconnect()
-          }
-        } finally {
-          refreshingToken = false
+        if (failure?.response?.status === 401) {
+          setAccessToken(null)
+          window.dispatchEvent(new Event('iqqa-session-expired'))
+          socket.disconnect()
         }
-      })
+      } finally {
+        refreshingToken = false
+      }
+    })
 
-      socket.onAny((eventName, payload) => {
-        if (cancelled) return
-        const topics = resolveTopics(eventName, payload)
-        if (topics.length) emitTopics(topics)
-      })
-    }
-
-    connectSocket()
+    socket.onAny((eventName, payload) => {
+      if (cancelled) return
+      const topics = resolveTopics(eventName, payload)
+      if (topics.length) emitTopics(topics)
+    })
 
     const onTokenRefresh = () => {
       authRetryExhausted = false
-      if (socket && !socket.connected && !socket.active && navigator.onLine) {
+      if (!socket.connected && !socket.active && navigator.onLine) {
         socket.connect()
       }
     }
@@ -220,14 +202,11 @@ export function RealtimeProvider({ children }) {
 
     return () => {
       cancelled = true
-      controller.abort()
       window.removeEventListener('iqqa-auth-changed', onTokenRefresh)
-      if (socket) {
-        socket.disconnect()
-        if (socketRef.current === socket) socketRef.current = null
-      }
+      socket.disconnect()
+      if (socketRef.current === socket) socketRef.current = null
     }
-  }, [session, probeVersion, emitTopics])
+  }, [session, reconnectTick, emitTopics])
 
   useEffect(() => {
     if (!session) return
@@ -238,7 +217,6 @@ export function RealtimeProvider({ children }) {
       }
     }
 
-    // Retain periodic background auto-sync whenever the Socket.IO connection is not live
     const intervalId = setInterval(() => {
       if (status !== 'live') syncIfVisible()
     }, 15000)
@@ -247,8 +225,8 @@ export function RealtimeProvider({ children }) {
       syncIfVisible()
       if (socketRef.current && !socketRef.current.connected) {
         socketRef.current.connect()
-      } else if (!socketRef.current && status !== 'live') {
-        setProbeVersion((v) => v + 1)
+      } else if (!socketRef.current) {
+        setReconnectTick((v) => v + 1)
       }
     }
 
@@ -274,7 +252,7 @@ export function RealtimeProvider({ children }) {
     if (socketRef.current && !socketRef.current.connected) {
       socketRef.current.connect()
     } else if (!socketRef.current && status !== 'live') {
-      setProbeVersion((v) => v + 1)
+      setReconnectTick((v) => v + 1)
     }
   }, [emitTopics, status])
 

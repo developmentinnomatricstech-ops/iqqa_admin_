@@ -7,6 +7,9 @@ export default defineConfig(({ mode }) => {
   const target = env.IQQA_API_PROXY_TARGET || 'https://iqqabackend-production.up.railway.app'
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      __IQQA_SOCKET_URL__: JSON.stringify(target),
+    },
     server: {
       proxy: {
         '/api/v1': {

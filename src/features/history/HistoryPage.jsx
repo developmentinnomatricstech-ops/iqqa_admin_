@@ -78,18 +78,18 @@ export default function HistoryPage() {
         </Button>
       </div>} />
 
-    <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div className="mb-4 grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
       {[
         ['Total history', state.items.length],
         ['Admin actions', state.localCount],
         ['Orders & payments', orderPaymentCount],
         ['Backend records', state.remoteCount],
-      ].map(([label, count]) => <div key={label} className="panel border-t-2 border-t-accent/70 p-4">
-        <span className="mb-2.5 block h-1 w-8 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c]" aria-hidden="true" />
+      ].map(([label, count]) => <div key={label} className="panel min-w-0 border-t-2 border-t-accent/70 p-3.5 sm:p-4">
+        <span className="mb-2 block h-1 w-8 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c] sm:mb-2.5" aria-hidden="true" />
         <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
         {loading && !state.items.length
           ? <span className="skeleton mt-3 block h-7 w-14 rounded-md" aria-hidden="true" />
-          : <strong className="mt-2 block text-2xl font-extrabold tracking-tight tabular-nums text-ink">{count}</strong>}
+          : <strong className="mt-1.5 block break-words text-xl font-extrabold tracking-tight tabular-nums text-ink sm:mt-2 sm:text-2xl">{count}</strong>}
       </div>)}
     </div>
 

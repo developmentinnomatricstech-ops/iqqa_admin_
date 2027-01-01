@@ -78,7 +78,7 @@ export default function PaymentsPage() {
         <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }} options={statuses} />
       </Toolbar>
       <Table rows={payments} columns={columns} loading={loading} loadingLabel="Loading payments…" empty="No matching payments." pageSize={Infinity} />
-      {total > pageSize && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-2 px-3.5 py-3 text-xs font-medium text-muted tabular-nums sm:justify-end sm:px-4">
+      {total > pageSize && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-3.5 py-3 text-xs font-medium text-muted tabular-nums sm:justify-end sm:gap-3 sm:px-4">
         <Button disabled={loading || page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
         <span>Page {page} of {Math.ceil(total / pageSize)}</span>
         <Button disabled={loading || page * pageSize >= total} onClick={() => setPage(page + 1)}>Next</Button>

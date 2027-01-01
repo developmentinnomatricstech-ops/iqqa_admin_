@@ -121,7 +121,7 @@ export default function CategoryTree({ rows, expanded, onExpand, onAdd, onEdit, 
                 title={hasDependencies ? 'Remove child entries or product dependencies first' : 'Delete'} onClick={() => onDelete(row)}><Trash2 size={14} /></Button>
             </div>
           </div>
-          {open && row.children.length > 0 && <div className="mt-2 ml-3 border-l-2 border-line/80 pl-3 sm:ml-5 sm:pl-4">{branch(row.children)}</div>}
+          {open && row.children.length > 0 && <div className="mt-2 ml-2 border-l-2 border-line/80 pl-2.5 sm:ml-5 sm:pl-4">{branch(row.children)}</div>}
         </li>
       })}
     </ul>

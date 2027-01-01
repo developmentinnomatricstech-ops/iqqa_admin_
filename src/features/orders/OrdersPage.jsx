@@ -88,18 +88,18 @@ export default function OrdersPage() {
         <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
       </Button>} />
 
-    <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div className="mb-4 grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
       {[
         ['Total orders', stats.total],
         ['Active orders', stats.active],
         ['Delivered', stats.delivered],
         ['Collected revenue', money(stats.collectedPaise / 100)],
-      ].map(([label, value]) => <div key={label} className="panel border-t-2 border-t-accent/70 p-4">
-        <span className="mb-2.5 block h-1 w-8 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c]" aria-hidden="true" />
+      ].map(([label, value]) => <div key={label} className="panel min-w-0 border-t-2 border-t-accent/70 p-3.5 sm:p-4">
+        <span className="mb-2 block h-1 w-8 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c] sm:mb-2.5" aria-hidden="true" />
         <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
         {loading && !rows.length
           ? <span className="skeleton mt-3 block h-7 w-16 rounded-md" aria-hidden="true" />
-          : <strong className="mt-2 block text-2xl font-extrabold tracking-tight tabular-nums text-ink">{value}</strong>}
+          : <strong className="mt-1.5 block break-words text-lg font-extrabold tracking-tight tabular-nums text-ink sm:mt-2 sm:text-2xl">{value}</strong>}
       </div>)}
     </div>
 
@@ -120,7 +120,7 @@ export default function OrdersPage() {
         <Filter label="All methods" value={paymentMethod} onChange={setPaymentMethod}
           options={[{ id: 'RAZORPAY', name: 'Online payment' }, { id: 'COD', name: 'Cash on delivery' }]} />
         <Filter label="All payment statuses" value={paymentStatus} onChange={setPaymentStatus} options={paymentStatusOptions} />
-        {hasFilters && <Button variant="ghost" onClick={() => { setQuery(''); setStatus(''); setPaymentMethod(''); setPaymentStatus('') }}>
+        {hasFilters && <Button variant="ghost" className="w-full sm:w-auto" onClick={() => { setQuery(''); setStatus(''); setPaymentMethod(''); setPaymentStatus('') }}>
           Clear filters
         </Button>}
       </Toolbar>

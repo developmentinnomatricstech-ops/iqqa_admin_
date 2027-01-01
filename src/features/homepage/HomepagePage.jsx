@@ -145,7 +145,7 @@ export default function HomepagePage() {
       <Table rows={filtered} pageSize={10} loading={loading} loadingLabel="Loading banners…" resetKey={`${query}|${visibility}`}
         empty="No homepage banners added yet. Click Add banner to create one."
         columns={[
-          { key: 'name', label: 'Banner', render: (row) => <div className="flex items-center gap-3">
+          { key: 'name', label: 'Banner', render: (row) => <div className="flex items-center justify-end gap-3 text-left md:justify-start">
             <ImageThumb src={row.imageUrl} alt={row.name} className="size-12 rounded-xl" />
             <div className="min-w-0">
               <strong className="block break-words font-semibold text-ink">{row.name}</strong>

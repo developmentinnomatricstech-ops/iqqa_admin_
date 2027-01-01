@@ -79,7 +79,7 @@ function CouponForm({ coupon, mode, onSaved, onClose }) {
       <span className="field-label">Coupon code</span>
       <div className="flex gap-2">
         <input
-          className="control font-mono uppercase tracking-wider"
+          className="control min-w-0 flex-1 font-mono uppercase tracking-wider"
           required
           maxLength={24}
           placeholder="SAVE100"
@@ -310,7 +310,7 @@ export default function OffersPage() {
             key: 'code',
             label: 'Coupon',
             render: (row) => <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-ink">
                   <Tag size={12} className="text-accent" aria-hidden="true" />
                   {row.code}
@@ -378,7 +378,7 @@ export default function OffersPage() {
               {money(price)}
             </Button>)}
           </div>
-          <label className="w-40">
+          <label className="w-full sm:w-40">
             <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Cart price (₹)</span>
             <input className="control h-9" type="number" min="0" step="1" value={simulatorCart} onChange={(event) => setSimulatorCart(event.target.value)} />
           </label>
