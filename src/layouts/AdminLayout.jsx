@@ -1,11 +1,19 @@
 import { useState } from 'react'
-import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, RefreshCw, X } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ChevronRight, LayoutGrid, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, RefreshCw, ShoppingBag, Store, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Button, ConfirmDialog } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
 import { useRealtime } from '../services/RealtimeContext'
 import { ThemeToggle } from '../services/ThemeContext'
 import { navigation } from './navigation'
+
+const mobilePrimary = [
+  { path: '/', label: 'Home', icon: ChartNoAxesColumnIncreasing },
+  { path: '/orders', label: 'Orders', icon: ShoppingBag },
+  { path: '/sellers', label: 'Sellers', icon: Store },
+  { path: '/products', label: 'Products', icon: Package },
+]
+const primaryPaths = new Set(mobilePrimary.map((item) => item.path))
 
 function Sidebar({ collapsed = false, onNavigate }) {
   return <div className="flex h-full flex-col bg-surface">
@@ -52,6 +60,7 @@ export default function AdminLayout() {
   const realtime = useRealtime()
   const { pathname } = useLocation()
   const page = navigation.flatMap((group) => group.items).find((item) => item.path === pathname)
+  const moreActive = mobileOpen || !primaryPaths.has(pathname)
   return <div className="min-h-dvh lg:flex">
     <aside className={`sticky top-0 hidden h-dvh shrink-0 border-r border-line bg-surface transition-[width] duration-200 lg:block ${collapsed ? 'w-[72px]' : 'w-[256px]'}`}><Sidebar collapsed={collapsed} /></aside>
     {mobileOpen && <div className="fixed inset-0 z-30 lg:hidden">
@@ -89,8 +98,29 @@ export default function AdminLayout() {
           <Button variant="ghost" aria-label="Log out" title="Log out" className="p-2" onClick={() => setConfirmLogout(true)}><LogOut size={17} /></Button>
         </div>
       </header>
-      <main key={pathname} className="enter mx-auto max-w-[1550px] overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6"><Outlet /></main>
+      <main key={pathname} className="enter mx-auto max-w-[1550px] overflow-x-hidden px-3 pb-24 pt-4 sm:px-6 sm:pt-6 lg:pb-6"><Outlet /></main>
     </div>
+    <nav aria-label="Mobile quick navigation"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_-6px_#09090b12] backdrop-blur-md dark:shadow-[0_-6px_24px_-6px_#00000080] lg:hidden">
+      <div className="grid grid-cols-5 px-1.5 py-1.5">
+        {mobilePrimary.map(({ path, label, icon: Icon }) => <NavLink key={path} to={path} end onClick={() => setMobileOpen(false)}
+          className={({ isActive }) => `group flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-semibold transition-colors ${isActive ? 'text-[#ea580c] dark:text-accent' : 'text-muted hover:text-ink dark:text-[#f5f5f5]/80'}`}>
+          {({ isActive }) => <>
+            <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${isActive ? 'bg-accent-soft text-[#ea580c] dark:bg-accent-soft dark:text-accent' : 'text-muted group-hover:bg-surface-2 group-hover:text-ink dark:text-[#f5f5f5]/80'}`}>
+              <Icon size={18} strokeWidth={isActive ? 2.1 : 1.8} aria-hidden="true" />
+            </span>
+            <span className="truncate leading-tight">{label}</span>
+          </>}
+        </NavLink>)}
+        <button type="button" onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen} aria-label="Open all navigation sections"
+          className={`group flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-semibold transition-colors ${moreActive ? 'text-[#ea580c] dark:text-accent' : 'text-muted hover:text-ink dark:text-[#f5f5f5]/80'}`}>
+          <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${moreActive ? 'bg-accent-soft text-[#ea580c] dark:bg-accent-soft dark:text-accent' : 'text-muted group-hover:bg-surface-2 group-hover:text-ink dark:text-[#f5f5f5]/80'}`}>
+            <LayoutGrid size={18} strokeWidth={moreActive ? 2.1 : 1.8} aria-hidden="true" />
+          </span>
+          <span className="truncate leading-tight">More</span>
+        </button>
+      </div>
+    </nav>
     {confirmLogout && <ConfirmDialog
       title="Log out?"
       message="Are you sure you want to log out of your admin session?"
