@@ -10,13 +10,13 @@ export default function StoresPage() {
   return <>
     <PageHeader title="Stores" description="Manage seller store details, hours and delivery coverage." />
     <RemoteTable path="stores" version={version} columns={[
-      { key: 'name', label: 'Store', render: (row) => <strong>{row.store.name}</strong> },
+      { key: 'name', label: 'Store', render: (row) => <strong className="font-semibold text-ink">{row.store.name}</strong> },
       { key: 'sellerName', label: 'Seller' },
       { key: 'city', label: 'City', render: (row) => row.store.address.city },
       { key: 'pin', label: 'PIN code', render: (row) => row.store.address.pinCode },
       { key: 'radius', label: 'Radius', render: (row) => row.coverage.radiusKm + ' km' },
       { key: 'state', label: 'Status', render: (row) => <Badge>{row.active ? 'Active' : 'Inactive'}</Badge> },
-      { key: 'action', label: 'Actions', render: (row) => <Button onClick={() => setStore(row)}>View and edit</Button> },
+      { key: 'action', label: 'Actions', align: 'right', render: (row) => <Button size="sm" onClick={() => setStore(row)}>View and edit</Button> },
     ]} />
     {store && <Dialog title={store.store.name} onClose={() => setStore(null)} wide>
       <p className="mb-3 text-xs text-muted">Store ID {store.id} · Seller ID {store.sellerId}</p>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button } from '../../components/ui'
+import { Button, Details, InlineLoader } from '../../components/ui'
 import { change, ist, read } from './api'
 
 export default function SellerOperations({ seller, onChange }) {
@@ -32,13 +32,34 @@ export default function SellerOperations({ seller, onChange }) {
       {seller.approvalStatus === 'APPROVED' && seller.operationalStatus !== 'SUSPENDED' &&
         <Button variant={seller.operationalStatus === 'ACTIVE' ? 'danger' : 'success'} disabled={busy} onClick={toggle}>{seller.operationalStatus === 'ACTIVE' ? 'Disable operations' : 'Enable operations'}</Button>}
     </div>
-    {error && <div className="space-y-2"><p role="alert" className="text-red-700">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></div>}
-    {!events && !error && <p role="status">Loading activity...</p>}
-    {events && <>
-      <p className="text-sm">{bank ? 'Bank account ending in ' + bank.lastFour : 'No bank account saved.'}</p>
-      <ul className="divide-y divide-line">{events.map((event) => <li className="py-2 text-xs" key={event.id}>
-        {event.event.replaceAll('_', ' ')} · {event.actor} · {ist(event.createdAt)}
-      </li>)}</ul>
-    </>}
+    {(bank || seller.bank || seller.bankAccount || seller.bankDetails) ? (() => {
+      const raw = bank ?? seller.bank ?? seller.bankAccount ?? seller.bankDetails
+      const account = raw?.bankAccount ?? raw?.bankDetails ?? raw
+      const holder = account.holder || account.holderName || account.accountHolder || account.accountHolderName || account.account_holder || account.account_holder_name
+      const bankName = account.bank || account.bankName || account.bank_name
+      const lastFour = account.lastFour || account.last4 || account.last_four || account.accountLastFour
+      const ifsc = account.ifsc || account.ifscCode || account.ifsc_code
+      const missingDetails = !holder && !bankName && !ifsc && Boolean(lastFour)
+      return <div className="space-y-2">
+        <h4 className="text-xs font-bold uppercase tracking-[0.06em] text-muted">Bank details</h4>
+        <Details entries={[
+          ['Account holder', holder],
+          ['Bank name', bankName],
+          ['Account number', lastFour ? `•••• •••• ${lastFour}` : null],
+          ['IFSC', ifsc ? String(ifsc).toUpperCase() : null],
+        ]} />
+        {missingDetails && <p className="text-xs text-muted">Account holder, bank name, and IFSC are not returned by the backend API for this endpoint.</p>}
+      </div>
+    })() : events && <p className="text-sm text-muted">No bank account saved.</p>}
+    {error && <div className="space-y-2"><p role="alert" className="text-red-700 dark:text-red-400">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></div>}
+    {!events && !error && <div className="space-y-2.5">
+      <InlineLoader label="Loading activity..." />
+      <div className="space-y-2" aria-hidden="true">
+        {Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-4 w-full rounded-md" />)}
+      </div>
+    </div>}
+    {events && <ul className="divide-y divide-line">{events.map((event) => <li className="py-2 text-xs" key={event.id}>
+      {event.event.replaceAll('_', ' ')} · {event.actor} · {ist(event.createdAt)}
+    </li>)}</ul>}
   </section>
 }

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { Badge, Button, Details, Dialog, Field, Filter, Form, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
+import { useEffect, useRef, useState } from 'react'
+import { Badge, Button, DetailSkeleton, Details, Dialog, Field, Filter, Form, InlineLoader, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { timestamp } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import { getApplication, listApplications, previewFile, reviewApplication } from './partners.service'
 
 const labels = { PHOTO: 'Profile photo', LICENCE: 'Driving licence', RC: 'Vehicle registration certificate',
@@ -15,21 +16,35 @@ export default function PartnersPage({ applications = false }) {
   const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(null)
+  const silentRef = useRef(false)
 
   useEffect(() => {
     let active = true
-    setRows(null)
-    setError('')
+    const silent = silentRef.current
+    silentRef.current = false
+    if (!silent) {
+      setRows(null)
+      setError('')
+    }
     listApplications({ page, query, ...(status ? { status } : {}) }).then((data) => {
-      if (active) { setRows(data.rows); setHasMore(data.hasMore) }
-    }).catch((failure) => { if (active) setError(failure.message) })
+      if (active) {
+        setRows(data.rows)
+        setHasMore(data.hasMore)
+        if (silent) setError('')
+      }
+    }).catch((failure) => { if (active && !silent) setError(failure.message) })
     return () => { active = false }
   }, [page, query, status, revision])
+
+  useRealtimeRefresh(['partners'], () => {
+    silentRef.current = true
+    refresh((value) => value + 1)
+  })
 
   return <>
     <PageHeader title={applications ? 'Delivery Partner Applications' : 'Delivery Partners'}
       action={<Button onClick={() => refresh((value) => value + 1)}>Refresh</Button>} />
-    {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
+    {error && <p role="alert" className="mb-3 text-red-700 dark:text-red-400">{error}</p>}
     <section className="panel overflow-hidden">
       <Toolbar>
         <SearchBox value={query} placeholder="Search by name, email or phone" onChange={(value) => {
@@ -38,20 +53,20 @@ export default function PartnersPage({ applications = false }) {
         <Filter label="All statuses" value={status} onChange={(value) => { setStatus(value); setPage(1) }}
           options={['SUBMITTED','PENDING','APPROVED','REJECTED','ACTIVE','INACTIVE','SUSPENDED']} />
       </Toolbar>
-      <Table rows={rows ?? []} pageSize={20} empty={rows || error ? 'No matching applications.' : 'Loading applications…'} columns={[
-        { key: 'name', label: 'Partner', render: (row) => <div><strong>{row.name}</strong><p className="text-muted">{row.email || row.phone}</p></div> },
+      <Table rows={rows ?? []} pageSize={20} loading={rows === null && !error} loadingLabel="Loading applications…" empty="No matching applications." columns={[
+        { key: 'name', label: 'Partner', render: (row) => <div><strong className="font-semibold text-ink">{row.name}</strong><p className="text-xs text-muted">{row.email || row.phone}</p></div> },
         { key: 'approvalStatus', label: 'Application', render: (row) => <Badge>
           {row.approvalStatus === 'PENDING' && !row.submittedAt ? 'Draft' : row.approvalStatus}
         </Badge> },
         { key: 'operationalStatus', label: 'Operational', render: (row) => <Badge>{row.operationalStatus}</Badge> },
         { key: 'submittedAt', label: 'Submitted', render: (row) => row.submittedAt ? timestamp(row.submittedAt) : '—' },
-        { key: 'actions', label: 'Actions', render: (row) => <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setSelected(row.id)}>View</Button>
+        { key: 'actions', label: 'Actions', align: 'right', render: (row) => <div className="flex flex-wrap justify-end gap-2 md:flex-nowrap">
+          <Button size="sm" onClick={() => setSelected(row.id)}>View</Button>
           {row.approvalStatus === 'PENDING' && row.submittedAt &&
-            <Button variant="warning" onClick={() => setSelected(row.id)}>Pending</Button>}
+            <Button size="sm" variant="warning" onClick={() => setSelected(row.id)}>Pending</Button>}
         </div> },
       ]} />
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-3.5 py-3 sm:justify-end sm:px-4">
         <Button disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous</Button>
         <Button disabled={!rows || !hasMore} onClick={() => setPage((value) => value + 1)}>Next</Button>
       </div>
@@ -85,7 +100,7 @@ function ApplicationDetail({ id, onChange }) {
     finally { setLoadingFile(false) }
   }
 
-  if (!record) return <p role={error ? 'alert' : 'status'}>{error || 'Loading application…'}</p>
+  if (!record) return error ? <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p> : <DetailSkeleton label="Loading application…" />
   const reviewable = record.approvalStatus === 'PENDING' && record.submittedAt
   const approved = record.approvalStatus === 'APPROVED'
   const operational = record.operationalStatus
@@ -108,11 +123,11 @@ function ApplicationDetail({ id, onChange }) {
     ]} />
     <section className="space-y-2 border-t border-line pt-4">
       <h3 className="font-semibold">Documents</h3>
-      {error && <p role="alert" className="text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}
       {!record.files.length && <p className="text-sm text-muted">No documents uploaded.</p>}
       <div className="flex flex-wrap gap-2">{record.files.map((file) => <Button key={file.purpose}
         disabled={loadingFile} onClick={() => openFile(file.purpose)}>{labels[file.purpose]}</Button>)}</div>
-      {loadingFile && <p role="status">Preparing secure preview…</p>}
+      {loadingFile && <InlineLoader label="Preparing secure preview…" />}
       {preview && <div className="space-y-2 rounded-lg border border-line p-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><strong>{labels[preview.purpose]}</strong>
           <Button onClick={() => setPreview(null)}>Close preview</Button></div>

@@ -1,36 +1,118 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: "Inter", "Segoe UI", Arial, sans-serif;
-  --color-ink: #191918;
-  --color-muted: #696864;
-  --color-line: #eae8e4;
-  --color-canvas: #faf9f7;
-  --color-accent: #ed712b;
-  --color-accent-soft: #fff0e5;
+:root {
+  color-scheme: light;
+  --color-ink: #09090b;
+  --color-muted: #52525b;
+  --color-line: #e4e4e7;
+  --color-canvas: #f7f7f9;
+  --color-surface: #ffffff;
+  --color-surface-2: #fafafa;
+  --color-surface-3: #f1f1f4;
+  --color-accent: #f97316;
+  --color-accent-soft: #fff4eb;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-ink: #f5f5f5;
+  --color-muted: #e4e4e7;
+  --color-line: #2a2a33;
+  --color-canvas: #09090b;
+  --color-surface: #121216;
+  --color-surface-2: #19191f;
+  --color-surface-3: #26262f;
+  --color-accent: #fb923c;
+  --color-accent-soft: #431407;
+}
+
+@theme inline {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-line: var(--color-line);
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-2: var(--color-surface-2);
+  --color-surface-3: var(--color-surface-3);
+  --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
 }
 
 @layer base {
-  body { @apply m-0 min-w-72 bg-canvas text-ink antialiased; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  body {
+    @apply m-0 min-w-72 bg-canvas font-sans text-[14px] leading-relaxed text-ink antialiased transition-colors duration-200;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3, h4 { @apply tracking-tight text-ink; }
+  option { background-color: var(--color-surface); color: var(--color-ink); }
   button, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
 }
 
 @layer components {
-  .panel { @apply rounded-2xl border border-line bg-white shadow-[0_2px_8px_#201a1406]; }
-  .control { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-canvas; }
-  .field-label { @apply mb-1.5 block text-sm font-semibold; }
-  .table-head { @apply bg-[#faf9f7] text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted; }
-  .table-cell { @apply px-3 py-3 text-sm sm:px-4 sm:py-3.5; }
-  .subtle-link { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-[#a34216]; }
+  .panel { @apply rounded-2xl border border-line bg-surface shadow-[0_1px_3px_#09090b08,0_10px_28px_-10px_#09090b0e] transition-[border-color,box-shadow,transform] duration-200 ease-out dark:shadow-[0_2px_6px_#00000070,0_12px_28px_-8px_#00000090]; }
+  .control { @apply h-10 w-full rounded-xl border border-[#d4d4d8] bg-surface px-3.5 py-2 text-[13.5px] font-medium text-ink shadow-[0_1px_2px_#09090b06] transition-all placeholder:font-normal placeholder:text-muted/75 hover:border-ink/35 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:bg-surface-2 disabled:text-muted dark:border-[#363642] dark:shadow-none dark:placeholder:text-[#f5f5f5]/60 dark:hover:border-accent/45; }
+  textarea.control { @apply h-auto min-h-20; }
+  .field-label { @apply mb-1.5 block text-[12.5px] font-semibold tracking-[-0.005em] text-ink; }
+  .table-head { @apply border-b border-line bg-[#f3f3f6] text-left text-[11px] font-bold uppercase tracking-[0.09em] text-muted dark:bg-[#1a1a22] dark:text-[#f5f5f5]/85; }
+  .table-cell { @apply px-3.5 py-3 text-[13.5px] leading-snug text-ink/90 tabular-nums dark:text-[#f5f5f5] sm:px-4 sm:py-3.5; }
+  .subtle-link { @apply inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline decoration-accent/40 underline-offset-4 transition-colors hover:text-[#ea580c] hover:decoration-accent dark:text-[#f5f5f5] dark:hover:text-accent; }
 }
 
 @keyframes enter {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.enter { animation: enter 160ms ease-out; }
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes drawer-enter {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes progress-bar {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(70%); }
+  100% { transform: translateX(220%); }
+}
+.enter { animation: enter 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.dialog-enter[open] { animation: dialog-enter 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.drawer-enter { animation: drawer-enter 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.skeleton {
+  background: linear-gradient(90deg, var(--color-surface-2) 25%, var(--color-surface-3) 50%, var(--color-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.45s ease-in-out infinite;
+}
+.loading-bar {
+  position: relative;
+  overflow: hidden;
+  height: 3px;
+  background: var(--color-surface-3);
+}
+.loading-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  animation: progress-bar 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }
 }

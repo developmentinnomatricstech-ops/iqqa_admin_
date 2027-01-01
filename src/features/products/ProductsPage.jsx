@@ -11,13 +11,13 @@ export default function ProductsPage() {
   return <>
     <PageHeader title="Products" description="Review seller products and control customer visibility." />
     <RemoteTable path="products" version={version} filters={['PENDING','APPROVED','REJECTED','INACTIVE']} columns={[
-      { key: 'name', label: 'Product' }, { key: 'sellerName', label: 'Seller' }, { key: 'categoryName', label: 'Category' },
+      { key: 'name', label: 'Product', render: (row) => <strong className="font-semibold text-ink">{row.name}</strong> }, { key: 'sellerName', label: 'Seller' }, { key: 'categoryName', label: 'Category' },
       { key: 'status', label: 'Approval', render: (row) => <Badge>{row.status}</Badge> },
       { key: 'updatedAt', label: 'Updated (IST)', render: (row) => ist(row.updatedAt) },
-      { key: 'actions', label: 'Actions', render: (row) => <div className="flex flex-wrap gap-2">
-        <Button onClick={() => setItem(row)}>View product</Button>
-        {row.status === 'PENDING' && <Button variant="warning" onClick={() => setItem(row)}>Pending</Button>}
-        <Button variant="danger" onClick={() => { setItem(row); setAction('delete') }}>Delete</Button>
+      { key: 'actions', label: 'Actions', align: 'right', render: (row) => <div className="flex flex-wrap justify-end gap-2 md:flex-nowrap">
+        <Button size="sm" onClick={() => setItem(row)}>View product</Button>
+        {row.status === 'PENDING' && <Button size="sm" variant="warning" onClick={() => setItem(row)}>Pending</Button>}
+        <Button size="sm" variant="danger" onClick={() => { setItem(row); setAction('delete') }}>Delete</Button>
       </div> },
     ]} />
     {item && <Dialog title={action === 'delete' ? 'Delete product' : item.name} onClose={close} wide>
@@ -34,7 +34,7 @@ export default function ProductsPage() {
           await remove('products/' + item.id)
           close(); setVersion((value) => value + 1)
         }}>
-        <p className="text-sm sm:col-span-2">Delete {item.name} from both panels and the customer catalog? Historical records are retained.</p>
+        <p className="rounded-xl border border-line bg-surface-2 p-4 text-sm font-medium text-ink sm:col-span-2">Delete {item.name} from both panels and the customer catalog? Historical records are retained.</p>
       </Form> : action ? <Form onClose={() => setAction('')} submitVariant={action === 'approve' ? 'success' : 'danger'} label={action === 'reject' ? 'Reject product' : 'Confirm ' + action}
         onSave={async (fields) => {
           const reason = fields.get('reason')?.trim()

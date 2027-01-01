@@ -2,6 +2,9 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, ProtectedRoute } from './features/auth/AuthContext'
+import OfflineModal from './components/OfflineModal'
+import { RealtimeProvider } from './services/RealtimeContext'
+import { ThemeProvider } from './services/ThemeContext'
 import LoginPage from './features/auth/LoginPage'
 import DashboardPage from './features/dashboard/DashboardPage'
 import SellersPage from './features/sellers/SellersPage'
@@ -16,14 +19,25 @@ import HomepagePage from './features/homepage/HomepagePage'
 import StoresPage from './features/stores/StoresPage'
 import DeliveryChargesPage from './features/delivery-charges/DeliveryChargesPage'
 import PaymentsPage from './features/payments/PaymentsPage'
+import HistoryPage from './features/history/HistoryPage'
 import SettingsPage from './features/settings/SettingsPage'
 import AdminLayout from './layouts/AdminLayout'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <AuthProvider>
-        <Toaster position="top-right" toastOptions={{ duration: 2800 }} />
+    <ThemeProvider>
+      <AuthProvider>
+        <RealtimeProvider>
+          <Toaster position="top-right" toastOptions={{
+          duration: 2800,
+          style: {
+            background: 'var(--color-surface)',
+            color: 'var(--color-ink)',
+            border: '1px solid var(--color-line)',
+          },
+        }} />
+        <OfflineModal />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<ProtectedRoute />}>
@@ -43,11 +57,14 @@ createRoot(document.getElementById('root')).render(
               <Route path="stores" element={<StoresPage />} />
               <Route path="delivery-charges" element={<DeliveryChargesPage />} />
               <Route path="payments" element={<PaymentsPage />} />
+              <Route path="history" element={<HistoryPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-    </AuthProvider>
+          </Routes>
+        </RealtimeProvider>
+      </AuthProvider>
+    </ThemeProvider>
   </BrowserRouter>,
 )

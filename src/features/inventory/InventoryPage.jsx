@@ -11,11 +11,11 @@ export default function InventoryPage() {
   const storeId = validId(store) ? store : undefined
   return <>
     <PageHeader title="Inventory" description="View real stock and pricing across seller stores." />
-    <div className="mb-4 grid gap-2 sm:grid-cols-2">
+    <div className="panel mb-4 grid gap-3 p-4 sm:grid-cols-2">
       <Field label="Seller ID (optional)" value={seller} onChange={(event) => setSeller(event.target.value.trim())} />
       <Field label="Store ID (optional)" value={store} onChange={(event) => setStore(event.target.value.trim())} />
     </div>
-    {((seller && !sellerId) || (store && !storeId)) && <p role="alert" className="mb-4 text-sm text-red-700">Enter a complete store or seller ID.</p>}
+    {((seller && !sellerId) || (store && !storeId)) && <p role="alert" className="mb-4 text-sm text-red-700 dark:text-red-400">Enter a complete store or seller ID.</p>}
     <RemoteTable key={String(sellerId) + String(storeId)} path="inventory" scope={{ sellerId, storeId }} filters={['AVAILABLE','LOW_STOCK','OUT_OF_STOCK']} columns={[
       { key: 'sellerName', label: 'Seller' }, { key: 'storeName', label: 'Store' },
       { key: 'productName', label: 'Product' }, { key: 'label', label: 'Variant' },

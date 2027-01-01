@@ -69,6 +69,8 @@ export default function PaymentsPage() {
   useEffect(() => {
     if (invalidDates) return
     let active = true
+    const silent = silentRef.current
+    silentRef.current = false
     const timer = setTimeout(() => {
       setLoading(true)
       setError('')
@@ -80,9 +82,9 @@ export default function PaymentsPage() {
           setResult(null)
         }
       }).finally(() => {
-        if (active) setLoading(false)
+        if (active && !silent) setLoading(false)
       })
-    }, 200)
+    }, silent ? 0 : 200)
     return () => { active = false; clearTimeout(timer) }
   }, [revision, page, query, tab, status, from, to, invalidDates])
 

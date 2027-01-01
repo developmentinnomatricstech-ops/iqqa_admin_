@@ -1,8 +1,17 @@
 import { useState } from 'react'
 import { Upload, X } from 'lucide-react'
-import { Button, ImageThumb } from './ui'
+import { Button, ImageThumb, Spinner } from './ui'
 
-export default function ImageUploader({ images, onChange, multiple = false, label = 'Image' }) {
+export default function ImageUploader({
+  images,
+  onChange,
+  multiple = false,
+  label = 'Image',
+  maxSize = 400_000,
+  maxLabel = '400 KB',
+  allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+  typeLabel = 'PNG, JPEG, WebP or GIF',
+}) {
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   async function upload(event) {
@@ -10,8 +19,8 @@ export default function ImageUploader({ images, onChange, multiple = false, labe
     event.target.value = ''
     if (!files.length) return
     setError('')
-    if (files.some((file) => !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size > 400_000)) {
-      setError('Choose PNG, JPEG, WebP or GIF images under 400 KB each.')
+    if (files.some((file) => !allowedTypes.includes(file.type) || file.size > maxSize)) {
+      setError(`Choose ${typeLabel} images under ${maxLabel} each.`)
       return
     }
     if (multiple && images.length + files.length > 6) {
@@ -39,11 +48,11 @@ export default function ImageUploader({ images, onChange, multiple = false, labe
         <Button variant="danger" aria-label={`Remove image ${index + 1}`} className="absolute -right-1 -top-1 p-0.5"
           onClick={() => onChange(images.filter((_, item) => item !== index))}><X size={13} /></Button>
       </div>)}
-      <label className="relative flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-3 py-3 text-sm hover:bg-canvas focus-within:ring-2 focus-within:ring-accent">
-        <Upload size={16} />{reading ? 'Reading image…' : 'Upload image'}
-        <input className="absolute inset-0 w-full cursor-pointer opacity-0" aria-label={`Upload ${label.toLowerCase()}`} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple={multiple} onChange={upload} disabled={reading} />
+      <label className="relative flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-3 py-3 text-sm hover:bg-surface-2 focus-within:ring-2 focus-within:ring-accent">
+        {reading ? <Spinner size={15} /> : <Upload size={16} />}{reading ? 'Reading image…' : 'Upload image'}
+        <input className="absolute inset-0 w-full cursor-pointer opacity-0" aria-label={`Upload ${label.toLowerCase()}`} type="file" accept={allowedTypes.join(',')} multiple={multiple} onChange={upload} disabled={reading} />
       </label>
     </div>
-    {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
   </div>
 }

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Button } from '../../components/ui'
+import { Button, InlineLoader } from '../../components/ui'
 
 export const fileNames = {
-  LOGO: 'Store logo', STORE_PHOTO: 'Store photograph', GST_CERTIFICATE: 'GST certificate',
-  PAN_CARD: 'PAN card', MASKED_AADHAAR: 'Masked Aadhaar', ALTERNATIVE_ID: 'Alternative identity document',
+  STORE_PHOTO: 'Store photograph', GST_CERTIFICATE: 'GST certificate',
+  PAN_CARD: 'PAN card', MASKED_AADHAAR: 'Masked Aadhaar', IDENTITY: 'Masked Aadhaar',
 }
-export const isStoreImage = (type) => type === 'LOGO' || type === 'STORE_PHOTO'
+export const isStoreImage = (type) => type === 'STORE_PHOTO'
 
 export default function FileList({ files, onPreview, onUpload, required = [], onBusy = () => {} }) {
   const [error, setError] = useState('')
@@ -20,13 +20,14 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
     catch (failure) { setError(failure.message) }
     finally { setBusy(''); onBusy(false) }
   }
-  const types = onUpload ? Object.keys(fileNames) : files.map(({ purpose }) => purpose)
+  const types = (onUpload ? Object.keys(fileNames) : files.map(({ purpose }) => purpose))
+    .filter((purpose) => purpose in fileNames)
   if (!types.length) return <p className="text-sm text-muted">No files uploaded.</p>
 
   return <div className="space-y-3">
     {types.map((purpose) => {
       const file = files.find((item) => item.purpose === purpose)
-      return <div key={purpose} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3">
+      return <div key={purpose} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface p-3.5">
         <div className="text-sm font-semibold">{fileNames[purpose]}
           {required.includes(purpose) && <span className="ml-2 text-xs text-muted">Required</span>}
           <p className="text-xs font-normal text-muted">{file ? Math.ceil(file.size_bytes / 1024) + ' KB uploaded' : 'Awaiting file'}</p>
@@ -49,8 +50,8 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
         </div>
       </div>
     })}
-    {busy && <p role="status" className="text-sm text-muted">Working on {fileNames[busy]}...</p>}
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {busy && <InlineLoader label={`Working on ${fileNames[busy]}...`} />}
+    {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
     {preview && <div className="rounded-lg border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <a className="subtle-link" href={preview.url} target="_blank" rel="noopener noreferrer">Open {preview.name}</a>

@@ -1,44 +1,50 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Image, Inbox, Search, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Image, Inbox, Search, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 const buttonStyles = {
-  primary: 'bg-ink text-white hover:bg-neutral-700',
-  secondary: 'border border-line bg-white text-ink hover:bg-canvas',
-  danger: 'bg-red-700 text-white hover:bg-red-800',
-  success: 'bg-green-700 text-white hover:bg-green-800',
-  warning: 'border border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200',
-  ghost: 'border border-line text-muted hover:bg-canvas hover:text-ink',
+  primary: 'bg-[#09090b] text-white hover:bg-[#1c1c21] ring-1 ring-[#09090b] hover:ring-accent/55 dark:bg-[#ea580c] dark:text-[#f5f5f5] dark:ring-[#ea580c] dark:hover:bg-[#f97316]',
+  secondary: 'border border-line bg-surface text-ink hover:border-accent/50 hover:bg-accent-soft/50 hover:text-ink dark:text-[#f5f5f5] dark:hover:border-accent/55 dark:hover:bg-surface-3',
+  danger: 'bg-red-700 text-white hover:bg-red-800 dark:bg-red-700 dark:text-[#f5f5f5] dark:hover:bg-red-600',
+  success: 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-700 dark:text-[#f5f5f5] dark:hover:bg-emerald-600',
+  warning: 'border border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200 dark:border-amber-600/60 dark:bg-amber-900/60 dark:text-[#f5f5f5] dark:hover:bg-amber-800/70',
+  ghost: 'border border-line text-muted hover:border-accent/45 hover:bg-accent-soft/45 hover:text-[#c2410c] dark:text-[#f5f5f5] dark:hover:border-accent/50 dark:hover:bg-surface-3 dark:hover:text-accent',
 }
 
-export function Button({ variant = 'secondary', className = '', type = 'button', children, ...props }) {
-  return <button type={type} className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
+const buttonSizes = {
+  md: 'min-h-10 px-3.5 py-2 text-[13px]',
+  sm: 'min-h-9 px-3 py-1.5 text-xs md:min-h-8',
+}
+
+export function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', children, ...props }) {
+  return <button type={type} className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-[-0.005em] shadow-[0_1px_2px_#09090b0a] transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonSizes[size]} ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
 }
 
 export function PageHeader({ title, description, action }) {
   return <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6 sm:gap-4">
     <div className="min-w-0">
-      <h1 className="text-2xl font-bold leading-tight tracking-[-0.045em] sm:text-[34px]">{title}</h1>
-      {description && <p className="mt-1.5 text-sm text-muted">{description}</p>}
+      <h1 className="text-[26px] font-extrabold leading-[1.15] tracking-[-0.035em] text-ink sm:text-[32px]">{title}</h1>
+      {description && <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-muted sm:text-sm">{description}</p>}
+      <span className="mt-3 block h-1 w-10 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c]" aria-hidden="true" />
     </div>
-    {action && <div className="shrink-0">{action}</div>}
+    {action && <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0">{action}</div>}
   </div>
 }
 
 export function PanelHeader({ title, subtitle, action }) {
-  return <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+  return <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
     <div>
-      <h2 className="text-[15px] font-bold tracking-tight">{title}</h2>
-      {subtitle && <p className="mt-1 text-xs text-muted">{subtitle}</p>}
+      <h2 className="text-[15px] font-bold tracking-[-0.015em] text-ink">{title}</h2>
+      {subtitle && <p className="mt-0.5 text-xs leading-relaxed text-muted">{subtitle}</p>}
     </div>
     {action}
   </div>
 }
 
-const success = ['Approved', 'Accepted', 'Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock']
-const warning = ['Low stock', 'Preparing', 'Pending', 'Pending submission', 'Pending review', 'Confirmed', 'Assigned']
-const attention = ['Out for delivery', 'Picked up', 'Refunded']
-const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended']
+const success = ['Approved', 'Accepted', 'Active', 'Available', 'Eligible', 'Online', 'Delivered', 'Paid', 'In stock', 'Completed', 'Captured', 'Collected']
+const warning = ['Low stock', 'Preparing', 'Pending', 'Pending submission', 'Pending review', 'Confirmed', 'Assigned', 'Placed', 'Packed']
+const attention = ['Out for delivery', 'Picked up', 'Refunded', 'Authorized', 'Submitted', 'Scheduled']
+const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended', 'Payment expired', 'Expired']
 
 export function Badge({ children, dot = true, tone }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
@@ -64,19 +70,93 @@ export function SearchBox({ value, onChange, placeholder = 'Search records…', 
 }
 
 export function Filter({ label, value, onChange, options }) {
-  return <select aria-label={label} className="control w-full sm:w-auto" value={value} onChange={(event) => onChange(event.target.value)}>
-    <option value="">{label}</option>
-    {options.map((option) => typeof option === 'string'
-      ? <option key={option}>{option}</option>
-      : <option key={option.id} value={option.id}>{option.name}</option>)}
-  </select>
+  return <div className="relative w-full sm:w-auto sm:min-w-44">
+    <select aria-label={label} className="control appearance-none pr-9" value={value} onChange={(event) => onChange(event.target.value)}>
+      <option value="">{label}</option>
+      {options.map((option) => typeof option === 'string'
+        ? <option key={option}>{option}</option>
+        : <option key={option.id} value={option.id}>{option.name}</option>)}
+    </select>
+    <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
+  </div>
 }
 
 export function Toolbar({ children }) {
-  return <div className="flex flex-col gap-2 border-b border-line p-3 sm:flex-row sm:flex-wrap sm:items-center sm:p-4">{children}</div>
+  return <div className="flex flex-col gap-2.5 border-b border-line bg-surface-2/85 px-3.5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">{children}</div>
 }
 
-export function Table({ rows, columns, pageSize = 8, empty = 'No matching records.', resetKey }) {
+export function Spinner({ size = 16, className = '' }) {
+  return <span aria-hidden="true" style={{ width: size, height: size }}
+    className={`inline-block shrink-0 animate-spin rounded-full border-2 border-line border-t-accent ${className}`} />
+}
+
+export function InlineLoader({ label = 'Loading…', className = '' }) {
+  return <div role="status" className={`inline-flex items-center gap-2.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-xs font-semibold text-muted ${className}`}>
+    <Spinner size={14} />
+    <span>{label}</span>
+  </div>
+}
+
+const skeletonWidths = ['w-28', 'w-36', 'w-24', 'w-32', 'w-20', 'w-16']
+
+export function TableSkeleton({ columns = 5, rows = 6, label = 'Loading records…' }) {
+  const cols = Math.max(2, Math.min(columns, 8))
+  return <div role="status" aria-busy="true">
+    <span className="sr-only">{label}</span>
+    <div className="loading-bar" aria-hidden="true" />
+    <div className="space-y-2.5 bg-surface-2 p-3 md:hidden" aria-hidden="true">
+      {Array.from({ length: Math.min(rows, 4) }).map((_, rowIndex) => <div key={rowIndex} className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
+        {Array.from({ length: Math.min(cols, 4) }).map((__, colIndex) => <div key={colIndex} className="flex items-center justify-between gap-3">
+          <span className="skeleton h-3 w-16 rounded-md" />
+          <span className={`skeleton h-3.5 rounded-md ${colIndex === 0 ? 'w-32' : 'w-24'}`} />
+        </div>)}
+      </div>)}
+    </div>
+    <div className="hidden overflow-hidden md:block" aria-hidden="true">
+      <div className="grid gap-4 border-b border-line bg-surface-2 px-3.5 py-3 sm:px-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+        {Array.from({ length: cols }).map((_, i) => <span key={i} className="skeleton h-3 w-20 rounded-md" />)}
+      </div>
+      <div className="divide-y divide-line">
+        {Array.from({ length: rows }).map((_, r) => <div key={r} className="grid items-center gap-4 px-3.5 py-4 sm:px-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+          {Array.from({ length: cols }).map((__, c) => <span key={c} className={`skeleton h-3.5 rounded-md ${skeletonWidths[(r + c) % skeletonWidths.length]} ${c === cols - 1 ? 'justify-self-end' : ''}`} />)}
+        </div>)}
+      </div>
+    </div>
+  </div>
+}
+
+export function DetailSkeleton({ label = 'Loading details…' }) {
+  return <div role="status" aria-busy="true" className="space-y-4">
+    <span className="sr-only">{label}</span>
+    <div className="loading-bar rounded-full" aria-hidden="true" />
+    <div className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-surface-2 p-4 sm:grid-cols-2" aria-hidden="true">
+      {Array.from({ length: 6 }).map((_, i) => <div key={i} className="space-y-2">
+        <span className="skeleton block h-2.5 w-20 rounded-md" />
+        <span className={`skeleton block h-4 rounded-md ${i % 2 === 0 ? 'w-40' : 'w-32'}`} />
+      </div>)}
+    </div>
+    <div className="space-y-2.5 rounded-xl border border-line p-4" aria-hidden="true">
+      <span className="skeleton block h-3.5 w-32 rounded-md" />
+      <span className="skeleton block h-3 w-full rounded-md" />
+      <span className="skeleton block h-3 w-4/5 rounded-md" />
+    </div>
+  </div>
+}
+
+export function FormSkeleton({ fields = 3, label = 'Loading…' }) {
+  return <div role="status" aria-busy="true" className="space-y-4">
+    <span className="sr-only">{label}</span>
+    <div className="loading-bar rounded-full" aria-hidden="true" />
+    <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
+      {Array.from({ length: fields }).map((_, i) => <div key={i} className="space-y-2">
+        <span className="skeleton block h-3 w-24 rounded-md" />
+        <span className="skeleton block h-10 w-full rounded-xl" />
+      </div>)}
+    </div>
+  </div>
+}
+
+export function Table({ rows, columns, pageSize = 8, empty = 'No matching records.', loading = false, loadingLabel = 'Loading records…', resetKey }) {
   const [page, setPage] = useState(1)
   useEffect(() => { setPage(1) }, [resetKey])
   const pages = Math.max(1, Math.ceil(rows.length / pageSize))
@@ -84,38 +164,45 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
   const start = Number.isFinite(pageSize) ? (current - 1) * pageSize : 0
   const visibleRows = rows.slice(start, start + pageSize)
 
-  if (!rows.length) return <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-sm text-muted"><Inbox size={24} />{empty}</div>
+  if (loading) return <TableSkeleton columns={columns.length} rows={Math.min(Number.isFinite(pageSize) ? pageSize : 6, 6)} label={loadingLabel} />
+  if (!rows.length) return <div className="flex flex-col items-center gap-2.5 px-4 py-14 text-center text-sm text-muted">
+    <span className="grid size-11 place-items-center rounded-full border border-accent/25 bg-accent-soft text-accent"><Inbox size={20} /></span>
+    {empty}
+  </div>
 
   return <>
-    <div className="divide-y divide-line md:hidden">
-      {visibleRows.map((row) => <div key={row.id} className="space-y-2.5 p-3.5">
+    <div className="space-y-2.5 bg-surface-2 p-2.5 md:hidden">
+      {visibleRows.map((row) => <div key={row.id} className="min-w-0 space-y-2.5 overflow-hidden rounded-xl border border-line bg-surface p-3.5 shadow-[0_1px_2px_#09090b06] dark:shadow-none">
         {columns.map((column) => {
           const content = column.render ? column.render(row) : row[column.key]
           const isActions = column.key === 'actions' || column.key === 'action'
-          return isActions ? <div key={column.key} className="flex flex-wrap items-center justify-end gap-2 border-t border-line/60 pt-2.5">
+          return isActions ? <div key={column.key} className="flex flex-wrap items-center justify-end gap-2 border-t border-line/70 pt-2.5">
             {content}
-          </div> : <div key={column.key} className="flex items-start justify-between gap-3 text-sm">
-            <span className="shrink-0 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">{column.label}</span>
-            <div className="min-w-0 flex-1 text-right [overflow-wrap:anywhere]">{content}</div>
+          </div> : <div key={column.key} className="flex items-start justify-between gap-2.5 text-sm">
+            <span className="shrink-0 pt-0.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-muted">{column.label}</span>
+            <div className="min-w-0 flex-1 text-right font-medium [overflow-wrap:anywhere] tabular-nums">{content}</div>
           </div>
         })}
       </div>)}
     </div>
-    <div className="hidden overflow-x-auto md:block">
-      <table className="w-full border-collapse whitespace-nowrap">
+    <div className="hidden overflow-x-auto scroll-smooth overscroll-x-contain md:block">
+      <table className="w-full border-collapse">
         <thead className="table-head"><tr>{columns.map((column) =>
-          <th key={column.key} scope="col" className={`px-4 py-3 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
+          <th key={column.key} scope="col" className={`whitespace-nowrap px-3.5 py-3 sm:px-4 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
         )}</tr></thead>
         <tbody className="divide-y divide-line">{visibleRows.map((row) =>
-          <tr key={row.id} className="transition-colors hover:bg-canvas/70">
-            {columns.map((column) => <td key={column.key} className={`table-cell ${column.align === 'right' ? 'text-right' : ''}`}>
-              {column.render ? column.render(row) : row[column.key]}
-            </td>)}
+          <tr key={row.id} className="transition-colors hover:bg-accent-soft/35 dark:hover:bg-surface-2/90">
+            {columns.map((column) => {
+              const isActions = column.key === 'actions' || column.key === 'action'
+              return <td key={column.key} className={`table-cell ${isActions ? 'whitespace-nowrap' : '[overflow-wrap:anywhere]'} ${column.align === 'right' ? 'text-right' : ''}`}>
+                {column.render ? column.render(row) : row[column.key]}
+              </td>
+            })}
           </tr>
         )}</tbody>
       </table>
     </div>
-    {Number.isFinite(pageSize) && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted">
+    {Number.isFinite(pageSize) && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface-2 px-3.5 py-3 text-xs font-medium text-muted tabular-nums sm:px-4">
       <span>{start + 1}–{Math.min(start + pageSize, rows.length)} of {rows.length}</span>
       <div className="flex items-center gap-2">
         <Button aria-label="Previous page" className="p-1.5" disabled={current === 1} onClick={() => setPage(current - 1)}><ChevronLeft size={15} /></Button>
@@ -134,12 +221,12 @@ export function Dialog({ title, onClose, children, wide = false }) {
     return () => { if (element.open) element.close() }
   }, [])
   return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
-    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1rem)] overflow-auto rounded-2xl border border-line bg-white text-ink shadow-xl backdrop:bg-black/35 sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 sm:px-5">
-      <h2 className="min-w-0 break-words text-base font-bold sm:text-lg">{title}</h2>
-      <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={19} /></Button>
+    className={`dialog-enter fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-0.75rem)] overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/45 backdrop:backdrop-blur-[2px] focus:outline-none open:flex open:flex-col dark:shadow-[0_24px_60px_-12px_#00000090] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-3.5 py-3 sm:px-5 sm:py-3.5">
+      <h2 className="min-w-0 break-words text-base font-bold tracking-[-0.02em] text-ink sm:text-lg">{title}</h2>
+      <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={18} /></Button>
     </div>
-    <div className="p-4 sm:p-5">{children}</div>
+    <div className="min-h-0 flex-1 overflow-y-auto scroll-smooth overscroll-contain p-3.5 sm:p-5">{children}</div>
   </dialog>
 }
 
@@ -148,7 +235,7 @@ export function ConfirmDialog({ title, message, action = 'Delete', variant = 'da
   const [busy, setBusy] = useState(false)
   return <Dialog title={title} onClose={onClose}>
     <p className="text-sm text-muted">{message}</p>
-    {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">{error}</p>}
     <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
       <Button onClick={onClose}>Cancel</Button>
       <Button variant={variant} disabled={busy} onClick={async () => {
@@ -157,7 +244,7 @@ export function ConfirmDialog({ title, message, action = 'Delete', variant = 'da
         try { await onConfirm(); onClose() }
         catch (failure) { setError(failure.message) }
         finally { setBusy(false) }
-      }}>{action}</Button>
+      }}>{busy && <Spinner size={14} />}{action}</Button>
     </div>
   </Dialog>
 }
@@ -176,10 +263,10 @@ export function Form({ onSave, onClose, children, label = 'Save changes', submit
     } catch (failure) { setError(failure.message) } finally { setSaving(false) }
   }}>
     <div className="grid gap-4 sm:grid-cols-2">{children}</div>
-    {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:border dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-400">{error}</p>}
     <div className="mt-5 flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:flex-wrap sm:justify-end">
       {onClose && <Button onClick={onClose}>Cancel</Button>}
-      <Button variant={submitVariant} type="submit" disabled={saving}>{saving ? "Saving…" : label}</Button>
+      <Button variant={submitVariant} type="submit" disabled={saving}>{saving ? <><Spinner size={14} /> Saving…</> : label}</Button>
     </div>
   </form>
 }
@@ -192,23 +279,23 @@ export function Field({ label, full, children, ...props }) {
 }
 
 export function SelectField({ label, name, options, placeholder, full, ...props }) {
-  return <Field label={label} full={full}><select className="control" name={name} {...props}>
+  return <Field label={label} full={full}><div className="relative"><select className="control appearance-none pr-9" name={name} {...props}>
     {placeholder && <option value="">{placeholder}</option>}
     {options.map((option) => typeof option === 'string'
       ? <option key={option}>{option}</option>
       : <option key={option.id} value={option.id}>{option.name}</option>)}
-  </select></Field>
+  </select><ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" /></div></Field>
 }
 
 export function Checkbox({ label, name, defaultChecked, value }) {
   return <label className="flex items-center gap-2 self-end py-2 text-sm font-medium">
-    <input name={name} value={value} type="checkbox" defaultChecked={defaultChecked} className="size-4 accent-ink" />{label}
+    <input name={name} value={value} type="checkbox" defaultChecked={defaultChecked} className="size-4 accent-[#f97316]" />{label}
   </label>
 }
 
 export function ImageThumb({ src, alt = '', className = 'size-10' }) {
   const [failedSource, setFailedSource] = useState(null)
-  return <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-canvas text-muted ${className}`}>
+  return <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface-2 text-muted ${className}`}>
     {src && failedSource !== src
       ? <img src={src} alt={alt} loading="lazy" onError={() => setFailedSource(src)} className="size-full object-cover" />
       : <Image size={17} aria-label="Image unavailable" />}
@@ -216,10 +303,10 @@ export function ImageThumb({ src, alt = '', className = 'size-10' }) {
 }
 
 export function Details({ entries }) {
-  return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-canvas p-3.5 sm:grid-cols-2 sm:p-4">
+  return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-surface-2 p-3.5 sm:grid-cols-2 sm:p-4">
     {entries.map(([label, value]) => <div key={label} className="min-w-0">
-      <dt className="text-xs font-semibold text-muted">{label}</dt>
-      <dd className="mt-1 [overflow-wrap:anywhere] text-sm">{value || '—'}</dd>
+      <dt className="text-[11px] font-bold uppercase tracking-[0.07em] text-muted">{label}</dt>
+      <dd className="mt-1 [overflow-wrap:anywhere] text-[13.5px] font-medium leading-relaxed text-ink">{value || '—'}</dd>
     </div>)}
   </dl>
 }
