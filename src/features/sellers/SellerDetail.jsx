@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import FoodTypeBadge, { resolveFoodType } from '../../components/FoodTypeBadge'
 import { Badge, Button, DetailSkeleton, Details, Dialog, Field, Form } from '../../components/ui'
 import { ist as timestamp } from '../catalog/api'
 import CoverageEditor from './CoverageEditor'
@@ -107,6 +108,7 @@ export default function SellerDetail({ id, onClose, onChange }) {
               <h3 className="font-bold">{seller.store.name}</h3>
               <Details entries={[
                 ['Store name', seller.store.name], ['Business type', seller.store.businessType],
+                ...(resolveFoodType(seller.store) ? [['Food type', <FoodTypeBadge item={seller.store} />]] : []),
                 ['Description', seller.store.description],
                 ['Store email', seller.store.email], ['Store phone', seller.store.phone],
                 ['Address', [seller.store.address?.line1, seller.store.address?.line2, seller.store.address?.city, seller.store.address?.state, seller.store.address?.pinCode].filter(Boolean).join(', ')],

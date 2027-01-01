@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import FoodTypeBadge from '../../components/FoodTypeBadge'
 import { Badge, Button, Details, Dialog, Field, Form, PageHeader } from '../../components/ui'
 import { create, inr, ist, remove } from '../catalog/api'
 import RemoteTable from '../catalog/RemoteTable'
@@ -12,6 +13,7 @@ export default function ProductsPage() {
     <PageHeader title="Products" description="Review seller products and control customer visibility." />
     <RemoteTable path="products" version={version} filters={['PENDING','APPROVED','REJECTED','INACTIVE']} columns={[
       { key: 'name', label: 'Product', render: (row) => <strong className="font-semibold text-ink">{row.name}</strong> }, { key: 'sellerName', label: 'Seller' }, { key: 'categoryName', label: 'Category' },
+      { key: 'foodType', label: 'Food type', render: (row) => <FoodTypeBadge item={row} /> },
       { key: 'status', label: 'Approval', render: (row) => <Badge>{row.status}</Badge> },
       { key: 'updatedAt', label: 'Updated (IST)', render: (row) => ist(row.updatedAt) },
       { key: 'actions', label: 'Actions', align: 'right', render: (row) => <div className="flex flex-wrap justify-end gap-2 md:flex-nowrap">
@@ -22,7 +24,7 @@ export default function ProductsPage() {
     ]} />
     {item && <Dialog title={action === 'delete' ? 'Delete product' : item.name} onClose={close} wide>
       <Details entries={[
-        ['Seller', item.sellerName], ['Brand', item.brand], ['Category', item.categoryName], ['Approval', <Badge>{item.status}</Badge>],
+        ['Seller', item.sellerName], ['Brand', item.brand], ['Category', item.categoryName], ['Food type', <FoodTypeBadge item={item} />], ['Approval', <Badge>{item.status}</Badge>],
         ['Description', item.description], ['Reason', item.reason], ['Available', item.available ? 'Yes' : 'No'],
       ]} />
       <div className="my-4 flex flex-wrap gap-2">{item.images.map((image) => <img key={image.id} src={image.url} alt={item.name} className="size-20 rounded-lg object-cover sm:size-24" />)}</div>

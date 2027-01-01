@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import FoodTypeBadge, { resolveFoodType } from '../../components/FoodTypeBadge'
 import { Badge, Button, Checkbox, Dialog, Field, Form, ImageThumb, PageHeader, SearchBox, TableSkeleton, Toolbar } from '../../components/ui'
 import { matches } from '../../services/format'
 import { useRealtimeRefresh } from '../../services/RealtimeContext'
@@ -186,7 +187,7 @@ function CategoryProductsDialog({ entry, taxonomy, onChanged, onClose }) {
   }, [entry, attempt])
 
   const filtered = useMemo(() => (products || []).filter((item) =>
-    matches(query, item.name, item.brand, item.sellerName, item.categoryName, item.subcategoryName, item.status),
+    matches(query, item.name, item.brand, item.sellerName, item.categoryName, item.subcategoryName, item.status, resolveFoodType(item)),
   ), [products, query])
 
   const count = products ? products.length : (entry.productCount ?? 0)
@@ -238,6 +239,7 @@ function CategoryProductsDialog({ entry, taxonomy, onChanged, onClose }) {
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2">
               <div className="flex flex-wrap items-center justify-end gap-1.5">
+                <FoodTypeBadge item={product} fallback={null} />
                 <Badge>{product.status}</Badge>
                 <Badge>{product.available ? 'Available' : 'Unavailable'}</Badge>
                 <Button size="sm" variant="danger" onClick={() => setDeletingProduct(product)}>

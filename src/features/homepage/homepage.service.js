@@ -25,10 +25,10 @@ export async function listBanners() {
 }
 
 export async function saveBanner(banner) {
-  const name = banner.name?.trim()
+  const name = banner.name?.trim() || ''
   const imageUrl = typeof banner.imageUrl === 'string' ? banner.imageUrl.trim() : ''
-  if (!name || !imageUrl) {
-    throw new Error('Provide a banner title and image.')
+  if (!imageUrl) {
+    throw new Error('Provide a banner image or HTTPS URL.')
   }
   if (!isValidHttpsUrl(imageUrl) && !isSupportedBase64Image(imageUrl)) {
     throw new Error('Provide an HTTPS image URL or a JPEG, PNG or WebP image up to 4 MiB.')

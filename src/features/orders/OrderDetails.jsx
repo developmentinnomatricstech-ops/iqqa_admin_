@@ -1,5 +1,6 @@
 import { Check, Clock, PackageCheck, RefreshCw, ShoppingBag, Store, Truck, XCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import FoodTypeBadge from '../../components/FoodTypeBadge'
 import { Badge, Button, Details, Dialog, ImageThumb } from '../../components/ui'
 import { money } from '../../services/format'
 import { ist } from '../catalog/api'
@@ -111,7 +112,10 @@ export default function OrderDetails({ order, onClose, onRefresh, refreshing = f
               <div className="flex min-w-0 items-center gap-3">
                 <ImageThumb src={item.image} alt={item.name} className="size-10 rounded-lg" />
                 <div className="min-w-0">
-                  <p className="break-words font-medium text-ink">{item.name}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="break-words font-medium text-ink">{item.name}</p>
+                    <FoodTypeBadge item={item} fallback={null} />
+                  </div>
                   <p className="text-xs text-muted tabular-nums">
                     {item.label ? `${item.label} · ` : ''}Qty {item.quantity}
                   </p>

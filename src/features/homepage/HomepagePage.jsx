@@ -35,7 +35,7 @@ function BannerForm({ banner, categories, onSaved, onClose }) {
     onSave={async (values) => {
       await saveBanner({
         ...banner,
-        name: values.get('name').trim(),
+        name: values.get('name')?.trim() || '',
         subtitle: values.get('subtitle')?.trim() || '',
         imageUrl: images[0] || imageUrlInput.trim(),
         target: values.get('target'),
@@ -45,7 +45,7 @@ function BannerForm({ banner, categories, onSaved, onClose }) {
       await onSaved()
       onClose()
     }}>
-    <Field label="Banner title" name="name" required maxLength={100} defaultValue={banner.name} />
+    <Field label="Banner title (optional)" name="name" maxLength={100} defaultValue={banner.name || ''} />
     <Field label="Display order" name="sortOrder" type="number" min="0" step="1" required defaultValue={banner.sortOrder ?? 0} />
     <Field full label="Subtitle (optional)" name="subtitle" maxLength={140} defaultValue={banner.subtitle || ''} />
     <SelectField label="Target category" name="target" options={categories} placeholder="No category link" defaultValue={banner.target || ''} />
@@ -146,9 +146,9 @@ export default function HomepagePage() {
         empty="No homepage banners added yet. Click Add banner to create one."
         columns={[
           { key: 'name', label: 'Banner', render: (row) => <div className="flex items-center justify-end gap-3 text-left md:justify-start">
-            <ImageThumb src={row.imageUrl} alt={row.name} className="size-12 rounded-xl" />
+            <ImageThumb src={row.imageUrl} alt={row.name || 'Banner image'} className="size-12 rounded-xl" />
             <div className="min-w-0">
-              <strong className="block break-words font-semibold text-ink">{row.name}</strong>
+              <strong className="block break-words font-semibold text-ink">{row.name || 'Untitled banner'}</strong>
               {row.subtitle && <span className="block text-xs text-muted">{row.subtitle}</span>}
             </div>
           </div> },
@@ -156,7 +156,7 @@ export default function HomepagePage() {
           { key: 'sortOrder', label: 'Display order', render: (row) => row.sortOrder ?? 0 },
           { key: 'isActive', label: 'Visibility', render: (row) => <Badge>{row.isActive ? 'Online' : 'Hidden'}</Badge> },
           { key: 'actions', label: 'Actions', align: 'right', render: (row) => <div className="flex flex-wrap justify-end gap-1.5 md:flex-nowrap">
-            <Button size="sm" variant="ghost" className="px-2" aria-label={`Edit ${row.name}`} title="Edit" onClick={() => setEditing(row)}>
+            <Button size="sm" variant="ghost" className="px-2" aria-label={`Edit ${row.name || 'banner'}`} title="Edit" onClick={() => setEditing(row)}>
               <Pencil size={14} />
             </Button>
             <Button size="sm" variant="ghost" onClick={() => toggleVisibility(row)}>
@@ -183,11 +183,11 @@ export default function HomepagePage() {
           const targetName = categories.find((c) => c.id === banner.target)?.name
           return <article key={banner.id} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
             <div className="aspect-[16/9] w-full overflow-hidden bg-surface-2">
-              <img src={banner.imageUrl} alt={banner.name} className="size-full object-cover" />
+              <img src={banner.imageUrl} alt={banner.name || 'Homepage banner'} className="size-full object-cover" />
             </div>
             <div className="space-y-1.5 p-4">
               <div className="flex items-center justify-between gap-2">
-                <strong className="truncate text-sm font-bold text-ink">{banner.name}</strong>
+                <strong className="truncate text-sm font-bold text-ink">{banner.name || 'Banner'}</strong>
                 <span className="shrink-0 text-[11px] font-semibold text-muted tabular-nums">#{banner.sortOrder ?? 0}</span>
               </div>
               {banner.subtitle && <p className="text-xs text-muted">{banner.subtitle}</p>}
@@ -202,7 +202,7 @@ export default function HomepagePage() {
       <BannerForm banner={editing} categories={categories} onSaved={load} onClose={() => setEditing(null)} />
     </Dialog>}
 
-    {deleting && <ConfirmDialog title="Delete banner?" message={`Remove "${deleting.name}" from Banners?`}
+    {deleting && <ConfirmDialog title="Delete banner?" message={`Remove "${deleting.name || 'this banner'}" from Banners?`}
       onClose={() => setDeleting(null)} onConfirm={async () => {
         await deleteBanner(deleting.id)
         toast.success('Banner deleted')

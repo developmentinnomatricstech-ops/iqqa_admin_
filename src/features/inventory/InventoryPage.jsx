@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import FoodTypeBadge from '../../components/FoodTypeBadge'
 import { Badge, Field, PageHeader } from '../../components/ui'
 import RemoteTable from '../catalog/RemoteTable'
 import { inr, ist } from '../catalog/api'
@@ -18,7 +19,10 @@ export default function InventoryPage() {
     {((seller && !sellerId) || (store && !storeId)) && <p role="alert" className="mb-4 text-sm text-red-700 dark:text-red-400">Enter a complete store or seller ID.</p>}
     <RemoteTable key={String(sellerId) + String(storeId)} path="inventory" scope={{ sellerId, storeId }} filters={['AVAILABLE','LOW_STOCK','OUT_OF_STOCK']} columns={[
       { key: 'sellerName', label: 'Seller' }, { key: 'storeName', label: 'Store' },
-      { key: 'productName', label: 'Product' }, { key: 'label', label: 'Variant' },
+      { key: 'productName', label: 'Product', render: (row) => <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
+        <span className="font-semibold text-ink">{row.productName}</span>
+        <FoodTypeBadge item={row} fallback={null} />
+      </div> }, { key: 'label', label: 'Variant' },
       { key: 'quantity', label: 'Stock' }, { key: 'pricePaise', label: 'Store price', render: (row) => inr(row.pricePaise) },
       { key: 'status', label: 'Status', render: (row) => <Badge>{row.available ? row.status : 'Unavailable'}</Badge> },
       { key: 'updatedAt', label: 'Updated (IST)', render: (row) => row.updatedAt ? ist(row.updatedAt) : '—' },
