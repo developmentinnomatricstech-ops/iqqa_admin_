@@ -3,12 +3,12 @@ import { ChevronDown, ChevronLeft, ChevronRight, Image, Inbox, Search, X } from 
 import toast from 'react-hot-toast'
 
 const buttonStyles = {
-  primary: 'bg-[#09090b] text-white hover:bg-neutral-800 dark:bg-[#c2410c] dark:text-[#f5f5f5] dark:hover:bg-[#ea580c]',
-  secondary: 'border border-line bg-surface text-ink hover:border-ink/30 hover:bg-surface-2 dark:text-[#f5f5f5]',
+  primary: 'bg-[#09090b] text-white hover:bg-[#1c1c21] ring-1 ring-[#09090b] hover:ring-accent/55 dark:bg-[#ea580c] dark:text-[#f5f5f5] dark:ring-[#ea580c] dark:hover:bg-[#f97316]',
+  secondary: 'border border-line bg-surface text-ink hover:border-accent/50 hover:bg-accent-soft/50 hover:text-ink dark:text-[#f5f5f5] dark:hover:border-accent/55 dark:hover:bg-surface-3',
   danger: 'bg-red-700 text-white hover:bg-red-800 dark:bg-red-700 dark:text-[#f5f5f5] dark:hover:bg-red-600',
-  success: 'bg-green-700 text-white hover:bg-green-800 dark:bg-green-700 dark:text-[#f5f5f5] dark:hover:bg-green-600',
+  success: 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-700 dark:text-[#f5f5f5] dark:hover:bg-emerald-600',
   warning: 'border border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200 dark:border-amber-600/60 dark:bg-amber-900/60 dark:text-[#f5f5f5] dark:hover:bg-amber-800/70',
-  ghost: 'border border-line text-muted hover:border-ink/25 hover:bg-surface-2 hover:text-ink dark:text-[#f5f5f5]',
+  ghost: 'border border-line text-muted hover:border-accent/45 hover:bg-accent-soft/45 hover:text-[#c2410c] dark:text-[#f5f5f5] dark:hover:border-accent/50 dark:hover:bg-surface-3 dark:hover:text-accent',
 }
 
 const buttonSizes = {
@@ -25,7 +25,7 @@ export function PageHeader({ title, description, action }) {
     <div className="min-w-0">
       <h1 className="text-[26px] font-extrabold leading-[1.15] tracking-[-0.035em] text-ink sm:text-[32px]">{title}</h1>
       {description && <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-muted sm:text-sm">{description}</p>}
-      <span className="mt-3 block h-1 w-9 rounded-full bg-accent" aria-hidden="true" />
+      <span className="mt-3 block h-1 w-10 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c]" aria-hidden="true" />
     </div>
     {action && <div className="shrink-0">{action}</div>}
   </div>
@@ -43,16 +43,16 @@ export function PanelHeader({ title, subtitle, action }) {
 
 const success = ['Approved', 'Accepted', 'Active', 'Available', 'Eligible', 'Online', 'Delivered', 'Paid', 'In stock', 'Completed', 'Captured', 'Collected']
 const warning = ['Low stock', 'Preparing', 'Pending', 'Pending submission', 'Pending review', 'Confirmed', 'Assigned', 'Placed', 'Packed']
-const attention = ['Out for delivery', 'Picked up', 'Refunded', 'Authorized']
+const attention = ['Out for delivery', 'Picked up', 'Refunded', 'Authorized', 'Submitted', 'Scheduled']
 const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended', 'Payment expired', 'Expired']
 
 export function Badge({ children, dot = true }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
   const matches = (statuses) => statuses.some((status) => status.toLowerCase() === label)
-  const tone = matches(success) ? 'bg-[#eaf5ed] text-[#28603b] dark:bg-emerald-950/80 dark:text-[#f5f5f5] dark:ring-emerald-500/40'
-    : matches(warning) ? 'bg-[#fff4dd] text-[#80561e] dark:bg-amber-950/80 dark:text-[#f5f5f5] dark:ring-amber-500/40'
-      : matches(attention) ? 'bg-accent-soft text-[#c2410c] dark:text-[#f5f5f5] dark:ring-accent/50'
-        : matches(danger) ? 'bg-[#fceceb] text-[#9d3029] dark:bg-red-950/80 dark:text-[#f5f5f5] dark:ring-red-500/40'
+  const tone = matches(success) ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/85 dark:text-[#f5f5f5] dark:ring-emerald-500/45'
+    : matches(warning) ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/85 dark:text-[#f5f5f5] dark:ring-amber-500/45'
+      : matches(attention) ? 'bg-accent-soft text-[#c2410c] dark:bg-accent-soft/80 dark:text-[#f5f5f5] dark:ring-accent/55'
+        : matches(danger) ? 'bg-red-50 text-red-800 dark:bg-red-950/85 dark:text-[#f5f5f5] dark:ring-red-500/45'
           : 'bg-surface-3 text-muted dark:text-[#f5f5f5]'
   const dotTone = matches(success) ? 'dark:bg-emerald-400'
     : matches(warning) ? 'dark:bg-amber-400'
@@ -85,7 +85,7 @@ export function Filter({ label, value, onChange, options }) {
 }
 
 export function Toolbar({ children }) {
-  return <div className="flex flex-col gap-2.5 border-b border-line bg-surface-2 px-3.5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">{children}</div>
+  return <div className="flex flex-col gap-2.5 border-b border-line bg-surface-2/85 px-3.5 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:px-4">{children}</div>
 }
 
 export function Spinner({ size = 16, className = '' }) {
@@ -169,7 +169,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
 
   if (loading) return <TableSkeleton columns={columns.length} rows={Math.min(Number.isFinite(pageSize) ? pageSize : 6, 6)} label={loadingLabel} />
   if (!rows.length) return <div className="flex flex-col items-center gap-2.5 px-4 py-14 text-center text-sm text-muted">
-    <span className="grid size-11 place-items-center rounded-full border border-line bg-surface-2 text-accent"><Inbox size={20} /></span>
+    <span className="grid size-11 place-items-center rounded-full border border-accent/25 bg-accent-soft text-accent"><Inbox size={20} /></span>
     {empty}
   </div>
 
@@ -194,7 +194,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
           <th key={column.key} scope="col" className={`whitespace-nowrap px-3.5 py-3 sm:px-4 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
         )}</tr></thead>
         <tbody className="divide-y divide-line">{visibleRows.map((row) =>
-          <tr key={row.id} className="transition-colors hover:bg-surface-2">
+          <tr key={row.id} className="transition-colors hover:bg-accent-soft/35 dark:hover:bg-surface-2/90">
             {columns.map((column) => {
               const isActions = column.key === 'actions' || column.key === 'action'
               return <td key={column.key} className={`table-cell ${isActions ? 'whitespace-nowrap' : '[overflow-wrap:anywhere]'} ${column.align === 'right' ? 'text-right' : ''}`}>
@@ -292,7 +292,7 @@ export function SelectField({ label, name, options, placeholder, full, ...props 
 
 export function Checkbox({ label, name, defaultChecked, value }) {
   return <label className="flex items-center gap-2 self-end py-2 text-sm font-medium">
-    <input name={name} value={value} type="checkbox" defaultChecked={defaultChecked} className="size-4 accent-ink" />{label}
+    <input name={name} value={value} type="checkbox" defaultChecked={defaultChecked} className="size-4 accent-[#f97316]" />{label}
   </label>
 }
 

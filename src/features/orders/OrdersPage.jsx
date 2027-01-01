@@ -94,8 +94,8 @@ export default function OrdersPage() {
         ['Active orders', stats.active],
         ['Delivered', stats.delivered],
         ['Collected revenue', money(stats.collectedPaise / 100)],
-      ].map(([label, value]) => <div key={label} className="panel p-4">
-        <span className="mb-2.5 block h-1 w-7 rounded-full bg-accent" aria-hidden="true" />
+      ].map(([label, value]) => <div key={label} className="panel border-t-2 border-t-accent/70 p-4">
+        <span className="mb-2.5 block h-1 w-8 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c]" aria-hidden="true" />
         <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
         {loading && !rows.length
           ? <span className="skeleton mt-3 block h-7 w-16 rounded-md" aria-hidden="true" />

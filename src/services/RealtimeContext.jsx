@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { useAuth } from '../features/auth/AuthContext'
-import { getAccessToken } from './apiClient'
+import { getAccessToken, refreshSession, setAccessToken } from './apiClient'
 
 const RealtimeContext = createContext(null)
 
@@ -25,6 +25,11 @@ const TOPIC_MAP = {
   categories: ['categories', 'products'],
   partner: ['partners'],
   partners: ['partners'],
+  'delivery-partner': ['partners'],
+  'delivery-partners': ['partners'],
+  delivery_partner: ['partners'],
+  delivery_partners: ['partners'],
+  'delivery-applications': ['partners'],
   delivery: ['partners', 'orders'],
   banner: ['banners'],
   banners: ['banners'],
@@ -35,7 +40,10 @@ const TOPIC_MAP = {
   offers: ['coupons'],
   zone: ['delivery-charges'],
   zones: ['delivery-charges'],
+  'delivery-charge': ['delivery-charges'],
   'delivery-charges': ['delivery-charges'],
+  delivery_charge: ['delivery-charges'],
+  delivery_charges: ['delivery-charges'],
   history: ['history'],
 }
 
@@ -62,7 +70,13 @@ function resolveTopics(eventName, payload) {
   }
   const normalized = String(eventName || '').toLowerCase()
   for (const [prefix, mapped] of Object.entries(TOPIC_MAP)) {
-    if (normalized === prefix || normalized.startsWith(`${prefix}:`) || normalized.startsWith(`${prefix}.`) || normalized.startsWith(`${prefix}_`)) {
+    if (
+      normalized === prefix
+      || normalized.startsWith(`${prefix}:`)
+      || normalized.startsWith(`${prefix}.`)
+      || normalized.startsWith(`${prefix}_`)
+      || normalized.startsWith(`${prefix}-`)
+    ) {
       mapped.forEach((t) => topics.add(t))
     }
   }
@@ -70,6 +84,12 @@ function resolveTopics(eventName, payload) {
     topics.add('*')
   }
   return [...topics]
+}
+
+function isAuthHandshakeError(error) {
+  const message = String(error?.message || '')
+  const code = String(error?.data?.code || '')
+  return code === 'UNAUTHENTICATED' || /unauthori[sz]ed|unauthenticated|expired|jwt|token|401/i.test(message)
 }
 
 export function RealtimeProvider({ children }) {
@@ -96,11 +116,14 @@ export function RealtimeProvider({ children }) {
 
     let cancelled = false
     let socket = null
+    let connectedOnce = false
+    let hadDisconnectOrError = false
+    let authRetryExhausted = false
+    let refreshingToken = false
     const controller = new AbortController()
     const { url, path } = resolveSocketConfig()
     const probeOrigin = url || window.location.origin
     const probeUrl = `${probeOrigin.replace(/\/$/, '')}${path}/?EIO=4&transport=polling`
-    let hasConnectedSocket = false
 
     async function connectSocket() {
       setStatus('connecting')
@@ -109,8 +132,6 @@ export function RealtimeProvider({ children }) {
         const probe = await fetch(probeUrl, { method: 'GET', credentials: 'include', signal: controller.signal })
         clearTimeout(timeout)
         if (cancelled) return
-        // Socket.IO servers return 200 (handshake) or 400/401 (engine/auth error).
-        // 404/501 means no Socket.IO server is mounted at this path yet.
         if (probe.status === 404 || probe.status === 501) {
           setStatus('auto-sync')
           return
@@ -121,32 +142,63 @@ export function RealtimeProvider({ children }) {
         return
       }
 
-      const token = getAccessToken()
       socket = io(url, {
         path,
         withCredentials: true,
-        transports: ['websocket', 'polling'],
-        auth: token ? { token, role: 'ADMIN' } : { role: 'ADMIN' },
+        transports: ['polling', 'websocket'],
+        upgrade: true,
+        auth: (cb) => cb({ token: getAccessToken(), role: 'ADMIN' }),
         reconnection: true,
-        reconnectionAttempts: 5,
+        reconnectionAttempts: Infinity,
         reconnectionDelay: 2000,
+        reconnectionDelayMax: 15000,
       })
-      hasConnectedSocket = true
       socketRef.current = socket
 
       socket.on('connect', () => {
-        if (!cancelled) {
-          setStatus('live')
+        if (cancelled) return
+        authRetryExhausted = false
+        setStatus('live')
+        if (connectedOnce || hadDisconnectOrError) {
+          hadDisconnectOrError = false
+          emitTopics(['*'])
+        } else {
           setLastSyncedAt(new Date().toISOString())
         }
+        connectedOnce = true
       })
 
       socket.on('disconnect', () => {
-        if (!cancelled) setStatus('auto-sync')
+        if (cancelled) return
+        hadDisconnectOrError = true
+        setStatus('auto-sync')
       })
 
-      socket.on('connect_error', () => {
-        if (!cancelled) setStatus('auto-sync')
+      socket.on('connect_error', async (error) => {
+        if (cancelled) return
+        hadDisconnectOrError = true
+        setStatus('auto-sync')
+
+        if (!isAuthHandshakeError(error) || refreshingToken || authRetryExhausted) return
+
+        refreshingToken = true
+        authRetryExhausted = true
+        try {
+          const refreshed = await refreshSession()
+          if (cancelled) return
+          if (refreshed?.accessToken && socket) {
+            socket.connect()
+          }
+        } catch (failure) {
+          if (cancelled) return
+          if (failure?.response?.status === 401) {
+            setAccessToken(null)
+            window.dispatchEvent(new Event('iqqa-session-expired'))
+            socket?.disconnect()
+          }
+        } finally {
+          refreshingToken = false
+        }
       })
 
       socket.onAny((eventName, payload) => {
@@ -159,8 +211,9 @@ export function RealtimeProvider({ children }) {
     connectSocket()
 
     const onTokenRefresh = () => {
-      if (hasConnectedSocket && socketRef.current) {
-        socketRef.current.auth = { token: getAccessToken(), role: 'ADMIN' }
+      authRetryExhausted = false
+      if (socket && !socket.connected && !socket.active && navigator.onLine) {
+        socket.connect()
       }
     }
     window.addEventListener('iqqa-auth-changed', onTokenRefresh)
@@ -185,19 +238,28 @@ export function RealtimeProvider({ children }) {
       }
     }
 
-    // Fallback periodic background sync when Socket.IO is unavailable on the backend
+    // Retain periodic background auto-sync whenever the Socket.IO connection is not live
     const intervalId = setInterval(() => {
       if (status !== 'live') syncIfVisible()
     }, 15000)
 
+    const onOnline = () => {
+      syncIfVisible()
+      if (socketRef.current && !socketRef.current.connected) {
+        socketRef.current.connect()
+      } else if (!socketRef.current && status !== 'live') {
+        setProbeVersion((v) => v + 1)
+      }
+    }
+
     window.addEventListener('focus', syncIfVisible)
-    window.addEventListener('online', syncIfVisible)
+    window.addEventListener('online', onOnline)
     document.addEventListener('visibilitychange', syncIfVisible)
 
     return () => {
       clearInterval(intervalId)
       window.removeEventListener('focus', syncIfVisible)
-      window.removeEventListener('online', syncIfVisible)
+      window.removeEventListener('online', onOnline)
       document.removeEventListener('visibilitychange', syncIfVisible)
     }
   }, [session, status, emitTopics])
@@ -209,7 +271,9 @@ export function RealtimeProvider({ children }) {
 
   const refreshNow = useCallback(() => {
     emitTopics(['*'])
-    if (status !== 'live') {
+    if (socketRef.current && !socketRef.current.connected) {
+      socketRef.current.connect()
+    } else if (!socketRef.current && status !== 'live') {
       setProbeVersion((v) => v + 1)
     }
   }, [emitTopics, status])

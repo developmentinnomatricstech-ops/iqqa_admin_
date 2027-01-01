@@ -41,7 +41,7 @@ export default function HistoryPage() {
   }, [])
 
   useEffect(() => load(), [load])
-  useRealtimeRefresh(['history', 'orders', 'payments'], () => load({ silent: true }))
+  useRealtimeRefresh(['history', 'orders', 'payments', 'sellers', 'products', 'partners'], () => load({ silent: true }))
 
   useEffect(() => {
     const sync = () => load({ silent: true })
@@ -84,8 +84,8 @@ export default function HistoryPage() {
         ['Admin actions', state.localCount],
         ['Orders & payments', orderPaymentCount],
         ['Backend records', state.remoteCount],
-      ].map(([label, count]) => <div key={label} className="panel p-4">
-        <span className="mb-2.5 block h-1 w-7 rounded-full bg-accent" aria-hidden="true" />
+      ].map(([label, count]) => <div key={label} className="panel border-t-2 border-t-accent/70 p-4">
+        <span className="mb-2.5 block h-1 w-8 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c]" aria-hidden="true" />
         <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
         {loading && !state.items.length
           ? <span className="skeleton mt-3 block h-7 w-14 rounded-md" aria-hidden="true" />

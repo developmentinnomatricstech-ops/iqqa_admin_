@@ -62,13 +62,13 @@ export default function AdminLayout() {
       </aside>
     </div>}
     <div className="min-w-0 flex-1">
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/95 px-3 backdrop-blur-md sm:px-7">
+      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line border-t-2 border-t-accent bg-surface/95 px-3 backdrop-blur-md sm:px-7">
         <div className="flex min-w-0 items-center gap-2 text-sm sm:gap-2.5">
           <Button variant="ghost" aria-label="Open navigation" aria-expanded={mobileOpen} className="p-2 lg:hidden" onClick={() => setMobileOpen(true)}><Menu size={19} /></Button>
           <Button variant="ghost" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} className="hidden p-2 lg:inline-flex" onClick={() => setCollapsed(!collapsed)}>
             {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
           </Button>
-          <span className="hidden rounded-full border border-line bg-surface-2 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.07em] text-muted sm:inline">Workspace</span>
+          <span className="hidden rounded-full border border-accent/25 bg-accent-soft/75 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.07em] text-[#c2410c] dark:border-accent/40 dark:bg-accent-soft/45 dark:text-[#f5f5f5] sm:inline">Workspace</span>
           <ChevronRight className="hidden shrink-0 text-accent sm:block" size={14} />
           <span className="truncate text-[15px] font-bold tracking-[-0.015em] text-ink">{page?.name || 'Admin'}</span>
         </div>

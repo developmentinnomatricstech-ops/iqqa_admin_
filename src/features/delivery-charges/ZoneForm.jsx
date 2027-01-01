@@ -37,13 +37,17 @@ export default function ZoneForm({ record, close, onSaved }) {
     onSaved()
     close()
   }}>
-    <Field label="Zone name" name="name" required defaultValue={zone.name} />
+    <Field full label="Zone name" name="name" required defaultValue={zone.name} />
     <Field label="Delivery charge (₹)" name="charge" type="number" min="0" step="0.01" required defaultValue={zone.charge ?? 0} />
     <Field label="Free-delivery threshold (₹)" name="freeDeliveryThreshold" type="number" min="0" step="0.01" required
       defaultValue={zone.freeDeliveryThreshold} />
-    <Checkbox label="Enable free delivery" name="freeDeliveryEnabled" defaultChecked={zone.freeDeliveryEnabled} />
-    <Checkbox label="Enable delivery" name="isActive" defaultChecked={zone.isActive ?? true} />
-    <div className="sm:col-span-2">
+    <div className="rounded-xl border border-line bg-surface-2 px-3.5 py-1.5">
+      <Checkbox label="Enable free delivery" name="freeDeliveryEnabled" defaultChecked={zone.freeDeliveryEnabled} />
+    </div>
+    <div className="rounded-xl border border-line bg-surface-2 px-3.5 py-1.5">
+      <Checkbox label="Enable delivery" name="isActive" defaultChecked={zone.isActive ?? true} />
+    </div>
+    <div className="rounded-xl border border-line bg-surface-2/60 p-3.5 sm:col-span-2">
       <Field label="PIN codes">
         <textarea className="control" rows="2" value={entry} placeholder="560034, 560047"
           onChange={(event) => { setEntry(event.target.value); setPinError('') }} />

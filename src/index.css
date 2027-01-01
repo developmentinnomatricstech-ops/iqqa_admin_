@@ -6,23 +6,23 @@
   --color-ink: #09090b;
   --color-muted: #52525b;
   --color-line: #e4e4e7;
-  --color-canvas: #ffffff;
+  --color-canvas: #f7f7f9;
   --color-surface: #ffffff;
   --color-surface-2: #fafafa;
-  --color-surface-3: #f4f4f5;
+  --color-surface-3: #f1f1f4;
   --color-accent: #f97316;
-  --color-accent-soft: #fff7ed;
+  --color-accent-soft: #fff4eb;
 }
 
 .dark {
   color-scheme: dark;
   --color-ink: #f5f5f5;
   --color-muted: #e4e4e7;
-  --color-line: #27272a;
+  --color-line: #2a2a33;
   --color-canvas: #09090b;
-  --color-surface: #111114;
-  --color-surface-2: #18181b;
-  --color-surface-3: #27272a;
+  --color-surface: #121216;
+  --color-surface-2: #19191f;
+  --color-surface-3: #26262f;
   --color-accent: #fb923c;
   --color-accent-soft: #431407;
 }
@@ -54,13 +54,13 @@
 }
 
 @layer components {
-  .panel { @apply rounded-2xl border border-line bg-surface shadow-[0_1px_3px_#09090b08,0_10px_28px_-8px_#09090b0c] dark:shadow-[0_1px_2px_#00000060,0_10px_28px_-6px_#00000080]; }
-  .control { @apply h-10 w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-[13.5px] font-medium text-ink shadow-[0_1px_2px_#09090b06] transition-all placeholder:font-normal placeholder:text-muted/75 hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-surface-2 disabled:text-muted dark:shadow-none dark:placeholder:text-[#f5f5f5]/60; }
+  .panel { @apply rounded-2xl border border-line bg-surface shadow-[0_1px_3px_#09090b08,0_10px_28px_-10px_#09090b0e] dark:shadow-[0_2px_6px_#00000070,0_12px_28px_-8px_#00000090]; }
+  .control { @apply h-10 w-full rounded-xl border border-[#d4d4d8] bg-surface px-3.5 py-2 text-[13.5px] font-medium text-ink shadow-[0_1px_2px_#09090b06] transition-all placeholder:font-normal placeholder:text-muted/75 hover:border-ink/35 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:bg-surface-2 disabled:text-muted dark:border-[#363642] dark:shadow-none dark:placeholder:text-[#f5f5f5]/60 dark:hover:border-accent/45; }
   textarea.control { @apply h-auto min-h-20; }
   .field-label { @apply mb-1.5 block text-[12.5px] font-semibold tracking-[-0.005em] text-ink; }
-  .table-head { @apply border-b border-line bg-surface-2 text-left text-[11px] font-bold uppercase tracking-[0.09em] text-muted dark:text-[#f5f5f5]/85; }
+  .table-head { @apply border-b border-line bg-[#f3f3f6] text-left text-[11px] font-bold uppercase tracking-[0.09em] text-muted dark:bg-[#1a1a22] dark:text-[#f5f5f5]/85; }
   .table-cell { @apply px-3.5 py-3 text-[13.5px] leading-snug text-ink/90 tabular-nums dark:text-[#f5f5f5] sm:px-4 sm:py-3.5; }
-  .subtle-link { @apply inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-[#ea580c] hover:decoration-accent dark:text-[#f5f5f5] dark:hover:text-accent; }
+  .subtle-link { @apply inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink underline decoration-accent/40 underline-offset-4 transition-colors hover:text-[#ea580c] hover:decoration-accent dark:text-[#f5f5f5] dark:hover:text-accent; }
 }
 
 @keyframes enter {

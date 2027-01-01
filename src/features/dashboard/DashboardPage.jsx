@@ -38,9 +38,9 @@ export default function DashboardPage() {
         </div>
       </div> :
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map(([label, field, path]) => <Link key={field} to={path} className="panel group flex flex-col justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_10px_24px_-6px_#09090b14] dark:hover:shadow-[0_12px_28px_-6px_#00000090]">
+        {cards.map(([label, field, path]) => <Link key={field} to={path} className="panel group flex flex-col justify-between border-t-2 border-t-accent/70 p-5 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_10px_24px_-6px_#09090b14] dark:hover:shadow-[0_12px_28px_-6px_#00000090]">
           <div>
-            <span className="mb-3 block h-1 w-7 rounded-full bg-accent transition-all group-hover:w-11" aria-hidden="true" />
+            <span className="mb-3 block h-1 w-8 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c] transition-all group-hover:w-12" aria-hidden="true" />
             <div className="flex items-start justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
               <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 text-accent/80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
