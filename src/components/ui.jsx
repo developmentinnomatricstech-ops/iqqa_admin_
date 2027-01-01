@@ -17,7 +17,7 @@ const buttonSizes = {
 }
 
 export function Button({ variant = 'secondary', size = 'md', className = '', type = 'button', children, ...props }) {
-  return <button type={type} className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-[-0.005em] shadow-[0_1px_2px_#09090b0a] transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonSizes[size]} ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
+  return <button type={type} className={`btn-fx inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-[-0.005em] shadow-[0_1px_2px_#09090b0a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonSizes[size]} ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
 }
 
 export function PageHeader({ title, description, action }) {
@@ -41,23 +41,142 @@ export function PanelHeader({ title, subtitle, action }) {
   </div>
 }
 
-const success = ['Approved', 'Accepted', 'Active', 'Available', 'Eligible', 'Online', 'Delivered', 'Paid', 'In stock', 'Completed', 'Captured', 'Collected']
-const warning = ['Low stock', 'Preparing', 'Pending', 'Pending submission', 'Pending review', 'Confirmed', 'Assigned', 'Placed', 'Packed']
-const attention = ['Out for delivery', 'Picked up', 'Refunded', 'Authorized', 'Submitted', 'Scheduled']
-const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended', 'Payment expired', 'Expired']
+const badgeTones = {
+  emerald: {
+    pill: 'bg-emerald-50 text-emerald-800 ring-emerald-600/25 dark:bg-emerald-950/85 dark:text-[#f5f5f5] dark:ring-emerald-500/45',
+    dot: 'bg-emerald-600 dark:bg-emerald-400',
+  },
+  green: {
+    pill: 'bg-green-50 text-green-800 ring-green-600/25 dark:bg-green-950/85 dark:text-[#f5f5f5] dark:ring-green-500/45',
+    dot: 'bg-green-600 dark:bg-green-400',
+  },
+  teal: {
+    pill: 'bg-teal-50 text-teal-800 ring-teal-600/25 dark:bg-teal-950/85 dark:text-[#f5f5f5] dark:ring-teal-500/45',
+    dot: 'bg-teal-600 dark:bg-teal-400',
+  },
+  sky: {
+    pill: 'bg-sky-50 text-sky-800 ring-sky-600/25 dark:bg-sky-950/85 dark:text-[#f5f5f5] dark:ring-sky-500/45',
+    dot: 'bg-sky-600 dark:bg-sky-400',
+  },
+  cyan: {
+    pill: 'bg-cyan-50 text-cyan-800 ring-cyan-600/25 dark:bg-cyan-950/85 dark:text-[#f5f5f5] dark:ring-cyan-500/45',
+    dot: 'bg-cyan-600 dark:bg-cyan-400',
+  },
+  blue: {
+    pill: 'bg-blue-50 text-blue-800 ring-blue-600/25 dark:bg-blue-950/85 dark:text-[#f5f5f5] dark:ring-blue-500/45',
+    dot: 'bg-blue-600 dark:bg-blue-400',
+  },
+  indigo: {
+    pill: 'bg-indigo-50 text-indigo-800 ring-indigo-600/25 dark:bg-indigo-950/85 dark:text-[#f5f5f5] dark:ring-indigo-500/45',
+    dot: 'bg-indigo-600 dark:bg-indigo-400',
+  },
+  violet: {
+    pill: 'bg-violet-50 text-violet-800 ring-violet-600/25 dark:bg-violet-950/85 dark:text-[#f5f5f5] dark:ring-violet-500/45',
+    dot: 'bg-violet-600 dark:bg-violet-400',
+  },
+  purple: {
+    pill: 'bg-purple-50 text-purple-800 ring-purple-600/25 dark:bg-purple-950/85 dark:text-[#f5f5f5] dark:ring-purple-500/45',
+    dot: 'bg-purple-600 dark:bg-purple-400',
+  },
+  fuchsia: {
+    pill: 'bg-fuchsia-50 text-fuchsia-800 ring-fuchsia-600/25 dark:bg-fuchsia-950/85 dark:text-[#f5f5f5] dark:ring-fuchsia-500/45',
+    dot: 'bg-fuchsia-600 dark:bg-fuchsia-400',
+  },
+  amber: {
+    pill: 'bg-amber-50 text-amber-800 ring-amber-600/25 dark:bg-amber-950/85 dark:text-[#f5f5f5] dark:ring-amber-500/45',
+    dot: 'bg-amber-600 dark:bg-amber-400',
+  },
+  yellow: {
+    pill: 'bg-yellow-50 text-yellow-800 ring-yellow-600/25 dark:bg-yellow-950/85 dark:text-[#f5f5f5] dark:ring-yellow-500/45',
+    dot: 'bg-yellow-600 dark:bg-yellow-400',
+  },
+  orange: {
+    pill: 'bg-orange-50 text-[#c2410c] ring-orange-600/25 dark:bg-orange-950/85 dark:text-[#f5f5f5] dark:ring-orange-500/45',
+    dot: 'bg-orange-600 dark:bg-orange-400',
+  },
+  rose: {
+    pill: 'bg-rose-50 text-rose-800 ring-rose-600/25 dark:bg-rose-950/85 dark:text-[#f5f5f5] dark:ring-rose-500/45',
+    dot: 'bg-rose-600 dark:bg-rose-400',
+  },
+  red: {
+    pill: 'bg-red-50 text-red-800 ring-red-600/25 dark:bg-red-950/85 dark:text-[#f5f5f5] dark:ring-red-500/45',
+    dot: 'bg-red-600 dark:bg-red-400',
+  },
+  neutral: {
+    pill: 'bg-surface-3 text-muted ring-line dark:text-[#f5f5f5]',
+    dot: 'bg-muted dark:bg-[#a1a1aa]',
+  },
+}
+
+const toneAliases = {
+  success: 'emerald',
+  info: 'sky',
+  warning: 'amber',
+  attention: 'orange',
+  danger: 'red',
+}
+
+const statusColorMap = {
+  // Order workflow statuses (distinct per step)
+  placed: 'sky',
+  confirmed: 'cyan',
+  assigned: 'blue',
+  preparing: 'indigo',
+  packed: 'violet',
+  'picked up': 'fuchsia',
+  'out for delivery': 'orange',
+  delivered: 'emerald',
+  cancelled: 'rose',
+  'payment expired': 'red',
+
+  // Payment statuses (distinct from order statuses)
+  pending: 'amber',
+  'pending submission': 'amber',
+  'pending review': 'amber',
+  authorized: 'yellow',
+  queued: 'yellow',
+  collected: 'teal',
+  captured: 'green',
+  paid: 'green',
+  refunded: 'purple',
+  reversed: 'indigo',
+  failed: 'red',
+  expired: 'rose',
+
+  // Approval, account, inventory & visibility statuses
+  approved: 'emerald',
+  accepted: 'emerald',
+  completed: 'emerald',
+  success: 'emerald',
+  active: 'green',
+  available: 'green',
+  'in stock': 'green',
+  eligible: 'teal',
+  online: 'teal',
+  submitted: 'blue',
+  scheduled: 'cyan',
+  recorded: 'sky',
+  'low stock': 'orange',
+  'out of stock': 'red',
+  rejected: 'red',
+  suspended: 'rose',
+  'not eligible': 'amber',
+}
+
+function resolveBadgeTone(label, tone) {
+  if (tone) {
+    const mapped = toneAliases[tone] || tone
+    if (badgeTones[mapped]) return mapped
+  }
+  const normalized = label.replaceAll('_', ' ')
+  return statusColorMap[normalized] || 'neutral'
+}
 
 export function Badge({ children, dot = true, tone }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
-  const matches = (statuses) => statuses.some((status) => status.toLowerCase() === label)
-  const color = tone === 'info' ? 'bg-blue-50 text-blue-800'
-    : tone === 'attention' ? 'bg-accent-soft text-[#98451d]'
-      : matches(success) ? 'bg-[#eaf5ed] text-[#28603b]'
-    : matches(warning) ? 'bg-[#fff4dd] text-[#80561e]'
-      : matches(attention) ? 'bg-accent-soft text-[#98451d]'
-        : matches(danger) ? 'bg-[#fceceb] text-[#9d3029]'
-          : 'bg-[#f1f0ee] text-[#575550]'
-  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${color}`}>
-    {dot && <span className="size-1.5 rounded-full bg-current" />}{children}
+  const style = badgeTones[resolveBadgeTone(label, tone)]
+  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[0.01em] ring-1 ring-inset ${style.pill}`}>
+    {dot && <span className={`size-1.5 rounded-full ${style.dot}`} />}{children}
   </span>
 }
 

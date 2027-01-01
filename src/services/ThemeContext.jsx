@@ -78,6 +78,6 @@ export function ThemeToggle({ className = '' }) {
   const isDark = theme === 'dark'
   const label = isDark ? 'Switch to light mode' : 'Switch to dark mode'
   return <Button variant="ghost" aria-label={label} title={label} className={`p-2 ${className}`} onClick={toggleTheme}>
-    {isDark ? <Sun size={17} className="text-accent" /> : <Moon size={17} />}
+    {isDark ? <Sun size={17} className="text-accent transition-transform duration-300 hover:rotate-45" /> : <Moon size={17} className="transition-transform duration-300 hover:-rotate-12" />}
   </Button>
 }

@@ -8,8 +8,10 @@ const RealtimeContext = createContext(null)
 const TOPIC_MAP = {
   dashboard: ['dashboard'],
   stats: ['dashboard'],
-  order: ['orders', 'dashboard', 'payments', 'history'],
-  orders: ['orders', 'dashboard', 'payments', 'history'],
+  order: ['orders', 'customers', 'dashboard', 'payments', 'history'],
+  orders: ['orders', 'customers', 'dashboard', 'payments', 'history'],
+  customer: ['customers'],
+  customers: ['customers'],
   payment: ['payments', 'orders', 'history'],
   payments: ['payments', 'orders', 'history'],
   seller: ['sellers', 'stores', 'dashboard'],

@@ -167,7 +167,7 @@ function CouponForm({ coupon, onSaved, onClose }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {SAMPLE_PRICES.map((price) => <button key={price} type="button" onClick={() => setSampleCart(String(price))}
-            className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors ${Number(sampleCart) === price ? 'border-accent bg-accent-soft text-[#c2410c] dark:text-[#f5f5f5]' : 'border-line bg-surface text-muted hover:text-ink dark:text-[#f5f5f5]/80'}`}>
+            className={`btn-fx rounded-lg border px-2 py-1 text-[11px] font-semibold ${Number(sampleCart) === price ? 'border-accent bg-accent-soft text-[#c2410c] dark:text-[#f5f5f5]' : 'border-line bg-surface text-muted hover:text-ink dark:text-[#f5f5f5]/80'}`}>
             {money(price)}
           </button>)}
         </div>
@@ -304,7 +304,7 @@ export default function OffersPage() {
                   {row.code}
                 </span>
                 <button type="button" onClick={() => copyCode(row.code)} aria-label={`Copy ${row.code}`} title="Copy code"
-                  className="rounded-md p-1 text-muted transition-colors hover:bg-surface-3 hover:text-ink">
+                  className="btn-fx rounded-md p-1 text-muted hover:bg-surface-3 hover:text-ink">
                   <Copy size={12} />
                 </button>
               </div>
