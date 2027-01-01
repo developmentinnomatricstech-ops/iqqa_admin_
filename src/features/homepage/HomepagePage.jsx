@@ -5,6 +5,7 @@ import ImageUploader from '../../components/ImageUploader'
 import Tabs from '../../components/Tabs'
 import { Badge, Button, Checkbox, ConfirmDialog, Dialog, Field, Filter, Form, ImageThumb, PageHeader, SearchBox, SelectField, Table, Toolbar } from '../../components/ui'
 import { matches } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import { fetchTaxonomy } from '../categories/categories.service'
 import { deleteBanner, listBanners, saveBanner } from './homepage.service'
 
@@ -74,10 +75,12 @@ export default function HomepagePage() {
   const [editing, setEditing] = useState(null)
   const [deleting, setDeleting] = useState(null)
 
-  const load = useCallback(() => {
+  const load = useCallback(({ silent = false } = {}) => {
     let active = true
-    setLoading(true)
-    setError('')
+    if (!silent) {
+      setLoading(true)
+      setError('')
+    }
     Promise.all([
       listBanners(),
       fetchTaxonomy().catch(() => ({ groups: [], categories: [], subcategories: [] })),
@@ -86,15 +89,17 @@ export default function HomepagePage() {
       setBanners(bannerList)
       const list = (taxonomy?.categories || []).map((c) => ({ id: c.id, name: c.name }))
       setCategories(list)
+      if (silent) setError('')
     }).catch((failure) => {
-      if (active) setError(failure.message)
+      if (active && !silent) setError(failure.message)
     }).finally(() => {
-      if (active) setLoading(false)
+      if (active && !silent) setLoading(false)
     })
     return () => { active = false }
   }, [])
 
   useEffect(() => load(), [load])
+  useRealtimeRefresh(['banners'], () => load({ silent: true }))
 
   const sorted = useMemo(
     () => [...banners].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),

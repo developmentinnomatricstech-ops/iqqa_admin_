@@ -41,7 +41,7 @@ export function PanelHeader({ title, subtitle, action }) {
   </div>
 }
 
-const success = ['Approved', 'Accepted', 'Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock', 'Completed', 'Captured', 'Collected']
+const success = ['Approved', 'Accepted', 'Active', 'Available', 'Eligible', 'Online', 'Delivered', 'Paid', 'In stock', 'Completed', 'Captured', 'Collected']
 const warning = ['Low stock', 'Preparing', 'Pending', 'Pending submission', 'Pending review', 'Confirmed', 'Assigned', 'Placed', 'Packed']
 const attention = ['Out for delivery', 'Picked up', 'Refunded', 'Authorized']
 const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended', 'Payment expired', 'Expired']

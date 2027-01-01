@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Badge, Button, ConfirmDialog, Details, Dialog, Filter, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { matches } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import { ist } from '../catalog/api'
 import { fetchAllHistory } from './history.service'
 import { clearLocalHistory } from './historyStore'
@@ -22,21 +23,28 @@ export default function HistoryPage() {
   const [selected, setSelected] = useState(null)
   const [clearing, setClearing] = useState(false)
 
-  const load = useCallback(() => {
+  const load = useCallback(({ silent = false } = {}) => {
     let active = true
-    setLoading(true)
-    setError('')
+    if (!silent) {
+      setLoading(true)
+      setError('')
+    }
     fetchAllHistory()
-      .then((result) => { if (active) setState(result) })
-      .catch((failure) => { if (active) setError(failure.message) })
-      .finally(() => { if (active) setLoading(false) })
+      .then((result) => {
+        if (!active) return
+        setState(result)
+        if (silent) setError('')
+      })
+      .catch((failure) => { if (active && !silent) setError(failure.message) })
+      .finally(() => { if (active && !silent) setLoading(false) })
     return () => { active = false }
   }, [])
 
   useEffect(() => load(), [load])
+  useRealtimeRefresh(['history', 'orders', 'payments'], () => load({ silent: true }))
 
   useEffect(() => {
-    const sync = () => load()
+    const sync = () => load({ silent: true })
     window.addEventListener('iqqa-history-changed', sync)
     window.addEventListener('storage', sync)
     return () => {

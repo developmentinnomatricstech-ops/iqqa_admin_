@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Badge, Button, DetailSkeleton, Details, Dialog, Field, Filter, Form, InlineLoader, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { timestamp } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import { getApplication, listApplications, previewFile, reviewApplication } from './partners.service'
 
 const labels = { PHOTO: 'Profile photo', LICENCE: 'Driving licence', RC: 'Vehicle registration certificate',
@@ -15,16 +16,30 @@ export default function PartnersPage({ applications = false }) {
   const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(null)
+  const silentRef = useRef(false)
 
   useEffect(() => {
     let active = true
-    setRows(null)
-    setError('')
+    const silent = silentRef.current
+    silentRef.current = false
+    if (!silent) {
+      setRows(null)
+      setError('')
+    }
     listApplications({ page, query, ...(status ? { status } : {}) }).then((data) => {
-      if (active) { setRows(data.rows); setHasMore(data.hasMore) }
-    }).catch((failure) => { if (active) setError(failure.message) })
+      if (active) {
+        setRows(data.rows)
+        setHasMore(data.hasMore)
+        if (silent) setError('')
+      }
+    }).catch((failure) => { if (active && !silent) setError(failure.message) })
     return () => { active = false }
   }, [page, query, status, revision])
+
+  useRealtimeRefresh(['partners'], () => {
+    silentRef.current = true
+    refresh((value) => value + 1)
+  })
 
   return <>
     <PageHeader title={applications ? 'Delivery Partner Applications' : 'Delivery Partners'}

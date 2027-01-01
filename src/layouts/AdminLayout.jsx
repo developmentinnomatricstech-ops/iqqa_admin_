@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, RefreshCw, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Button, ConfirmDialog } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
+import { useRealtime } from '../services/RealtimeContext'
 import { ThemeToggle } from '../services/ThemeContext'
 import { navigation } from './navigation'
 
@@ -48,6 +49,7 @@ export default function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [confirmLogout, setConfirmLogout] = useState(false)
   const { session, signOut } = useAuth()
+  const realtime = useRealtime()
   const { pathname } = useLocation()
   const page = navigation.flatMap((group) => group.items).find((item) => item.path === pathname)
   return <div className="min-h-dvh lg:flex">
@@ -71,6 +73,13 @@ export default function AdminLayout() {
           <span className="truncate text-[15px] font-bold tracking-[-0.015em] text-ink">{page?.name || 'Admin'}</span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          {realtime && realtime.status !== 'idle' && <button type="button" onClick={realtime.refreshNow}
+            title={realtime.status === 'live' ? 'Socket.IO connected · Click to sync now' : 'Auto-sync active (Socket.IO endpoint offline) · Click to sync & reconnect'}
+            className="hidden items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-accent/50 hover:bg-surface-3 sm:inline-flex">
+            <span className={`size-2 rounded-full ${realtime.status === 'live' ? 'animate-pulse bg-emerald-500' : realtime.status === 'connecting' ? 'animate-pulse bg-amber-500' : 'bg-accent'}`} aria-hidden="true" />
+            <span>{realtime.status === 'live' ? 'Live' : realtime.status === 'connecting' ? 'Connecting' : 'Auto-sync'}</span>
+            <RefreshCw size={11} className="text-muted" aria-hidden="true" />
+          </button>}
           <ThemeToggle />
           <div className="flex items-center gap-2.5 rounded-full border border-line bg-surface-2 p-1 sm:pr-3">
             <div className="grid size-8 place-items-center rounded-full bg-[#09090b] text-xs font-extrabold tracking-tight text-[#f97316] dark:bg-surface-3 dark:text-accent dark:ring-1 dark:ring-accent/40">IA</div>

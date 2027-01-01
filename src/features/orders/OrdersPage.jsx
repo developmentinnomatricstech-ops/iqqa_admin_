@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Badge, Button, Filter, ImageThumb, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { matches, money } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import { ist } from '../catalog/api'
 import OrderDetails from './OrderDetails'
 import { fetchOrders } from './orders.service'
@@ -21,18 +22,25 @@ export default function OrdersPage() {
   const [paymentStatus, setPaymentStatus] = useState('')
   const [inspectingId, setInspectingId] = useState(null)
 
-  const load = useCallback(() => {
+  const load = useCallback(({ silent = false } = {}) => {
     let active = true
-    setFailure('')
-    setLoading(true)
+    if (!silent) {
+      setFailure('')
+      setLoading(true)
+    }
     fetchOrders()
-      .then((data) => { if (active) setRows(Array.isArray(data) ? data : []) })
-      .catch((error) => { if (active) setFailure(error.message) })
-      .finally(() => { if (active) setLoading(false) })
+      .then((data) => {
+        if (!active) return
+        setRows(Array.isArray(data) ? data : [])
+        if (silent) setFailure('')
+      })
+      .catch((error) => { if (active && !silent) setFailure(error.message) })
+      .finally(() => { if (active && !silent) setLoading(false) })
     return () => { active = false }
   }, [])
 
   useEffect(() => load(), [load])
+  useRealtimeRefresh(['orders', 'payments'], () => load({ silent: true }))
 
   const statusOptions = useMemo(
     () => [...new Set(rows.map((row) => row.status).filter(Boolean))].map((id) => ({ id, name: formatLabel(id) })),

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge, Button, Details, Dialog, Field, Filter, Form, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { money, timestamp } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import { listPayments, refundPayment } from './payments.service'
 
 const methodLabel = (method) => method === 'RAZORPAY' ? 'Razorpay' : 'Cash on Delivery'
@@ -21,28 +22,38 @@ export default function PaymentsPage() {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(null)
+  const silentRef = useRef(false)
   const payment = payments.find((item) => item.id === selected)
 
   useEffect(() => {
     let active = true
+    const silent = silentRef.current
+    silentRef.current = false
     const timer = setTimeout(() => {
-      setLoading(true)
-      setError('')
+      if (!silent) {
+        setLoading(true)
+        setError('')
+      }
       listPayments({ page, q: query, method, status }).then(({ data, meta }) => {
         if (!active) return
         setPayments(data)
         setTotal(meta.total)
         setPageSize(meta.pageSize)
+        if (silent) setError('')
       }).catch((failure) => {
-        if (active) setError(failure.message)
+        if (active && !silent) setError(failure.message)
       }).finally(() => {
-        if (active) setLoading(false)
+        if (active && !silent) setLoading(false)
       })
-    }, 200)
+    }, silent ? 0 : 200)
     return () => { active = false; clearTimeout(timer) }
   }, [revision, page, query, method, status])
 
   const reload = () => refresh((value) => value + 1)
+  useRealtimeRefresh(['payments', 'orders'], () => {
+    silentRef.current = true
+    refresh((value) => value + 1)
+  })
   const columns = [
     { key: 'id', label: 'Order', render: orderLink },
     { key: 'method', label: 'Method', render: (row) => methodLabel(row.method) },

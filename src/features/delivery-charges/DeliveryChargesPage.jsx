@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CrudPage } from '../../components/CrudPage'
 import { Badge, Button, Field, FormSkeleton } from '../../components/ui'
 import { money } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import { deleteZone, listZones } from './deliveryCharges.service'
 import { quoteDelivery, withZoneDefaults } from './deliveryPricing'
 import { getCheckoutSettings } from '../settings/settings.service'
@@ -45,16 +46,27 @@ export default function DeliveryChargesPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [revision, refresh] = useState(0)
+  const silentRef = useRef(false)
   function reload() { setError(''); setLoading(true); refresh((value) => value + 1) }
   useEffect(() => {
     let active = true
+    const silent = silentRef.current
+    silentRef.current = false
     Promise.all([listZones(), getCheckoutSettings()]).then(([data, settings]) => {
-      if (active) { setZones(data); setGlobalDelivery(settings.globalDelivery) }
+      if (active) {
+        setZones(data)
+        setGlobalDelivery(settings.globalDelivery)
+        if (silent) setError('')
+      }
     })
-      .catch((failure) => { if (active) setError(failure.message) })
-      .finally(() => { if (active) setLoading(false) })
+      .catch((failure) => { if (active && !silent) setError(failure.message) })
+      .finally(() => { if (active && !silent) setLoading(false) })
     return () => { active = false }
   }, [revision])
+  useRealtimeRefresh(['delivery-charges'], () => {
+    silentRef.current = true
+    refresh((value) => value + 1)
+  })
   return <CrudPage title="Delivery Charges" noun="zone" wide
     description="Set delivery availability and pricing by customer PIN code."
     rows={zones.map(withZoneDefaults)} searchFields={(zone) => [zone.name, ...zone.pinCodes]}

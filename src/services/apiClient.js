@@ -16,9 +16,14 @@ let accessToken
 let pendingRefresh
 let sessionVersion = 0
 
+export function getAccessToken() {
+  return accessToken
+}
+
 export function setAccessToken(token) {
   accessToken = token
   sessionVersion += 1
+  window.dispatchEvent(new Event('iqqa-auth-changed'))
 }
 
 export function apiMessage(error) {
@@ -32,7 +37,10 @@ export function refreshSession() {
     const version = sessionVersion
     pendingRefresh = authClient.post('/auth/refresh', authContext)
       .then(({ data }) => {
-        if (version === sessionVersion) accessToken = data.data.accessToken
+        if (version === sessionVersion) {
+          accessToken = data.data.accessToken
+          window.dispatchEvent(new Event('iqqa-auth-changed'))
+        }
         return data.data
       })
       .finally(() => { pendingRefresh = null })

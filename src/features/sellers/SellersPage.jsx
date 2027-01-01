@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { Badge, Button, Filter, PageHeader, SearchBox, Table, TableSkeleton, Toolbar } from '../../components/ui'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import SellerDetail from './SellerDetail'
 import { listSellers } from './sellers.service'
 
@@ -17,19 +18,33 @@ export default function SellersPage({ applications = false }) {
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const silentRef = useRef(false)
 
   useEffect(() => {
     const controller = new AbortController()
-    setLoading(true)
-    setError('')
+    const silent = silentRef.current
+    silentRef.current = false
+    if (!silent) {
+      setLoading(true)
+      setError('')
+    }
     listSellers({ query, status: status || undefined, page, applications: String(applications) }, controller.signal)
-      .then((response) => { if (!controller.signal.aborted) setResult(response) })
-      .catch((failure) => { if (!controller.signal.aborted) setError(failure.message) })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+      .then((response) => {
+        if (!controller.signal.aborted) {
+          setResult(response)
+          if (silent) setError('')
+        }
+      })
+      .catch((failure) => { if (!controller.signal.aborted && !silent) setError(failure.message) })
+      .finally(() => { if (!controller.signal.aborted && !silent) setLoading(false) })
     return () => controller.abort()
   }, [applications, page, query, status, version])
 
   const reload = () => setVersion((value) => value + 1)
+  useRealtimeRefresh(['sellers', 'stores'], () => {
+    silentRef.current = true
+    setVersion((value) => value + 1)
+  })
   const meta = result?.meta
   const pages = Math.max(1, Math.ceil((meta?.total ?? 0) / (meta?.pageSize ?? 20)))
 

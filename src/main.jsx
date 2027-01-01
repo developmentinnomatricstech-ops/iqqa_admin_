@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, ProtectedRoute } from './features/auth/AuthContext'
 import OfflineModal from './components/OfflineModal'
+import { RealtimeProvider } from './services/RealtimeContext'
 import { ThemeProvider } from './services/ThemeContext'
 import LoginPage from './features/auth/LoginPage'
 import DashboardPage from './features/dashboard/DashboardPage'
@@ -27,7 +28,8 @@ createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <ThemeProvider>
       <AuthProvider>
-        <Toaster position="top-right" toastOptions={{
+        <RealtimeProvider>
+          <Toaster position="top-right" toastOptions={{
           duration: 2800,
           style: {
             background: 'var(--color-surface)',
@@ -60,7 +62,8 @@ createRoot(document.getElementById('root')).render(
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </RealtimeProvider>
       </AuthProvider>
     </ThemeProvider>
   </BrowserRouter>,

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Badge, Button, Checkbox, Dialog, Field, Form, ImageThumb, PageHeader, SearchBox, TableSkeleton, Toolbar } from '../../components/ui'
 import { matches } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import { change, create, image, inr, ist, remove, update } from '../catalog/api'
 import ImageUpload from '../catalog/ImageUpload'
 import { fetchEntryProducts, fetchTaxonomy } from './categories.service'
@@ -38,6 +39,10 @@ export default function CategoriesPage() {
     }).catch((failure) => { if (active) setError(failure.message) })
     return () => { active = false }
   }, [])
+
+  useRealtimeRefresh(['categories', 'products'], () => {
+    fetchTaxonomy().then((result) => { setData(result); setError('') }).catch(() => {})
+  })
 
   const searching = query.trim().toLowerCase()
   const rows = data ? searchTree(makeTree(data), searching) : []

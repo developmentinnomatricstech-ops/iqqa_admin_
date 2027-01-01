@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, PageHeader } from '../../components/ui'
+import { useRealtimeRefresh } from '../../services/RealtimeContext'
 import { read } from '../catalog/api'
 
 const cards = [
@@ -13,11 +14,15 @@ export default function DashboardPage() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [version, retry] = useState(0)
+  const silentRefresh = useCallback(() => {
+    read('stats').then((record) => { setData(record); setError('') }).catch(() => {})
+  }, [])
   useEffect(() => {
     let active = true
     read('stats').then((record) => { if (active) setData(record) }).catch((failure) => { if (active) setError(failure.message) })
     return () => { active = false }
   }, [version])
+  useRealtimeRefresh(['dashboard', 'orders', 'sellers', 'products', 'inventory', 'stores'], silentRefresh)
   return <>
     <PageHeader title="Dashboard" description="Live seller, catalog and inventory totals." />
     {error ? <section className="panel space-y-3 p-4 sm:p-5"><p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p><Button onClick={() => { setError(''); retry(version + 1) }}>Retry</Button></section> :
