@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChartNoAxesColumnIncreasing, ChevronRight, LayoutGrid, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, RefreshCw, ShoppingBag, Store, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Button, ConfirmDialog } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
+import { timestamp } from '../services/format'
 import { useRealtime } from '../services/RealtimeContext'
 import { ThemeToggle } from '../services/ThemeContext'
 import { navigation } from './navigation'
@@ -27,7 +28,7 @@ function Sidebar({ collapsed = false, onNavigate }) {
         </p>
       </div>}
     </NavLink>
-    <nav aria-label="Main" className={`flex-1 overflow-y-auto py-3.5 ${collapsed ? 'px-2.5' : 'px-3'}`}>
+    <nav aria-label="Main" className={`flex-1 overflow-y-auto scroll-smooth overscroll-contain py-3.5 ${collapsed ? 'px-2.5' : 'px-3'}`}>
       {navigation.map((group) => <div key={group.title} className="mb-4 last:mb-0">
         {collapsed ? <div className="mx-2 mb-2 border-t border-line" /> : <div className="mb-1.5 flex items-center gap-2 px-2.5">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted/80 dark:text-[#f5f5f5]/75">{group.title}</p>
@@ -59,13 +60,24 @@ export default function AdminLayout() {
   const { session, signOut } = useAuth()
   const realtime = useRealtime()
   const { pathname } = useLocation()
+  const firstRender = useRef(true)
   const page = navigation.flatMap((group) => group.items).find((item) => item.path === pathname)
   const moreActive = mobileOpen || !primaryPaths.has(pathname)
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+  }, [pathname])
+
   return <div className="min-h-dvh lg:flex">
-    <aside className={`sticky top-0 hidden h-dvh shrink-0 border-r border-line bg-surface transition-[width] duration-200 lg:block ${collapsed ? 'w-[72px]' : 'w-[256px]'}`}><Sidebar collapsed={collapsed} /></aside>
+    <aside className={`sticky top-0 hidden h-dvh shrink-0 border-r border-line bg-surface transition-[width] duration-250 ease-out lg:block ${collapsed ? 'w-[72px]' : 'w-[256px]'}`}><Sidebar collapsed={collapsed} /></aside>
     {mobileOpen && <div className="fixed inset-0 z-30 lg:hidden">
-      <button aria-label="Close navigation" className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" onClick={() => setMobileOpen(false)} />
-      <aside className="absolute inset-y-0 left-0 w-[264px] max-w-[85vw] overflow-hidden border-r border-line bg-surface shadow-2xl">
+      <button aria-label="Close navigation" className="absolute inset-0 bg-black/45 backdrop-blur-[1px] transition-opacity duration-200" onClick={() => setMobileOpen(false)} />
+      <aside className="drawer-enter absolute inset-y-0 left-0 w-[264px] max-w-[85vw] overflow-hidden border-r border-line bg-surface shadow-2xl">
         <Button variant="ghost" aria-label="Close menu" className="absolute right-2.5 top-3.5 z-10 p-2" onClick={() => setMobileOpen(false)}><X size={18} /></Button>
         <Sidebar onNavigate={() => setMobileOpen(false)} />
       </aside>
@@ -83,11 +95,12 @@ export default function AdminLayout() {
         </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {realtime && realtime.status !== 'idle' && <button type="button" onClick={realtime.refreshNow}
-            aria-label={realtime.status === 'live' ? 'Live sync connected. Refresh now' : 'Auto-sync active. Refresh and reconnect'}
+            aria-label={realtime.status === 'live' ? 'Live Socket.IO connected. Refresh now' : 'Auto-sync active. Refresh and reconnect'}
             title={realtime.status === 'live' ? 'Socket.IO connected · Click to sync now' : 'Auto-sync active · Click to sync & reconnect'}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-accent/50 hover:bg-surface-3 sm:min-h-0">
-            <span className={`size-2 rounded-full ${realtime.status === 'live' ? 'animate-pulse bg-emerald-500' : realtime.status === 'connecting' ? 'animate-pulse bg-amber-500' : 'bg-accent'}`} aria-hidden="true" />
-            <span className="hidden sm:inline">{realtime.status === 'live' ? 'Live' : realtime.status === 'connecting' ? 'Connecting' : 'Auto-sync'}</span>
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent/50 hover:bg-surface-3 sm:min-h-0 sm:px-3">
+            <span className={`size-2 shrink-0 rounded-full ${realtime.status === 'live' ? 'animate-pulse bg-emerald-500' : realtime.status === 'connecting' ? 'animate-pulse bg-amber-500' : 'bg-accent'}`} aria-hidden="true" />
+            <span className="hidden sm:inline">{realtime.status === 'live' ? 'Live Socket.IO' : realtime.status === 'connecting' ? 'Connecting' : 'Auto-sync'}</span>
+            {realtime.lastSyncedAt && <span className="hidden text-muted md:inline">· {timestamp(realtime.lastSyncedAt)}</span>}
             <RefreshCw size={11} className="text-muted" aria-hidden="true" />
           </button>}
           <ThemeToggle />

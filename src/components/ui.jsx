@@ -188,7 +188,7 @@ export function Table({ rows, columns, pageSize = 8, empty = 'No matching record
         })}
       </div>)}
     </div>
-    <div className="hidden overflow-x-auto md:block">
+    <div className="hidden overflow-x-auto scroll-smooth overscroll-x-contain md:block">
       <table className="w-full border-collapse">
         <thead className="table-head"><tr>{columns.map((column) =>
           <th key={column.key} scope="col" className={`whitespace-nowrap px-3.5 py-3 sm:px-4 ${column.align === 'right' ? 'text-right' : ''}`}>{column.label}</th>
@@ -224,12 +224,12 @@ export function Dialog({ title, onClose, children, wide = false }) {
     return () => { if (element.open) element.close() }
   }, [])
   return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
-    className={`fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-0.75rem)] overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/45 backdrop:backdrop-blur-[2px] focus:outline-none open:flex open:flex-col dark:shadow-[0_24px_60px_-12px_#00000090] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    className={`dialog-enter fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-0.75rem)] overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-[0_20px_50px_-12px_#09090b28] backdrop:bg-black/45 backdrop:backdrop-blur-[2px] focus:outline-none open:flex open:flex-col dark:shadow-[0_24px_60px_-12px_#00000090] sm:w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
     <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-3.5 py-3 sm:px-5 sm:py-3.5">
       <h2 className="min-w-0 break-words text-base font-bold tracking-[-0.02em] text-ink sm:text-lg">{title}</h2>
       <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="shrink-0 p-2"><X size={18} /></Button>
     </div>
-    <div className="min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-5">{children}</div>
+    <div className="min-h-0 flex-1 overflow-y-auto scroll-smooth overscroll-contain p-3.5 sm:p-5">{children}</div>
   </dialog>
 }
 
