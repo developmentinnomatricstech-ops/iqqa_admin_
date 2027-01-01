@@ -46,21 +46,18 @@ const warning = ['Low stock', 'Preparing', 'Pending', 'Pending submission', 'Pen
 const attention = ['Out for delivery', 'Picked up', 'Refunded', 'Authorized', 'Submitted', 'Scheduled']
 const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended', 'Payment expired', 'Expired']
 
-export function Badge({ children, dot = true }) {
+export function Badge({ children, dot = true, tone }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
   const matches = (statuses) => statuses.some((status) => status.toLowerCase() === label)
-  const tone = matches(success) ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/85 dark:text-[#f5f5f5] dark:ring-emerald-500/45'
-    : matches(warning) ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/85 dark:text-[#f5f5f5] dark:ring-amber-500/45'
-      : matches(attention) ? 'bg-accent-soft text-[#c2410c] dark:bg-accent-soft/80 dark:text-[#f5f5f5] dark:ring-accent/55'
-        : matches(danger) ? 'bg-red-50 text-red-800 dark:bg-red-950/85 dark:text-[#f5f5f5] dark:ring-red-500/45'
-          : 'bg-surface-3 text-muted dark:text-[#f5f5f5]'
-  const dotTone = matches(success) ? 'dark:bg-emerald-400'
-    : matches(warning) ? 'dark:bg-amber-400'
-      : matches(attention) ? 'dark:bg-accent'
-        : matches(danger) ? 'dark:bg-red-400'
-          : ''
-  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[0.01em] ring-1 ring-inset ring-current/15 ${tone}`}>
-    {dot && <span className={`size-1.5 rounded-full bg-current ${dotTone}`} />}{children}
+  const color = tone === 'info' ? 'bg-blue-50 text-blue-800'
+    : tone === 'attention' ? 'bg-accent-soft text-[#98451d]'
+      : matches(success) ? 'bg-[#eaf5ed] text-[#28603b]'
+    : matches(warning) ? 'bg-[#fff4dd] text-[#80561e]'
+      : matches(attention) ? 'bg-accent-soft text-[#98451d]'
+        : matches(danger) ? 'bg-[#fceceb] text-[#9d3029]'
+          : 'bg-[#f1f0ee] text-[#575550]'
+  return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${color}`}>
+    {dot && <span className="size-1.5 rounded-full bg-current" />}{children}
   </span>
 }
 
