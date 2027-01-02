@@ -1,6 +1,6 @@
 import {
-  Banknote, Boxes, ChartNoAxesColumnIncreasing, History, Image as BannerIcon, LayoutGrid, MapPinned, Store, ClipboardCheck,
-  Package, Settings, ShoppingBag, Tag, Truck, Users,
+  Banknote, Boxes, ChartNoAxesColumnIncreasing, CheckCircle2, Coins, History, Image as BannerIcon, Landmark, LayoutGrid, MapPinned, Store, ClipboardCheck,
+  Package, Settings, ShoppingBag, SlidersHorizontal, Sparkles, Tag, Truck, Users, Wallet,
 } from 'lucide-react'
 
 export const navigation = [
@@ -15,6 +15,14 @@ export const navigation = [
     { path: '/delivery-partners', name: 'Delivery Partners', icon: Truck },
     { path: '/delivery-applications', name: 'Delivery Applications', icon: Truck },
     { path: '/customers', name: 'Customers', icon: Users },
+  ] },
+  { title: 'Delivery Finance', items: [
+    { path: '/delivery-finance/policy', name: 'Earnings Configuration', icon: SlidersHorizontal },
+    { path: '/delivery-finance/incentives', name: 'Incentives', icon: Sparkles },
+    { path: '/delivery-finance/wallets', name: 'Partner Wallets', icon: Wallet },
+    { path: '/delivery-finance/earnings', name: 'Earnings & Verification', icon: CheckCircle2 },
+    { path: '/delivery-finance/cash', name: 'COD Cash Management', icon: Coins },
+    { path: '/delivery-finance/settlements', name: 'Settlements & Reports', icon: Landmark },
   ] },
   { title: 'Storefront', items: [
     { path: '/offers', name: 'Coupons', icon: Tag },

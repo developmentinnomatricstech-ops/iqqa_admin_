@@ -68,8 +68,13 @@ apiClient.interceptors.response.use((response) => {
   const request = error.config
   if (error.response?.status !== 401 || !request || request._retried) {
     const message = apiMessage(error)
+    const errPayload = error.response?.data?.error
     recordHttpActivity({ method: request?.method, url: request?.url, statusCode: error.response?.status, ok: false, errorMessage: message })
-    throw Object.assign(new Error(message), { status: error.response?.status })
+    throw Object.assign(new Error(message), {
+      status: error.response?.status,
+      code: errPayload?.code,
+      details: errPayload?.details,
+    })
   }
   request._retried = true
   const version = sessionVersion

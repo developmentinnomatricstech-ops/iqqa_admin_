@@ -143,6 +143,12 @@ const statusColorMap = {
   failed: 'red',
   expired: 'rose',
 
+  // Delivery verification & finance statuses
+  verified: 'emerald',
+  'pending verification': 'yellow',
+  disabled: 'neutral',
+  disabled_status: 'neutral',
+
   // Approval, account, inventory & visibility statuses
   approved: 'emerald',
   accepted: 'emerald',
@@ -175,8 +181,11 @@ function resolveBadgeTone(label, tone) {
 export function Badge({ children, dot = true, tone }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
   const style = badgeTones[resolveBadgeTone(label, tone)]
+  const display = typeof children === 'string' && /^[A-Z0-9_]+$/.test(children.trim()) && children.trim().includes('_')
+    ? children.trim().replaceAll('_', ' ')
+    : children
   return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[0.01em] ring-1 ring-inset ${style.pill}`}>
-    {dot && <span className={`size-1.5 rounded-full ${style.dot}`} />}{children}
+    {dot && <span className={`size-1.5 rounded-full ${style.dot}`} />}{display}
   </span>
 }
 

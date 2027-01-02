@@ -46,6 +46,12 @@ const TOPIC_MAP = {
   'delivery-charges': ['delivery-charges'],
   delivery_charge: ['delivery-charges'],
   delivery_charges: ['delivery-charges'],
+  'delivery-earnings-policy': ['delivery-earnings-policy'],
+  'delivery-incentives': ['delivery-incentives'],
+  'delivery-wallet': ['delivery-wallet'],
+  'delivery-earnings': ['delivery-wallet'],
+  'delivery-cash': ['delivery-cash'],
+  'delivery-settlements': ['delivery-settlements'],
   history: ['history'],
 }
 

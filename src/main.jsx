@@ -21,6 +21,12 @@ import DeliveryChargesPage from './features/delivery-charges/DeliveryChargesPage
 import PaymentsPage from './features/payments/PaymentsPage'
 import HistoryPage from './features/history/HistoryPage'
 import SettingsPage from './features/settings/SettingsPage'
+import EarningsPolicyPage from './features/delivery-finance/EarningsPolicyPage'
+import IncentivesPage from './features/delivery-finance/IncentivesPage'
+import WalletsPage from './features/delivery-finance/WalletsPage'
+import EarningsPage from './features/delivery-finance/EarningsPage'
+import CashPage from './features/delivery-finance/CashPage'
+import SettlementsPage from './features/delivery-finance/SettlementsPage'
 import AdminLayout from './layouts/AdminLayout'
 import './index.css'
 
@@ -51,6 +57,12 @@ createRoot(document.getElementById('root')).render(
               <Route path="orders" element={<OrdersPage />} />
               <Route path="delivery-partners" element={<PartnersPage key="partners" />} />
               <Route path="delivery-applications" element={<PartnersPage key="delivery-applications" applications />} />
+              <Route path="delivery-finance/policy" element={<EarningsPolicyPage />} />
+              <Route path="delivery-finance/incentives" element={<IncentivesPage />} />
+              <Route path="delivery-finance/wallets" element={<WalletsPage />} />
+              <Route path="delivery-finance/earnings" element={<EarningsPage />} />
+              <Route path="delivery-finance/cash" element={<CashPage />} />
+              <Route path="delivery-finance/settlements" element={<SettlementsPage />} />
               <Route path="customers" element={<CustomersPage />} />
               <Route path="offers" element={<OffersPage />} />
               <Route path="homepage" element={<HomepagePage />} />
